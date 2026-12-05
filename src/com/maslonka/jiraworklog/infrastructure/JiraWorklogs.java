@@ -1,0 +1,242 @@
+package com.maslonka.jiraworklog.infrastructure;
+
+import com.google.gson.Gson;
+import com.maslonka.jiraworklog.application.WorklogGateway;
+import com.maslonka.jiraworklog.domain.WorklogDuration;
+import com.maslonka.jiraworklog.domain.WorklogEntry;
+import com.maslonka.jiraworklog.domain.WorklogInterval;
+import com.maslonka.jiraworklog.domain.WorklogPeriod;
+import com.maslonka.jiraworklog.domain.WorklogReport;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public final class JiraWorklogs implements WorklogGateway {
+    private static final String ACCOUNT_ID_FIELD = "accountId";
+    private static final String NEXT_PAGE_TOKEN_FIELD = "nextPageToken";
+    private static final Gson GSON = new Gson();
+    private static final DateTimeFormatter JIRA_DATE = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSZ");
+    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final Transport transport;
+
+    JiraWorklogs(Transport transport) {
+        this.transport = transport;
+    }
+
+    public static String site(String value) {
+        URI uri = URI.create(value.strip());
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null
+                || !host.toLowerCase(java.util.Locale.ROOT).endsWith(".atlassian.net")
+                || uri.getRawUserInfo() != null || uri.getPort() != -1 || uri.getRawQuery() != null
+                || uri.getRawFragment() != null || !Set.of("", "/").contains(uri.getRawPath())) {
+            throw new IllegalArgumentException("Zadaj URL Jira Cloud vo formáte https://firma.atlassian.net.");
+        }
+        return "https://" + host.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public static JiraWorklogs connect(String url, String email, String token) {
+        String base = site(url);
+        String auth = Base64.getEncoder().encodeToString((email + ":" + token).getBytes(StandardCharsets.UTF_8));
+        return new JiraWorklogs((method, path, body) -> {
+            var request = HttpRequest.newBuilder(URI.create(base + "/rest/api/3" + path))
+                    .timeout(Duration.ofSeconds(20))
+                    .header("Accept", "application/json")
+                    .header("Authorization", "Basic " + auth);
+            if (body == null) {
+                request.method(method, HttpRequest.BodyPublishers.noBody());
+            } else {
+                request.header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(body));
+            }
+            var response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new IOException("Jira vrátila HTTP " + response.statusCode() + ".");
+            }
+            return response.statusCode() == 204 ? null : GSON.fromJson(response.body(), JsonObject.class);
+        });
+    }
+
+    @Override
+    public WorklogReport report(WorklogPeriod period) throws IOException, InterruptedException {
+        LocalDate first = period.start();
+        LocalDate end = period.end();
+        String account = transport.request("GET", "/myself", null).get(ACCOUNT_ID_FIELD).getAsString();
+        String jql = "worklogAuthor = currentUser() AND worklogDate >= \"" + first.minusDays(1)
+                + "\" AND worklogDate < \"" + end.plusDays(1) + "\" ORDER BY key ASC";
+        List<WorklogReport.Issue> rows = new ArrayList<>();
+        Set<String> issues = new HashSet<>();
+        readReportPages(jql, account, first, end, rows, issues);
+        return new WorklogReport(rows);
+    }
+
+    private void readReportPages(String jql, String account, LocalDate first, LocalDate end,
+                                 List<WorklogReport.Issue> rows, Set<String> issues)
+            throws IOException, InterruptedException {
+        Set<String> pages = new HashSet<>();
+        String token = null;
+        do {
+            var page = transport.request("GET", searchPath(jql, 50, token), null);
+            addReportIssues(page.getAsJsonArray("issues"), account, first, end, rows, issues);
+            token = nextPageToken(page);
+            if (token != null && !pages.add(token)) {
+                throw new IOException("Jira zopakovala stránku výsledkov.");
+            }
+        } while (token != null && !token.isEmpty());
+    }
+
+    private void addReportIssues(JsonArray pageIssues, String account, LocalDate first, LocalDate end,
+                                 List<WorklogReport.Issue> rows, Set<String> issues)
+            throws IOException, InterruptedException {
+        for (JsonElement element : pageIssues) {
+            var issue = element.getAsJsonObject();
+            String key = issue.get("key").getAsString();
+            if (issues.add(key)) {
+                String summary = issue.getAsJsonObject("fields").get("summary").getAsString();
+                var logs = readIssue(key, account, first, end);
+                if (!logs.isEmpty()) {
+                    rows.add(new WorklogReport.Issue(key, summary, logs));
+                }
+            }
+        }
+    }
+
+    private List<WorklogEntry> readIssue(String key, String account, LocalDate first, LocalDate end)
+            throws IOException, InterruptedException {
+        List<WorklogEntry> entries = new ArrayList<>();
+        int start = 0;
+        int total;
+        long after = first.atStartOfDay(WorklogPeriod.ZONE).toInstant().toEpochMilli();
+        long before = end.atStartOfDay(WorklogPeriod.ZONE).toInstant().toEpochMilli();
+        boolean hasMore;
+        do {
+            var page = transport.request("GET", issuePath(key) + "?maxResults=100&startAt=" + start
+                    + "&startedAfter=" + (after - 1) + "&startedBefore=" + before, null);
+            JsonArray worklogs = page.getAsJsonArray("worklogs");
+            addWorklogs(worklogs, account, first, end, entries);
+            start += worklogs.size();
+            total = page.get("total").getAsInt();
+            hasMore = !worklogs.isEmpty() && start < total;
+        } while (hasMore);
+        return List.copyOf(entries);
+    }
+
+    private static void addWorklogs(JsonArray worklogs, String account, LocalDate first, LocalDate end,
+                                    List<WorklogEntry> entries) {
+        for (JsonElement element : worklogs) {
+            var log = element.getAsJsonObject();
+            var author = log.getAsJsonObject("author");
+            if (author.has(ACCOUNT_ID_FIELD) && account.equals(author.get(ACCOUNT_ID_FIELD).getAsString())) {
+                var entry = new WorklogEntry(log.get("id").getAsString(),
+                        OffsetDateTime.parse(log.get("started").getAsString(), JIRA_DATE),
+                        new WorklogDuration(log.get("timeSpentSeconds").getAsLong()));
+                if (!entry.day().isBefore(first) && entry.day().isBefore(end)) {
+                    entries.add(entry);
+                }
+            }
+        }
+    }
+
+    @Override
+    public List<IssueMatch> findIssues(String query) throws IOException, InterruptedException {
+        String text = query.strip().replaceAll("\\p{Cntrl}", " ");
+        if (text.length() > 120) {
+            throw new IllegalArgumentException("Zadaj kľúč alebo názov ticketu do 120 znakov.");
+        }
+        String upper = text.toUpperCase(java.util.Locale.ROOT);
+        String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"");
+        String filter;
+        if (text.isBlank()) {
+            filter = "assignee = currentUser() ORDER BY updated DESC, key ASC";
+        } else if (upper.matches("[A-Z][A-Z0-9_]*-[1-9]\\d*")) {
+            filter = "key = \"" + upper + "\"";
+        } else {
+            filter = "text ~ \"" + escaped + "\" ORDER BY updated DESC";
+        }
+
+        var matches = new java.util.LinkedHashMap<String, IssueMatch>();
+        Set<String> pages = new HashSet<>();
+        String token = null;
+        do {
+            String path = searchPath(filter, 30, token);
+            var page = transport.request("GET", path, null);
+            for (JsonElement element : page.getAsJsonArray("issues")) {
+                var issue = element.getAsJsonObject();
+                String key = issue.get("key").getAsString();
+                matches.putIfAbsent(key, new IssueMatch(key, issue.getAsJsonObject("fields").get("summary").getAsString()));
+            }
+            token = nextPageToken(page);
+            if (token != null && !pages.add(token)) {
+                throw new IOException("Jira zopakovala stránku výsledkov.");
+            }
+        } while (token != null && !token.isEmpty());
+        return List.copyOf(matches.values());
+    }
+
+    @Override
+    public void add(String key, WorklogInterval interval) throws IOException, InterruptedException {
+        transport.request("POST", issuePath(key) + "?adjustEstimate=leave", intervalBody(interval));
+    }
+
+    @Override
+    public void update(String key, WorklogEntry entry, WorklogInterval interval) throws IOException, InterruptedException {
+        transport.request("PUT", editPath(key, entry), intervalBody(interval));
+    }
+
+    private static String intervalBody(WorklogInterval interval) {
+        return GSON.toJson(Map.of("started", interval.start().format(JIRA_DATE),
+                "timeSpentSeconds", interval.duration().seconds()));
+    }
+
+    @Override
+    public void delete(String key, WorklogEntry entry) throws IOException, InterruptedException {
+        transport.request("DELETE", editPath(key, entry), null);
+    }
+
+    private static String editPath(String key, WorklogEntry entry) {
+        if (!entry.id().matches("\\d+")) {
+            throw new IllegalArgumentException("Neplatné ID worklogu.");
+        }
+        return issuePath(key) + "/" + entry.id() + "?adjustEstimate=leave";
+    }
+
+    static String issuePath(String key) {
+        WorklogReport.validateIssueKey(key);
+        return "/issue/" + key + "/worklog";
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private static String searchPath(String jql, int maxResults, String token) {
+        String path = "/search/jql?fields=summary&maxResults=" + maxResults + "&jql=" + encode(jql);
+        return token == null ? path : path + "&" + NEXT_PAGE_TOKEN_FIELD + "=" + encode(token);
+    }
+
+    private static String nextPageToken(JsonObject page) {
+        var next = page.get(NEXT_PAGE_TOKEN_FIELD);
+        return next == null || next.isJsonNull() ? null : next.getAsString();
+    }
+
+    interface Transport {
+        JsonObject request(String method, String path, String body) throws IOException, InterruptedException;
+    }
+}

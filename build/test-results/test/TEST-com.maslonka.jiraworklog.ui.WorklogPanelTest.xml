@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.maslonka.jiraworklog.ui.WorklogPanelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T21:28:56.517Z" hostname="Manuels-MacBook-Pro.local" time="2.321">
+  <properties/>
+  <testcase name="rendersWorklogTableAndTimeline" classname="com.maslonka.jiraworklog.ui.WorklogPanelTest" time="2.32"/>
+  <testcase name="clampsDraggedTimelineRangeAtDayBoundaries" classname="com.maslonka.jiraworklog.ui.WorklogPanelTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[WARN: Attempt to load key 'ide.scroll.background.auto' for not yet loaded registry
+WARN: Attempt to load key 'idea.true.smooth.scrolling.debug' for not yet loaded registry
+]]></system-err>
+</testsuite>

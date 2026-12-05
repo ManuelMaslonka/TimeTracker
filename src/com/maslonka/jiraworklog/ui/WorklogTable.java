@@ -1,0 +1,237 @@
+package com.maslonka.jiraworklog.ui;
+
+import com.intellij.ui.JBColor;
+import com.intellij.ui.table.JBTable;
+import com.intellij.util.ui.JBUI;
+import com.maslonka.jiraworklog.domain.WorklogDuration;
+import com.maslonka.jiraworklog.domain.WorklogEntry;
+import com.maslonka.jiraworklog.domain.WorklogPeriod;
+import com.maslonka.jiraworklog.domain.WorklogReport;
+
+import javax.swing.AbstractAction;
+import javax.swing.JLabel;
+import javax.swing.JTable;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+final class WorklogTable extends JBTable {
+    private static final String[] DAYS = {"Po", "Ut", "St", "Št", "Pi", "So", "Ne"};
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d.M.");
+
+    private record HoverCell(int row, int column) {}
+
+    private final Timer plusDelay = new Timer(500, event -> showHoverPlus());
+    private HoverCell hoverTarget;
+    private HoverCell visiblePlus;
+    private WorklogPeriod period;
+    private final ReportTableModel worklogs = new ReportTableModel();
+
+    WorklogTable(WorklogPeriod period, BiConsumer<Integer, Integer> openDay) {
+        this.period = period;
+        setModel(worklogs);
+        plusDelay.setRepeats(false);
+        setCellSelectionEnabled(true);
+        setRowHeight(JBUI.scale(27));
+        setFillsViewportHeight(true);
+        setDefaultRenderer(Object.class, new WorklogCell());
+        getTableHeader().setReorderingAllowed(false);
+        getAccessibleContext().setAccessibleName("Výkaz práce");
+        setAutoResizeMode(AUTO_RESIZE_OFF);
+        var mouse = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 1) {
+                    openDay.accept(rowAtPoint(event.getPoint()), columnAtPoint(event.getPoint()));
+                }
+            }
+
+            @Override
+            public void mouseMoved(MouseEvent event) {
+                int row = rowAtPoint(event.getPoint());
+                int column = columnAtPoint(event.getPoint());
+                setCursor(isWorklogCell(row, column)
+                        ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
+                HoverCell target = isWorklogCell(row, column) && issueAt(row).entries().stream()
+                        .noneMatch(entry -> entry.day().equals(day(column))) ? new HoverCell(row, column) : null;
+                if (!java.util.Objects.equals(target, hoverTarget)) {
+                    clearHover();
+                    hoverTarget = target;
+                    if (target != null) {
+                        plusDelay.restart();
+                    }
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                clearHover();
+            }
+        };
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+        String action = "ris.tasks.openDay";
+        getInputMap().put(KeyStroke.getKeyStroke("ENTER"), action);
+        getActionMap().put(action, new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent event) {
+                openDay.accept(getSelectedRow(), getSelectedColumn());
+            }
+        });
+    }
+
+    void clearHover() {
+        plusDelay.stop();
+        HoverCell previous = visiblePlus;
+        visiblePlus = null;
+        hoverTarget = null;
+        if (previous != null) {
+            repaint(getCellRect(previous.row(), previous.column(), false));
+        }
+    }
+
+    private void showHoverPlus() {
+        if (hoverTarget != null) {
+            visiblePlus = hoverTarget;
+            repaint(getCellRect(visiblePlus.row(), visiblePlus.column(), false));
+        }
+    }
+
+    void showPeriod(WorklogPeriod period) {
+        clearHover();
+        this.period = period;
+        worklogs.report = new WorklogReport(List.of());
+        worklogs.fireTableStructureChanged();
+        getColumnModel().getColumn(0).setPreferredWidth(110);
+        getColumnModel().getColumn(1).setPreferredWidth(310);
+        for (int i = 2; i < getColumnCount(); i++) {
+            getColumnModel().getColumn(i).setPreferredWidth(JBUI.scale(69));
+        }
+    }
+
+    void showReport(WorklogReport report) {
+        clearHover();
+        worklogs.report = report;
+        worklogs.fireTableDataChanged();
+    }
+
+    WorklogReport.Issue issueAt(int row) {
+        return row < 0 || row >= worklogs.report.issues().size() ? null : worklogs.report.issues().get(row);
+    }
+
+    List<WorklogEntry> entriesFor(String key, LocalDate day) {
+        return worklogs.report.issues().stream().filter(issue -> issue.key().equals(key))
+                .flatMap(issue -> issue.entries().stream()).filter(entry -> entry.day().equals(day))
+                .sorted(java.util.Comparator.comparing(entry -> entry.started().toInstant())).toList();
+    }
+
+    boolean isDay(int column) { return column >= 2 && column < worklogs.getColumnCount() - 1; }
+    LocalDate day(int column) { return period.start().plusDays(column - 2); }
+
+    boolean isWorklogCell(int row, int column) {
+        return row >= 0 && row < worklogs.report.issues().size() && isDay(column);
+    }
+
+    private final class WorklogCell extends DefaultTableCellRenderer {
+        private final Color today = new JBColor(0xE7F1FF, 0x223447);
+        private final Color weekend = new JBColor(0xF5F6F8, 0x292B2E);
+        private final Color totals = new JBColor(0xECEFF3, 0x303439);
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
+                                                       boolean focus, int row, int column) {
+            JLabel cell = (JLabel) super.getTableCellRendererComponent(table, value, selected, focus, row, column);
+            boolean total = row == worklogs.report.issues().size() || column == worklogs.getColumnCount() - 1;
+            cell.setFont(table.getFont().deriveFont(total ? Font.BOLD : Font.PLAIN));
+            cell.setHorizontalAlignment(column >= 2 ? CENTER : LEADING);
+            renderCellText(cell, value, selected, row, column);
+            renderCellBackground(cell, selected, total, column);
+            return cell;
+        }
+
+        private void renderCellText(JLabel cell, Object value, boolean selected, int row, int column) {
+            if (column == 1 && row < worklogs.report.issues().size()) {
+                cell.setToolTipText(worklogs.report.issues().get(row).summary());
+            } else if (visiblePlus != null && visiblePlus.row() == row && visiblePlus.column() == column) {
+                cell.setText("+");
+                if (!selected) {
+                    cell.setForeground(new JBColor(0x546F8C, 0x9BB0C8));
+                }
+                cell.setToolTipText("Zapísať čas");
+            } else if (column >= 2 && value instanceof String hours && !hours.isEmpty()) {
+                cell.setToolTipText(worklogs.durationAt(row, column).exact());
+            } else {
+                cell.setToolTipText(null);
+            }
+        }
+
+        private void renderCellBackground(JLabel cell, boolean selected, boolean total, int column) {
+            if (!selected) {
+                LocalDate date = isDay(column) ? day(column) : null;
+                boolean current = date != null && date.equals(LocalDate.now(WorklogPeriod.ZONE));
+                boolean dayOff = date != null && date.getDayOfWeek().getValue() >= DayOfWeek.SATURDAY.getValue();
+                Color background = WorklogTable.this.getBackground();
+                if (dayOff) {
+                    background = weekend;
+                }
+                if (current) {
+                    background = today;
+                }
+                if (total) {
+                    background = totals;
+                }
+                cell.setBackground(background);
+            }
+        }
+    }
+
+    private final class ReportTableModel extends AbstractTableModel {
+        private WorklogReport report = new WorklogReport(List.of());
+
+        @Override public int getRowCount() { return report.issues().size() + 1; }
+        @Override public int getColumnCount() { return period.days() + 3; }
+
+        @Override
+        public String getColumnName(int column) {
+            if (isDay(column)) {
+                LocalDate date = day(column);
+                return DAYS[date.getDayOfWeek().getValue() - 1] + " " + date.format(DATE);
+            }
+            return switch (column) {
+                case 0 -> "Ticket";
+                case 1 -> "Názov";
+                default -> "Spolu";
+            };
+        }
+
+        @Override
+        public String getValueAt(int index, int column) {
+            if (column >= 2) {
+                return durationAt(index, column).decimalHours();
+            }
+            if (index == report.issues().size()) {
+                return column == 0 ? "Spolu" : "";
+            }
+            var row = report.issues().get(index);
+            return column == 0 ? row.key() : row.summary();
+        }
+
+        private WorklogDuration durationAt(int index, int column) {
+            LocalDate date = isDay(column) ? day(column) : null;
+            return index == report.issues().size() ? report.total(date) : report.issues().get(index).total(date);
+        }
+    }
+}

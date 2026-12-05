@@ -1,0 +1,9 @@
+Plugin ID: com.maslonka.jira-worklog-tracker
+Plugin Version: 1.8.1
+Descriptor parsed in: 125 ms
+Descriptor parsed (raw ms): 125
+Plugin size (bytes): 116489
+Verified classes in plugin artifact: 59
+Verification time: 52 s 532 ms
+Verification time (raw ms): 52532
+

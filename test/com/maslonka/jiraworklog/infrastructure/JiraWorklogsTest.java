@@ -15,6 +15,61 @@ import java.util.ArrayList;
 
 public class JiraWorklogsTest {
     @Test
+    public void readsTransitionsAndSubmitsTheSelectedTransitionId() throws Exception {
+        var requests = new ArrayList<String>();
+        var jira = new JiraWorklogs((method, path, body) -> {
+            requests.add(method + " " + path);
+            if ("GET".equals(method)) {
+                return json("""
+                        {"transitions":[
+                          {"id":"31","name":"Start work","to":{"name":"In Progress"},"fields":{}},
+                          {"id":"42","name":"Resolve","to":{"name":"Done"},
+                           "fields":{"resolution":{"required":true,"hasDefaultValue":false}}}
+                        ]}
+                        """);
+            }
+            assert json(body).getAsJsonObject("transition").get("id").getAsString().equals("31");
+            return null;
+        });
+        var transitions = jira.issueTransitions("DEMO-1");
+        assert transitions.getFirst().targetStatus().equals("In Progress");
+        assert !transitions.getFirst().needsInput();
+        assert transitions.getLast().needsInput();
+        jira.transitionIssue("DEMO-1", transitions.getFirst());
+        assert requests.equals(java.util.List.of("GET /issue/DEMO-1/transitions?expand=transitions.fields",
+                "POST /issue/DEMO-1/transitions"));
+    }
+
+    @Test
+    public void readsDashboardFieldsAndPassesThePaginationToken() throws Exception {
+        var requests = new ArrayList<String>();
+        var jira = new JiraWorklogs((method, path, body) -> {
+            assert method.equals("GET");
+            assert body == null;
+            requests.add(path);
+            if (requests.size() == 1) {
+                return json("""
+                        {"issues":[{"key":"DEMO-1","fields":{"summary":"Sample","issuetype":{"name":"Task"},
+                        "priority":null,"status":{"name":"Open"},"timeestimate":0}}],
+                        "nextPageToken":"a+b"}
+                        """);
+            }
+            return json("""
+                    {"issues":[{"key":"DEMO-2","fields":{"summary":"Other","timeestimate":null}}]}
+                    """);
+        });
+        String jql = "watcher = currentUser()";
+        var first = jira.dashboardIssues(jql, null);
+        assert first.issues().getFirst().equals(
+                new JiraWorklogs.DashboardIssue("DEMO-1", "Sample", "Task", "", "Open", 0L));
+        var second = jira.dashboardIssues(jql, first.nextToken());
+        assert second.issues().getFirst().remainingSeconds() == null;
+        assert second.nextToken() == null;
+        assert requests.getFirst().contains("jql=watcher+%3D+currentUser%28%29");
+        assert requests.getLast().endsWith("&nextPageToken=a%2Bb");
+    }
+
+    @Test
     public void sendsAndReadsWorklogRequests() throws Exception {
         var requests = new ArrayList<String>();
         LocalDate monday = LocalDate.of(2026, 11, 30);

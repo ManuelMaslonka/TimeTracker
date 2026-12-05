@@ -192,6 +192,68 @@ public final class JiraWorklogs implements WorklogGateway {
         return List.copyOf(matches.values());
     }
 
+    public List<IssueTransition> issueTransitions(String key) throws IOException, InterruptedException {
+        var response = transport.request("GET", transitionPath(key) + "?expand=transitions.fields", null);
+        var transitions = new ArrayList<IssueTransition>();
+        for (JsonElement element : response.getAsJsonArray("transitions")) {
+            var transition = element.getAsJsonObject();
+            var fields = transition.getAsJsonObject("fields");
+            boolean needsInput = fields != null && fields.entrySet().stream().anyMatch(entry -> {
+                var field = entry.getValue().getAsJsonObject();
+                return flag(field, "required") && !flag(field, "hasDefaultValue");
+            });
+            transitions.add(new IssueTransition(transition.get("id").getAsString(),
+                    transition.get("name").getAsString(), fieldName(transition, "to"), needsInput));
+        }
+        return List.copyOf(transitions);
+    }
+
+    public void transitionIssue(String key, IssueTransition transition) throws IOException, InterruptedException {
+        transport.request("POST", transitionPath(key), GSON.toJson(Map.of("transition", Map.of("id", transition.id()))));
+    }
+
+    private static boolean flag(JsonObject value, String key) {
+        var flag = value.get(key);
+        return flag != null && !flag.isJsonNull() && flag.getAsBoolean();
+    }
+
+    private static String transitionPath(String key) {
+        WorklogReport.validateIssueKey(key);
+        return "/issue/" + key + "/transitions";
+    }
+
+    public record IssueTransition(String id, String action, String targetStatus, boolean needsInput) {
+        @Override public String toString() { return action + " → " + targetStatus; }
+    }
+
+    public IssuePage dashboardIssues(String jql, String token) throws IOException, InterruptedException {
+        var page = transport.request("GET",
+                searchPath(jql, 30, token, "summary,issuetype,priority,status,timeestimate"), null);
+        var issues = new ArrayList<DashboardIssue>();
+        for (JsonElement element : page.getAsJsonArray("issues")) {
+            var issue = element.getAsJsonObject();
+            var fields = issue.getAsJsonObject("fields");
+            var estimate = fields.get("timeestimate");
+            String key = issue.get("key").getAsString();
+            WorklogReport.validateIssueKey(key);
+            issues.add(new DashboardIssue(key, fields.get("summary").getAsString(),
+                    fieldName(fields, "issuetype"), fieldName(fields, "priority"), fieldName(fields, "status"),
+                    estimate == null || estimate.isJsonNull() ? null : estimate.getAsLong()));
+        }
+        var next = nextPageToken(page);
+        return new IssuePage(List.copyOf(issues), next == null || next.isBlank() || next.equals(token) ? null : next);
+    }
+
+    private static String fieldName(JsonObject fields, String field) {
+        var value = fields.get(field);
+        return value == null || value.isJsonNull() ? "" : value.getAsJsonObject().get("name").getAsString();
+    }
+
+    public record DashboardIssue(String key, String summary, String type, String priority, String status,
+                                 Long remainingSeconds) {}
+
+    public record IssuePage(List<DashboardIssue> issues, String nextToken) {}
+
     @Override
     public void add(String key, WorklogInterval interval) throws IOException, InterruptedException {
         transport.request("POST", issuePath(key) + "?adjustEstimate=leave", intervalBody(interval));
@@ -229,7 +291,11 @@ public final class JiraWorklogs implements WorklogGateway {
     }
 
     private static String searchPath(String jql, int maxResults, String token) {
-        String path = "/search/jql?fields=summary&maxResults=" + maxResults + "&jql=" + encode(jql);
+        return searchPath(jql, maxResults, token, "summary");
+    }
+
+    private static String searchPath(String jql, int maxResults, String token, String fields) {
+        String path = "/search/jql?fields=" + fields + "&maxResults=" + maxResults + "&jql=" + encode(jql);
         return token == null ? path : path + "&" + NEXT_PAGE_TOKEN_FIELD + "=" + encode(token);
     }
 

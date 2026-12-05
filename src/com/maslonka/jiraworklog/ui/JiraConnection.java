@@ -12,7 +12,6 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.ui.ValidationInfo;
 import com.intellij.ui.components.JBLabel;
-import com.maslonka.jiraworklog.application.WorklogGateway;
 import com.maslonka.jiraworklog.infrastructure.JiraWorklogs;
 
 import javax.swing.JButton;
@@ -30,7 +29,7 @@ final class JiraConnection {
         return PropertiesComponent.getInstance().getValue(SITE);
     }
 
-    static WorklogGateway connect(String site) {
+    static JiraWorklogs connect(String site) {
         var credentials = PasswordSafe.getInstance().get(credentialsFor(site));
         String token = credentials == null ? null : credentials.getPasswordAsString();
         return token == null || token.isBlank() ? null : JiraWorklogs.connect(site, credentials.getUserName(), token);

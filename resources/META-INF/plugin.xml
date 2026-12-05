@@ -19,6 +19,6 @@
     <depends>com.intellij.modules.platform</depends>
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow id="Jira Worklog Tracker" anchor="right" icon="/icons/worklogTracker.svg"
-                    factoryClass="com.maslonka.jiraworklog.ui.RisTasksWindow"/>
+                    factoryClass="com.maslonka.jiraworklog.ui.WorklogToolWindowFactory"/>
     </extensions>
 </idea-plugin>

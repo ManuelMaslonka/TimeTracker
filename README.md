@@ -20,6 +20,10 @@ Track your Jira Cloud worklogs in IntelliJ IDEA. Review weekly and monthly hours
 
 ![Weekly timeline showing worklog blocks by day and time](docs/images/timeline.png)
 
+## Jira Issues
+
+Open **Jira Issues** to see separate sections for active sprints, future sprints, watched issues, and your assigned issues in a project. Enter a Jira project key and press Enter to load the project section. Select a row to open it in Jira, log time, or change its status. The status dialog lists available transitions that do not require additional input.
+
 ## Settings and privacy
 
 Open the gear menu to change the Jira connection, select a language, or configure the optional **Progress** tab. English is the default. Slovak and Czech are available under **Language**. Restart the IDE to apply a language change.

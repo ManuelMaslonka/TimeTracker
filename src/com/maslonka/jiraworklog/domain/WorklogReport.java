@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.domain;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -14,7 +16,7 @@ public record WorklogReport(List<Issue> issues) {
 
     public static void validateIssueKey(String key) {
         if (!key.matches("[A-Z][A-Z0-9_]*-[1-9]\\d*")) {
-            throw new IllegalArgumentException("Zadaj platný Jira kľúč, napr. TASK-123.");
+            throw new IllegalArgumentException(text("enter.a.valid.jira.issue.key.e.g.task.123"));
         }
     }
 

@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.domain;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import java.util.List;
 
 public record TaskState(String key, String phase, String updated, List<Step> steps) {
@@ -17,7 +19,7 @@ public record TaskState(String key, String phase, String updated, List<Step> ste
     public String currentStep() {
         return steps().stream().filter(step -> !step.done()).findFirst()
                 .map(step -> step.n + ". " + step.title
-                        + ("blocked".equals(step.status) ? " (blokovaný)" : ""))
+                        + ("blocked".equals(step.status) ? text("blocked") : ""))
                 .orElse("—");
     }
 

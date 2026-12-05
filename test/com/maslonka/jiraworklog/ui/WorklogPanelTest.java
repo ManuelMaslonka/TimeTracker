@@ -36,7 +36,7 @@ public class WorklogPanelTest {
             panel.showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
             assert prompt.isVisible();
             assert !table.isVisible();
-            assert buttons(prompt, "Pripojiť Jiru…").getFirst().isEnabled();
+            assert buttons(prompt, "Connect to Jira…").getFirst().isEnabled();
 
             panel.showReport(new WorklogReport(List.of()));
             assert !prompt.isVisible();
@@ -64,7 +64,7 @@ public class WorklogPanelTest {
             var second = new WorklogEntry("200", start.plusHours(2), WorklogDuration.parse("1h"));
             panel.showReport(new WorklogReport(List.of(new WorklogReport.Issue("DEMO-1", "Demo", List.of(first, second)))));
 
-            assert table.getColumnName(2).startsWith("Po ");
+            assert table.getColumnName(2).startsWith("Mon ");
             assert table.getValueAt(0, 2).equals("1.5h");
             assert table.getValueAt(0, 3).equals("");
             assert table.getRowCount() == 1;
@@ -82,9 +82,9 @@ public class WorklogPanelTest {
             table.dispatchEvent(click);
             assert details.isVisible();
             assert details.selection().key().equals("DEMO-1");
-            assert buttons(details, "Upraviť").size() == 2;
-            assert buttons(details, "Vymazať").size() == 2;
-            assert buttons(details, "+ Nový záznam").size() == 1;
+            assert buttons(details, "Edit").size() == 2;
+            assert buttons(details, "Delete").size() == 2;
+            assert buttons(details, "+ New entry").size() == 1;
             table.getActionMap().get("ris.tasks.openDay").actionPerformed(null);
             assert !details.isVisible();
 
@@ -94,7 +94,7 @@ public class WorklogPanelTest {
             assert ((JPanel) timeline.getColumnHeader().getView()).getComponentCount() == 7;
             buttons(timeline, "DEMO-1 · 30m").getFirst().doClick(0);
             assert details.isVisible() && details.selection().day().equals(monday);
-            assert buttons(details, "Upraviť").size() == 2;
+            assert buttons(details, "Edit").size() == 2;
             view.setSelectedIndex(0);
             assert scrollPane.isVisible() && !timeline.isVisible();
             assert table.getValueAt(0, 2).equals("1.5h");
@@ -175,12 +175,12 @@ public class WorklogPanelTest {
                     (day, entry) -> actions.add("delete:" + entry.id()));
             var selection = new DayEntriesPanel.Selection("DEMO-1", monday);
             dayPanel.display(selection, List.of(first, second), true);
-            buttons(dayPanel, "Upraviť").getLast().doClick(0);
-            buttons(dayPanel, "Vymazať").getFirst().doClick(0);
-            buttons(dayPanel, "+ Nový záznam").getFirst().doClick(0);
+            buttons(dayPanel, "Edit").getLast().doClick(0);
+            buttons(dayPanel, "Delete").getFirst().doClick(0);
+            buttons(dayPanel, "+ New entry").getFirst().doClick(0);
             assert actions.equals(List.of("edit:200", "delete:100", "new:DEMO-1"));
             dayPanel.display(selection, List.of(second), false);
-            assert !buttons(dayPanel, "Vymazať").getFirst().isEnabled();
+            assert !buttons(dayPanel, "Delete").getFirst().isEnabled();
             buttons(dayPanel, "×").getFirst().doClick(0);
             assert !dayPanel.isVisible();
 

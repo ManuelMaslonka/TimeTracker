@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBScrollPane;
@@ -54,7 +56,7 @@ final class DayEntriesPanel extends JPanel {
         JPanel items = new JPanel();
         items.setLayout(new BoxLayout(items, BoxLayout.Y_AXIS));
         if (entries.isEmpty()) {
-            JBLabel empty = new JBLabel("Bez záznamov");
+            JBLabel empty = new JBLabel(text("no.entries"));
             empty.setBorder(JBUI.Borders.empty(8));
             items.add(empty);
         }
@@ -64,7 +66,7 @@ final class DayEntriesPanel extends JPanel {
         add(new JBScrollPane(items), BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEADING));
-        footer.add(button("+ Nový záznam", canChange, () -> logTime.accept(day, null)));
+        footer.add(button(text("new.entry"), canChange, () -> logTime.accept(day, null)));
         add(footer, BorderLayout.SOUTH);
         setVisible(true);
         revalidate();
@@ -75,7 +77,7 @@ final class DayEntriesPanel extends JPanel {
         JBLabel title = new JBLabel(day.key() + " · " + day.day());
         title.setFont(title.getFont().deriveFont(Font.BOLD));
         JButton close = button("×", true, this::clear);
-        close.getAccessibleContext().setAccessibleName("Zavrieť záznamy dňa");
+        close.getAccessibleContext().setAccessibleName(text("close.day.entries"));
         JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setBorder(JBUI.Borders.empty(6, 8));
         header.add(title, BorderLayout.CENTER);
@@ -91,8 +93,8 @@ final class DayEntriesPanel extends JPanel {
         JBLabel description = new JBLabel(time + " · " + entry.duration().exact());
         description.setToolTipText("Worklog #" + entry.id());
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING, 4, 0));
-        actions.add(button("Upraviť", canChange, () -> logTime.accept(day, entry)));
-        actions.add(button("Vymazať", canChange, () -> deleteEntry.accept(day, entry)));
+        actions.add(button(text("edit"), canChange, () -> logTime.accept(day, entry)));
+        actions.add(button(text("delete"), canChange, () -> deleteEntry.accept(day, entry)));
         row.add(description, BorderLayout.CENTER);
         row.add(actions, BorderLayout.EAST);
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));

@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileEditor.OpenFileDescriptor;
 import com.intellij.openapi.project.Project;
@@ -29,8 +31,8 @@ final class ProgressPanel extends JPanel {
     private final Project project;
     private final TaskTable model = new TaskTable();
     private final JBTable table = new JBTable(model);
-    private final JButton refresh = new JButton("Obnoviť");
-    private final JButton logTime = new JButton("+ Zapísať čas");
+    private final JButton refresh = new JButton(text("refresh"));
+    private final JButton logTime = new JButton(text("log.time"));
     private final JBLabel status = new JBLabel();
     private int generation;
 
@@ -38,7 +40,7 @@ final class ProgressPanel extends JPanel {
         super(new BorderLayout());
         this.project = project;
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.getAccessibleContext().setAccessibleName("RIS úlohy");
+        table.getAccessibleContext().setAccessibleName(text("local.tasks"));
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable source, Object value, boolean selected,
@@ -56,11 +58,11 @@ final class ProgressPanel extends JPanel {
             }
         });
 
-        JButton open = new JButton("Otvoriť progres");
+        JButton open = new JButton(text("open.progress.file"));
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
         actions.add(refresh);
         actions.add(open);
-        logTime.setToolTipText("Zapísať čas do Jiry pre vybraný ticket");
+        logTime.setToolTipText(text("log.time.in.jira.for.the.selected.issue"));
         actions.add(logTime);
         open.setEnabled(false);
         table.getSelectionModel().addListSelectionListener(event -> open.setEnabled(table.getSelectedRow() >= 0));
@@ -74,7 +76,7 @@ final class ProgressPanel extends JPanel {
             if (file != null && !file.isDirectory()) {
                 new OpenFileDescriptor(project, file).navigate(true);
             } else {
-                Messages.showWarningDialog(project, "Chýba " + progress, "Jira Worklog Tracker");
+                Messages.showWarningDialog(project, text("missing") + progress, "Jira Worklog Tracker");
             }
         });
 
@@ -97,18 +99,18 @@ final class ProgressPanel extends JPanel {
         int request = ++generation;
         String folder = ProgressSettings.folder();
         if (folder.isBlank()) {
-            showSnapshot(new LocalTaskFolder.Snapshot(List.of(), "Vyber priečinok úloh v nastavení Progresu."));
+            showSnapshot(new LocalTaskFolder.Snapshot(List.of(), text("choose.a.tasks.folder.in.progress.settings")));
             return;
         }
         Path root;
         try {
             root = Path.of(folder);
         } catch (java.nio.file.InvalidPathException _) {
-            showSnapshot(new LocalTaskFolder.Snapshot(List.of(), "Cesta k priečinku úloh je neplatná."));
+            showSnapshot(new LocalTaskFolder.Snapshot(List.of(), text("the.tasks.folder.path.is.invalid")));
             return;
         }
         refresh.setEnabled(false);
-        status.setText("Načítavam úlohy…");
+        status.setText(text("loading.tasks"));
         var application = ApplicationManager.getApplication();
         application.executeOnPooledThread(() -> {
             var snapshot = LocalTaskFolder.load(root);
@@ -129,7 +131,7 @@ final class ProgressPanel extends JPanel {
     }
 
     private static final class TaskTable extends AbstractTableModel {
-        private static final String[] COLUMNS = {"Ticket", "Fáza", "Kroky", "Aktuálny krok"};
+        private final String[] COLUMNS = {text("issue"), text("phase"), text("steps"), text("current.step")};
         private List<LocalTaskFolder.Row> rows = List.of();
 
         @Override public int getRowCount() { return rows.size(); }
@@ -144,7 +146,7 @@ final class ProgressPanel extends JPanel {
                 case 1 -> state.phase();
                 case 2 -> state.progress();
                 case 3 -> state.currentStep();
-                default -> throw new IllegalArgumentException("Neznámy stĺpec " + column);
+                default -> throw new IllegalArgumentException("Unknown column " + column);
             };
         }
     }

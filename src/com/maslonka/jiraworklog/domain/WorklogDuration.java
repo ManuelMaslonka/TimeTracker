@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.domain;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -8,11 +10,10 @@ import java.util.regex.Pattern;
 public record WorklogDuration(long seconds) {
     private static final Pattern HOURS = Pattern.compile("(?i)(\\d+)\\s*h(?:\\s*(\\d+)\\s*m)?");
     private static final Pattern MINUTES = Pattern.compile("(?i)(\\d+)\\s*m");
-    private static final String INVALID_DURATION = "Zadaj kladný čas, napr. 1h 30m alebo 45m.";
 
     public WorklogDuration {
         if (seconds < 0) {
-            throw new IllegalArgumentException("Trvanie nemôže byť záporné.");
+            throw new IllegalArgumentException(text("duration.cannot.be.negative"));
         }
     }
 
@@ -38,9 +39,9 @@ public record WorklogDuration(long seconds) {
                 }
             }
         } catch (ArithmeticException | NumberFormatException _) {
-            throw new IllegalArgumentException(INVALID_DURATION);
+            throw new IllegalArgumentException(text("enter.a.positive.duration.e.g.1h.30m.or.45m"));
         }
-        throw new IllegalArgumentException(INVALID_DURATION);
+        throw new IllegalArgumentException(text("enter.a.positive.duration.e.g.1h.30m.or.45m"));
     }
 
     public String decimalHours() {

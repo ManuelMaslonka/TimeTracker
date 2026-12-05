@@ -22,15 +22,15 @@ public class PeriodCalendarTest {
             LocalDate initial = LocalDate.of(2026, 10, 4);
             var week = new PeriodCalendar(initial, WorklogPeriod.Mode.WEEK, () -> sunday);
             assertEquals(initial, week.selected());
-            button(week, "Nasledujúci mesiac").doClick(0);
+            button(week, "Next month").doClick(0);
             assertFalse(button(week, "2026-10-31").isEnabled());
             button(week, "2026-11-08").doClick(0);
             assertEquals(LocalDate.of(2026, 11, 8), week.selected());
-            button(week, "Tento týždeň").doClick(0);
+            button(week, "This week").doClick(0);
             assertEquals(LocalDate.of(2026, 11, 30), week.selected());
 
             var month = new PeriodCalendar(initial, WorklogPeriod.Mode.MONTH, () -> sunday);
-            button(month, "Tento mesiac").doClick(0);
+            button(month, "This month").doClick(0);
             assertEquals(LocalDate.of(2026, 12, 1), month.selected());
         });
     }

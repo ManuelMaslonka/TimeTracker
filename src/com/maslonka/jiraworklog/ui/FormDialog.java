@@ -16,6 +16,7 @@ abstract class FormDialog extends DialogWrapper {
         this.fields = fields;
         setTitle(title);
         setOKButtonText(action);
+        setCancelButtonText(com.maslonka.jiraworklog.i18n.Texts.text("cancel"));
         init();
     }
 

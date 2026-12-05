@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBScrollPane;
@@ -24,11 +26,11 @@ import java.awt.event.MouseEvent;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
+import com.maslonka.jiraworklog.i18n.Texts;
 import java.util.function.Consumer;
 
 final class WorklogTimeline extends JBScrollPane {
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d.M.", Locale.forLanguageTag("sk"));
+    private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("EEE d.M.", Texts.locale());
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private static final Color GRID = new JBColor(0xDBDFE5, 0x3A4048);
     private static final Color WEEKEND = new JBColor(0xF5F6F8, 0x26292D);
@@ -58,7 +60,7 @@ final class WorklogTimeline extends JBScrollPane {
         setRowHeaderView(new HourLabels());
         getVerticalScrollBar().setUnitIncrement(hourHeight / 2);
         getHorizontalScrollBar().setUnitIncrement(dayWidth / 2);
-        getAccessibleContext().setAccessibleName("Časová os výkazu");
+        getAccessibleContext().setAccessibleName(text("timesheet.timeline"));
     }
 
     void showReport(WorklogPeriod period, WorklogReport report) {
@@ -100,7 +102,7 @@ final class WorklogTimeline extends JBScrollPane {
         panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, GRID),
                 JBUI.Borders.empty(3, 10)));
         panel.setBackground(headerBackground(day));
-        panel.add(new JBLabel(DATE.format(day)));
+        panel.add(new JBLabel(dateFormat.format(day)));
         var total = report.total(day);
         JBLabel label = new JBLabel(total.seconds() == 0 ? "0h" : total.exact());
         label.setFont(label.getFont().deriveFont(Font.BOLD));

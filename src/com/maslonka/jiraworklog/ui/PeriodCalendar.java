@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.ui.JBUI;
 import com.maslonka.jiraworklog.domain.WorklogPeriod;
@@ -16,13 +18,13 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import com.maslonka.jiraworklog.i18n.Texts;
 import java.time.temporal.TemporalAdjusters;
-import java.util.Locale;
 import java.util.function.Supplier;
 
 final class PeriodCalendar extends JPanel {
-    private static final String[] DAYS = {"Po", "Ut", "St", "Št", "Pi", "So", "Ne"};
-    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.forLanguageTag("sk"));
+    private final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("LLLL yyyy", Texts.locale());
     private final JPanel grid = new JPanel(new GridLayout(7, 7, JBUI.scale(3), JBUI.scale(3)));
     private final JBLabel month = new JBLabel("", SwingConstants.CENTER);
     private final JBLabel date = new JBLabel();
@@ -34,8 +36,8 @@ final class PeriodCalendar extends JPanel {
         selected = initial;
         visibleMonth = YearMonth.from(initial);
 
-        JButton previous = navigation("‹", "Predchádzajúci mesiac", -1);
-        JButton next = navigation("›", "Nasledujúci mesiac", 1);
+        JButton previous = navigation("‹", text("previous.month"), -1);
+        JButton next = navigation("›", text("next.month"), 1);
         JPanel header = new JPanel(new BorderLayout());
         header.add(previous, BorderLayout.WEST);
         header.add(month, BorderLayout.CENTER);
@@ -43,7 +45,7 @@ final class PeriodCalendar extends JPanel {
         add(header, BorderLayout.NORTH);
         add(grid, BorderLayout.CENTER);
 
-        JButton reset = new JButton(mode == WorklogPeriod.Mode.WEEK ? "Tento týždeň" : "Tento mesiac");
+        JButton reset = new JButton(mode == WorklogPeriod.Mode.WEEK ? text("this.week") : text("this.month"));
         reset.addActionListener(event -> {
             selected = WorklogPeriod.current(mode, systemDate.get()).start();
             visibleMonth = YearMonth.from(selected);
@@ -73,8 +75,8 @@ final class PeriodCalendar extends JPanel {
         month.setText(visibleMonth.format(MONTH));
         date.setText(selected.format(DateTimeFormatter.ofPattern("d. M. yyyy")));
         grid.removeAll();
-        for (String weekday : DAYS) {
-            grid.add(new JBLabel(weekday, SwingConstants.CENTER));
+        for (var dayOfWeek : java.time.DayOfWeek.values()) {
+            grid.add(new JBLabel(dayOfWeek.getDisplayName(TextStyle.SHORT, Texts.locale()), SwingConstants.CENTER));
         }
 
         LocalDate first = visibleMonth.atDay(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));

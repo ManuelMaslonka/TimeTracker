@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.ui.JBUI;
 
@@ -13,11 +15,11 @@ import java.awt.GridBagLayout;
 
 final class ConnectionWelcome extends JPanel {
     private final JBLabel instructions = new JBLabel("", SwingConstants.CENTER);
-    private final JButton connect = new JButton("Pripojiť Jiru…");
+    private final JButton connect = new JButton(text("connect.to.jira"));
 
     ConnectionWelcome(Runnable openConnection) {
         super(new GridBagLayout());
-        JBLabel title = new JBLabel("Pripojenie k Jira Cloud", SwingConstants.CENTER);
+        JBLabel title = new JBLabel(text("connect.to.jira.cloud"), SwingConstants.CENTER);
         title.setFont(title.getFont().deriveFont(Font.BOLD, title.getFont().getSize2D() + 3));
         instructions.setBorder(JBUI.Borders.empty(8, 8, 4, 8));
         connect.addActionListener(event -> openConnection.run());

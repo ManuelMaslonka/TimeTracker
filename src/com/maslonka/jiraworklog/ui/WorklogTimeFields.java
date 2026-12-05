@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.openapi.ui.ValidationInfo;
 import com.intellij.ui.components.JBLabel;
 import com.maslonka.jiraworklog.domain.WorklogDuration;
@@ -22,7 +24,7 @@ final class WorklogTimeFields {
     private final JTextField until;
     private final JTextField duration;
     private final JBLabel rollover = new JBLabel();
-    private final JComboBox<String> mode = new JComboBox<>(new String[]{"Trvanie", "Od – do"});
+    private final JComboBox<String> mode = new JComboBox<>(new String[]{text("duration"), text("start.and.end")});
     private final WorklogInterval reference;
     private boolean refreshing;
 
@@ -46,7 +48,7 @@ final class WorklogTimeFields {
         }
         until = new JTextField(endValue, 20);
         duration = new JTextField(reference == null ? "" : reference.duration().exact(), 20);
-        duration.putClientProperty("JTextField.placeholderText", "napr. 1h 30m");
+        duration.putClientProperty("JTextField.placeholderText", text("e.g.1h.30m"));
         if (end != null || (reference != null && reference.duration().seconds() % 60 != 0)) {
             mode.setSelectedIndex(1);
         }
@@ -64,20 +66,20 @@ final class WorklogTimeFields {
     }
 
     JPanel form(JPanel issue) {
-        return FormDialog.fields("Ticket", issue, "Dátum (RRRR-MM-DD)", date, "Od (HH:mm)", from,
-                "Zadať podľa", mode, "Do (HH:mm)", until, "Trvanie", duration, "", rollover);
+        return FormDialog.fields(text("issue"), issue, text("date.yyyy.mm.dd"), date, text("from.hh.mm"), from,
+                text("enter.by"), mode, text("to.hh.mm"), until, text("duration"), duration, "", rollover);
     }
 
     ValidationInfo validateFields() {
         try {
             LocalDate.parse(date.getText().strip());
         } catch (DateTimeException _) {
-            return new ValidationInfo("Zadaj dátum vo formáte RRRR-MM-DD.", date);
+            return new ValidationInfo(text("enter.a.date.as.yyyy.mm.dd"), date);
         }
         try {
             start();
         } catch (DateTimeException _) {
-            return new ValidationInfo("Zadaj čas začiatku vo formáte HH:mm.", from);
+            return new ValidationInfo(text("enter.a.start.time.as.hh.mm"), from);
         } catch (IllegalArgumentException ex) {
             return new ValidationInfo(ex.getMessage(), from);
         }
@@ -85,7 +87,7 @@ final class WorklogTimeFields {
             interval();
             return null;
         } catch (DateTimeException _) {
-            return new ValidationInfo("Zadaj čas konca vo formáte HH:mm.", until);
+            return new ValidationInfo(text("enter.an.end.time.as.hh.mm"), until);
         } catch (IllegalArgumentException ex) {
             return new ValidationInfo(ex.getMessage(), usesEnd() ? until : duration);
         }
@@ -137,7 +139,7 @@ final class WorklogTimeFields {
                 if (!value.equals(preview.getText())) {
                     preview.setText(value);
                 }
-                rollover.setText(end.toLocalDate().equals(start.toLocalDate()) ? "" : "Koniec: " + end.toLocalDate());
+                rollover.setText(end.toLocalDate().equals(start.toLocalDate()) ? "" : text("ends") + end.toLocalDate());
             } catch (DateTimeException | IllegalArgumentException _) {
                 rollover.setText("");
             }

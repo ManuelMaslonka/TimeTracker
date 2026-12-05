@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.fileChooser.FileChooser;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
@@ -32,11 +34,11 @@ final class ProgressSettings {
 
     static boolean edit(Project project) {
         var settings = PropertiesComponent.getInstance();
-        JCheckBox show = new JCheckBox("Zobraziť kartu Progres", settings.getBoolean(SHOW_PROGRESS, false));
+        JCheckBox show = new JCheckBox(text("show.progress.tab"), settings.getBoolean(SHOW_PROGRESS, false));
         JTextField path = new JTextField(folder(), 33);
-        JButton browse = new JButton("Vybrať priečinok…");
+        JButton browse = new JButton(text("choose.folder"));
         browse.addActionListener(event -> FileChooser.chooseFile(
-                FileChooserDescriptorFactory.createSingleFolderDescriptor().withTitle("Priečinok úloh"),
+                FileChooserDescriptorFactory.createSingleFolderDescriptor().withTitle(text("tasks.folder")),
                 project, null, file -> path.setText(file.getPath())));
         JPanel pathPanel = new JPanel(new BorderLayout(8, 0));
         pathPanel.add(path, BorderLayout.CENTER);
@@ -47,8 +49,9 @@ final class ProgressSettings {
 
         return new DialogWrapper(project) {
             {
-                setTitle("Nastavenia karty Progres");
-                setOKButtonText("Uložiť");
+                setTitle(text("progress.settings"));
+                setOKButtonText(text("save"));
+                setCancelButtonText(text("cancel"));
                 init();
             }
 
@@ -62,10 +65,10 @@ final class ProgressSettings {
                 }
                 try {
                     if (value.isEmpty() || !Path.of(value).isAbsolute() || !Files.isDirectory(Path.of(value))) {
-                        return new ValidationInfo("Vyber existujúci priečinok s úlohami.", path);
+                        return new ValidationInfo(text("choose.an.existing.tasks.folder"), path);
                     }
                 } catch (java.nio.file.InvalidPathException _) {
-                    return new ValidationInfo("Zadaj platnú cestu k priečinku.", path);
+                    return new ValidationInfo(text("enter.a.valid.folder.path"), path);
                 }
                 return null;
             }

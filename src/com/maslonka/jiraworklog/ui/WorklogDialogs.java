@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.ui.ValidationInfo;
@@ -22,7 +24,7 @@ final class WorklogDialogs {
 
     static LocalDate chooseStart(Project project, LocalDate current, WorklogPeriod.Mode mode) {
         var calendar = new PeriodCalendar(current, mode, LocalDate::now);
-        var dialog = new FormDialog(project, "Začiatok obdobia", "Použiť", calendar) {};
+        var dialog = new FormDialog(project, text("period.start"), text("apply"), calendar) {};
         return dialog.showAndGet() ? calendar.selected() : null;
     }
 
@@ -33,7 +35,7 @@ final class WorklogDialogs {
         JPanel issueInput = new JPanel(new BorderLayout(8, 0));
         issueInput.add(issue, BorderLayout.CENTER);
         if (entry == null) {
-            JButton find = new JButton("Vybrať…");
+            JButton find = new JButton(text("choose"));
             find.addActionListener(event -> {
                 var chosen = IssuePicker.choose(project, issue.getText().strip());
                 if (chosen != null) {
@@ -44,8 +46,8 @@ final class WorklogDialogs {
         }
 
         var time = new WorklogTimeFields(day, entry, start, end, proposal);
-        var dialog = new FormDialog(project, entry == null ? "Zapísať čas do Jiry" : "Upraviť worklog #" + entry.id(),
-                entry == null ? "Odoslať do Jiry" : "Uložiť zmenu", time.form(issueInput)) {
+        var dialog = new FormDialog(project, entry == null ? text("log.time.in.jira") : text("edit.worklog") + entry.id(),
+                entry == null ? text("submit.to.jira") : text("save.changes"), time.form(issueInput)) {
             @Override
             public JComponent getPreferredFocusedComponent() { return entry == null ? issue : null; }
 
@@ -64,10 +66,10 @@ final class WorklogDialogs {
     }
 
     static boolean confirmDelete(Project project, String key, WorklogEntry entry) {
-        String question = "Vymazať worklog #" + entry.id() + " na " + key + " z "
+        String question = text("delete.worklog") + entry.id() + text("on") + key + text("from")
                 + entry.day() + " (" + entry.duration().exact() + ")?";
-        return Messages.showYesNoDialog(project, question, "Vymazať worklog z Jiry",
-                "Vymazať", "Zrušiť", Messages.getWarningIcon()) == Messages.YES;
+        return Messages.showYesNoDialog(project, question, text("delete.jira.worklog"),
+                text("delete"), text("cancel"), Messages.getWarningIcon()) == Messages.YES;
     }
 
     record Draft(String key, WorklogInterval interval) {}

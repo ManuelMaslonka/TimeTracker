@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ValidationInfo;
@@ -47,13 +49,13 @@ final class IssuePicker {
 
     static IssueMatch choose(Project project, String initialQuery) {
         JTextField query = new JTextField(initialQuery, 32);
-        JButton search = new JButton("Hľadať");
+        JButton search = new JButton(text("search"));
         var matches = new DefaultListModel<IssueMatch>();
         var results = new JBList<>(matches);
         results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         results.setVisibleRowCount(8);
-        results.getAccessibleContext().setAccessibleName("Nájdené Jira tickety");
-        JBLabel status = new JBLabel("Načítavam tvoje tickety…");
+        results.getAccessibleContext().setAccessibleName(text("jira.search.results"));
+        JBLabel status = new JBLabel(text("loading.assigned.issues"));
         JPanel searchBar = new JPanel(new BorderLayout(8, 0));
         searchBar.add(query, BorderLayout.CENTER);
         searchBar.add(search, BorderLayout.EAST);
@@ -66,13 +68,13 @@ final class IssuePicker {
         Consumer<String> load = input -> startLoad(context, input);
         search.addActionListener(event -> load.accept(query.getText()));
         query.addActionListener(event -> load.accept(query.getText()));
-        var dialog = new FormDialog(project, "Vybrať Jira ticket", "Použiť ticket", panel) {
+        var dialog = new FormDialog(project, text("choose.jira.issue"), text("use.issue"), panel) {
             @Override
             public JComponent getPreferredFocusedComponent() { return query; }
 
             @Override
             protected ValidationInfo doValidate() {
-                return results.getSelectedValue() == null ? new ValidationInfo("Vyber ticket.", results) : null;
+                return results.getSelectedValue() == null ? new ValidationInfo(text("select.an.issue"), results) : null;
             }
         };
         results.addMouseListener(new MouseAdapter() {
@@ -109,12 +111,12 @@ final class IssuePicker {
         boolean assigned = term.isEmpty();
         String site = JiraConnection.configuredSite();
         if (term.length() > 120 || site == null) {
-            context.status.setText(site == null ? "Najprv nastav pripojenie k Jire."
-                    : "Zadaj kľúč alebo názov ticketu do 120 znakov.");
+            context.status.setText(site == null ? text("connect.to.jira.first")
+                    : text("enter.an.issue.key.or.summary.up.to.120.characters"));
             return;
         }
 
-        context.status.setText(assigned ? "Načítavam tvoje tickety…" : "Vyhľadávam Jira tickety…");
+        context.status.setText(assigned ? text("loading.assigned.issues") : text("searching.jira.issues"));
         context.pending[0] = ApplicationManager.getApplication().executeOnPooledThread(
                 () -> loadIssues(context, term, site, assigned, request));
     }
@@ -125,15 +127,15 @@ final class IssuePicker {
         try {
             var jira = JiraConnection.connect(site);
             if (jira == null) {
-                throw new IOException("Chýba Jira API token.");
+                throw new IOException(text("jira.api.token.is.missing"));
             }
             found = jira.findIssues(term);
-            message = assigned ? "Priradené mne: " + found.size() : "Nájdené tickety: " + found.size();
+            message = assigned ? text("assigned.to.me") + found.size() : text("issues.found") + found.size();
         } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
             return;
         } catch (IOException | RuntimeException _) {
-            message = "Načítanie zlyhalo. Skontroluj pripojenie k Jire alebo hľadaný text.";
+            message = text("could.not.load.issues.check.your.jira.connection.or.search.query");
         }
         List<IssueMatch> loaded = found;
         String result = message;

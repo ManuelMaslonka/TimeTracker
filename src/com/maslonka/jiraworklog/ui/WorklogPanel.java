@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
@@ -25,6 +27,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.IOException;
+import com.maslonka.jiraworklog.infrastructure.JiraWorklogs;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -36,12 +39,12 @@ final class WorklogPanel extends JPanel {
     private final JBLabel interval = new JBLabel();
     private final JButton previous = new JButton("‹");
     private final JButton next = new JButton("›");
-    private final JButton reload = new JButton("Obnoviť");
-    private final JButton add = new JButton("+ Zapísať čas");
+    private final JButton reload = new JButton(text("refresh"));
+    private final JButton add = new JButton(text("log.time"));
     private final JButton settings = new JButton(AllIcons.General.GearPlain);
-    private final JButton chooseStart = new JButton("Začiatok…");
+    private final JButton chooseStart = new JButton(text("start.date"));
     private enum View {
-        TABLE("Tabuľka"), TIMELINE("Časová os");
+        TABLE(text("table")), TIMELINE(text("timeline"));
 
         private final String label;
         View(String label) { this.label = label; }
@@ -77,7 +80,7 @@ final class WorklogPanel extends JPanel {
         showPeriod(period, false);
         if (project != null) {
             if (JiraConnection.configuredSite() == null) {
-                showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
+                showConnectionSetup(text("enter.your.jira.url.email.and.api.token"));
             } else {
                 SwingUtilities.invokeLater(() -> {
                     if (!project.isDisposed() && !busy) {
@@ -89,20 +92,21 @@ final class WorklogPanel extends JPanel {
     }
 
     private JPanel toolbar(Runnable progressSettings) {
-        settings.setToolTipText("Nastavenia");
-        settings.getAccessibleContext().setAccessibleName("Nastavenia");
+        settings.setToolTipText(text("settings"));
+        settings.getAccessibleContext().setAccessibleName(text("settings"));
         settings.addActionListener(event -> {
             JPopupMenu menu = new JPopupMenu();
-            JMenuItem connection = new JMenuItem("Pripojenie k Jire…");
+            JMenuItem connection = new JMenuItem(text("jira.connection"));
             connection.addActionListener(selected -> openConnection());
-            JMenuItem progress = new JMenuItem("Progres…");
+            JMenuItem progress = new JMenuItem(text("progress"));
             progress.addActionListener(selected -> progressSettings.run());
             menu.add(connection);
             menu.add(progress);
+            menu.add(LanguageSettings.menu(project));
             menu.show(settings, settings.getWidth() - menu.getPreferredSize().width, settings.getHeight());
         });
-        previous.setToolTipText("Predchádzajúce obdobie");
-        next.setToolTipText("Nasledujúce obdobie");
+        previous.setToolTipText(text("previous.period"));
+        next.setToolTipText(text("next.period"));
         interval.setFont(interval.getFont().deriveFont(Font.BOLD));
         configurePeriodControls();
         configureViewControl();
@@ -139,7 +143,7 @@ final class WorklogPanel extends JPanel {
     }
 
     private void configureViewControl() {
-        view.getAccessibleContext().setAccessibleName("Zobrazenie výkazu");
+        view.getAccessibleContext().setAccessibleName(text("timesheet.view"));
         view.addActionListener(event -> {
             table.clearHover();
             showSelectedView();
@@ -260,27 +264,27 @@ final class WorklogPanel extends JPanel {
         var draft = WorklogDialogs.logTime(project, selection.key(), selection.day(), entry, from, until, proposal);
         if (draft != null) {
             if (entry == null) {
-                run(jira -> jira.add(draft.key(), draft.interval()), "Čas zapísaný.");
+                run(jira -> jira.add(draft.key(), draft.interval()), text("time.logged"));
             } else {
-                run(jira -> jira.update(draft.key(), entry, draft.interval()), "Worklog upravený.");
+                run(jira -> jira.update(draft.key(), entry, draft.interval()), text("worklog.updated"));
             }
         }
     }
 
     private void deleteEntry(DayEntriesPanel.Selection selection, WorklogEntry entry) {
         if (WorklogDialogs.confirmDelete(project, selection.key(), entry)) {
-            run(jira -> jira.delete(selection.key(), entry), "Worklog vymazaný.");
+            run(jira -> jira.delete(selection.key(), entry), text("worklog.deleted"));
         }
     }
 
     private void run(WorklogChange change, String success) {
         String site = JiraConnection.configuredSite();
         if (site == null) {
-            showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
+            showConnectionSetup(text("enter.your.jira.url.email.and.api.token"));
             return;
         }
         setBusy(true);
-        status.setText(change == null ? "Načítavam výkaz…" : "Ukladám zmenu v Jire…");
+        status.setText(change == null ? text("loading.timesheet") : text("saving.changes.to.jira"));
         WorklogPeriod requested = period;
         var app = ApplicationManager.getApplication();
         app.executeOnPooledThread(() -> executeWorklogChange(app, change, success, site, requested));
@@ -296,7 +300,7 @@ final class WorklogPanel extends JPanel {
         try {
             WorklogGateway jira = JiraConnection.connect(site);
             if (jira == null) {
-                app.invokeLater(() -> finish(null, "Uložený token sa nedá načítať. Pripoj Jiru znova.", true));
+                app.invokeLater(() -> finish(null, text("unable.to.load.the.saved.token.reconnect.to.jira"), true));
                 return;
             }
             if (change != null) {
@@ -304,13 +308,13 @@ final class WorklogPanel extends JPanel {
                 written = true;
             }
             report = jira.report(requested);
-            message = (written ? success + " · " : "") + "Tickety (" + report.issues().size()
-                    + ") · Klik alebo Enter na deň otvorí záznamy";
+            message = (written ? success + " · " : "") + text("issues") + report.issues().size()
+                    + text("click.a.day.cell.or.press.enter.to.open.entries");
         } catch (Exception ex) {
             if (ex instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            connectionNeeded = ex instanceof IOException && "Jira vrátila HTTP 401.".equals(ex.getMessage());
+            connectionNeeded = ex instanceof JiraWorklogs.HttpFailure failure && failure.statusCode() == 401;
             message = failureMessage(ex, written, submitting, success);
         }
         WorklogReport loaded = report;
@@ -320,16 +324,15 @@ final class WorklogPanel extends JPanel {
     }
 
     private static String failureMessage(Exception exception, boolean written, boolean submitting, String success) {
-        String detail = exception instanceof IOException && exception.getMessage() != null
-                && exception.getMessage().startsWith("Jira vrátila HTTP")
-                ? exception.getMessage() : "Skontroluj pripojenie a oprávnenia v Jire.";
+        String detail = exception instanceof JiraWorklogs.HttpFailure
+                ? exception.getMessage() : text("check.your.jira.connection.and.permissions");
         if (written) {
-            return success + " Výkaz sa nepodarilo obnoviť.";
+            return success + text("could.not.refresh.the.timesheet");
         }
         if (submitting) {
-            return "Zmenu sa nepodarilo potvrdiť. Pred opakovaním over worklog v Jire. " + detail;
+            return text("could.not.confirm.the.change.check.the.worklog.in.jira.before.retrying") + detail;
         }
-        return "Výkaz sa nepodarilo načítať. " + detail;
+        return text("could.not.load.the.timesheet") + detail;
     }
 
     private void finish(WorklogReport report, String message, boolean needsConnection) {

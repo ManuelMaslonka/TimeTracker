@@ -20,7 +20,7 @@ public class WorklogDomainTest {
                 WorklogDuration.parse(invalid);
                 throw new AssertionError("Neplatné trvanie prešlo");
             } catch (IllegalArgumentException expected) {
-                assert expected.getMessage().contains("kladný čas");
+                assert expected.getMessage().contains("positive duration");
             }
         }
         WorklogReport.validateIssueKey("TEAM_1-42");
@@ -92,7 +92,7 @@ public class WorklogDomainTest {
             WorklogInterval.resolve(springDay.atTime(2, 15), null);
             throw new AssertionError("Miestny čas počas preskočenej hodiny prešiel");
         } catch (IllegalArgumentException expected) {
-            assert expected.getMessage().contains("zmenu času");
+            assert expected.getMessage().contains("clock change");
         }
     }
 

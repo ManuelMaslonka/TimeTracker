@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.infrastructure;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.google.gson.Gson;
 import com.maslonka.jiraworklog.application.WorklogGateway;
 import com.maslonka.jiraworklog.domain.WorklogDuration;
@@ -48,7 +50,7 @@ public final class JiraWorklogs implements WorklogGateway {
                 || !host.toLowerCase(java.util.Locale.ROOT).endsWith(".atlassian.net")
                 || uri.getRawUserInfo() != null || uri.getPort() != -1 || uri.getRawQuery() != null
                 || uri.getRawFragment() != null || !Set.of("", "/").contains(uri.getRawPath())) {
-            throw new IllegalArgumentException("Zadaj URL Jira Cloud vo formáte https://firma.atlassian.net.");
+            throw new IllegalArgumentException(text("enter.a.jira.cloud.url.such.as.https.company.atlassian.net"));
         }
         return "https://" + host.toLowerCase(java.util.Locale.ROOT);
     }
@@ -68,7 +70,7 @@ public final class JiraWorklogs implements WorklogGateway {
             }
             var response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IOException("Jira vrátila HTTP " + response.statusCode() + ".");
+                throw new HttpFailure(response.statusCode());
             }
             return response.statusCode() == 204 ? null : GSON.fromJson(response.body(), JsonObject.class);
         });
@@ -97,7 +99,7 @@ public final class JiraWorklogs implements WorklogGateway {
             addReportIssues(page.getAsJsonArray("issues"), account, first, end, rows, issues);
             token = nextPageToken(page);
             if (token != null && !pages.add(token)) {
-                throw new IOException("Jira zopakovala stránku výsledkov.");
+                throw new IOException(text("jira.returned.the.same.page.of.results.twice"));
             }
         } while (token != null && !token.isEmpty());
     }
@@ -158,7 +160,7 @@ public final class JiraWorklogs implements WorklogGateway {
     public List<IssueMatch> findIssues(String query) throws IOException, InterruptedException {
         String text = query.strip().replaceAll("\\p{Cntrl}", " ");
         if (text.length() > 120) {
-            throw new IllegalArgumentException("Zadaj kľúč alebo názov ticketu do 120 znakov.");
+            throw new IllegalArgumentException(text("enter.an.issue.key.or.summary.up.to.120.characters"));
         }
         String upper = text.toUpperCase(java.util.Locale.ROOT);
         String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"");
@@ -184,7 +186,7 @@ public final class JiraWorklogs implements WorklogGateway {
             }
             token = nextPageToken(page);
             if (token != null && !pages.add(token)) {
-                throw new IOException("Jira zopakovala stránku výsledkov.");
+                throw new IOException(text("jira.returned.the.same.page.of.results.twice"));
             }
         } while (token != null && !token.isEmpty());
         return List.copyOf(matches.values());
@@ -212,7 +214,7 @@ public final class JiraWorklogs implements WorklogGateway {
 
     private static String editPath(String key, WorklogEntry entry) {
         if (!entry.id().matches("\\d+")) {
-            throw new IllegalArgumentException("Neplatné ID worklogu.");
+            throw new IllegalArgumentException(text("invalid.worklog.id"));
         }
         return issuePath(key) + "/" + entry.id() + "?adjustEstimate=leave";
     }
@@ -238,5 +240,17 @@ public final class JiraWorklogs implements WorklogGateway {
 
     interface Transport {
         JsonObject request(String method, String path, String body) throws IOException, InterruptedException;
+    }
+    public static final class HttpFailure extends IOException {
+        private final int statusCode;
+
+        private HttpFailure(int statusCode) {
+            super(text("jira.http") + statusCode + ".");
+            this.statusCode = statusCode;
+        }
+
+        public int statusCode() {
+            return statusCode;
+        }
     }
 }

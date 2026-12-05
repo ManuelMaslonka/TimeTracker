@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.infrastructure;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.maslonka.jiraworklog.domain.TaskState;
@@ -22,7 +24,7 @@ public final class LocalTaskFolder {
         if (data == null || data.key == null || data.key.isBlank() || data.phase == null
                 || (data.plan_steps != null
                 && data.plan_steps.stream().anyMatch(step -> step == null || step.status() == null))) {
-            throw new IllegalArgumentException("Neúplný stav úlohy");
+            throw new IllegalArgumentException(text("incomplete.task.state"));
         }
         return new TaskState(data.key, data.phase, data.updated, data.plan_steps);
     }
@@ -54,13 +56,13 @@ public final class LocalTaskFolder {
                 }
             }
         } catch (IOException | java.nio.file.DirectoryIteratorException _) {
-            return new Snapshot(List.of(), "Priečinok úloh sa nepodarilo načítať (" + root + ")");
+            return new Snapshot(List.of(), text("could.not.read.the.tasks.folder") + root + ")");
         }
         rows.sort(Comparator.comparing((Row row) -> row.state().updated(),
                 Comparator.nullsLast(Comparator.reverseOrder())).thenComparing(row -> row.state().key()));
-        String message = "Úlohy (" + rows.size() + ")";
+        String message = text("tasks") + rows.size() + ")";
         if (skipped > 0) {
-            message += " · Nečitateľné stavy (" + skipped + ")";
+            message += text("unreadable.states") + skipped + ")";
         }
         return new Snapshot(rows, message);
     }

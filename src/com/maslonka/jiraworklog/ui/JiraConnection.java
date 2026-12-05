@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.credentialStore.CredentialAttributes;
 import com.intellij.credentialStore.Credentials;
 import com.intellij.ide.passwordSafe.PasswordSafe;
@@ -40,21 +42,21 @@ final class JiraConnection {
         var safe = PasswordSafe.getInstance();
         var progress = ProgressManager.getInstance();
         var existing = progress.runProcessWithProgressSynchronously(
-                () -> current.isBlank() ? null : safe.get(credentialsFor(current)), "Načítavam Jira pripojenie", false, project);
+                () -> current.isBlank() ? null : safe.get(credentialsFor(current)), text("loading.jira.connection"), false, project);
         JTextField url = new JTextField(current, 30);
         JTextField email = new JTextField(existing == null ? "" : existing.getUserName(), 30);
         JPasswordField token = new JPasswordField(30);
         String savedToken = existing == null ? null : existing.getPasswordAsString();
         boolean hasSavedToken = savedToken != null && !savedToken.isBlank();
         if (hasSavedToken) {
-            token.putClientProperty("JTextField.placeholderText", "Uložený token ponecháš prázdnym poľom");
+            token.putClientProperty("JTextField.placeholderText", text("leave.blank.to.keep.the.saved.token"));
         }
-        JButton createToken = new JButton("Vytvoriť API token ↗");
-        createToken.setToolTipText("Otvoriť správu tokenov v Atlassian účte");
+        JButton createToken = new JButton(text("create.api.token"));
+        createToken.setToolTipText(text("open.api.token.settings.in.your.atlassian.account"));
         createToken.addActionListener(event -> BrowserUtil.browse(TOKEN_URL));
         String tokenStatus = tokenStatus(safe, hasSavedToken);
-        return new FormDialog(project, "Pripojenie k Jira Cloud", "Uložiť", FormDialog.fields("Jira URL", url, "E-mail", email,
-                "API token", token, "", createToken, "Stav", new JBLabel(tokenStatus))) {
+        return new FormDialog(project, text("connect.to.jira.cloud"), text("save"), FormDialog.fields("Jira URL", url, "E-mail", email,
+                "API token", token, "", createToken, text("status"), new JBLabel(tokenStatus))) {
             @Override
             protected ValidationInfo doValidate() {
                 return validateConnection(url, email, token, current, existing, hasSavedToken);
@@ -71,7 +73,7 @@ final class JiraConnection {
                         boolean stored = persistToken(safe, progress, project, credentialsFor(site), account, replacement);
                         if (!stored) {
                             Messages.showErrorDialog(project,
-                                    "Password Safe nepotvrdil trvalé uloženie. Skontroluj nastavenie hesiel v IDEA.",
+                                    text("password.safe.could.not.confirm.persistent.storage.check.your.ide.password.settings"),
                                     "Jira Worklog Tracker");
                             return;
                         }
@@ -88,9 +90,9 @@ final class JiraConnection {
 
     private static String tokenStatus(PasswordSafe safe, boolean hasSavedToken) {
         if (safe.isMemoryOnly()) {
-            return "Password Safe ukladá iba do pamäte";
+            return text("password.safe.is.set.to.memory.only");
         }
-        return hasSavedToken ? "Token načítaný z Password Safe" : "Token chýba";
+        return hasSavedToken ? text("token.loaded.from.password.safe") : text("token.missing");
     }
 
     private static ValidationInfo validateConnection(JTextField url, JTextField email, JPasswordField token,
@@ -99,17 +101,17 @@ final class JiraConnection {
         try {
             site = JiraWorklogs.site(url.getText());
         } catch (IllegalArgumentException _) {
-            return new ValidationInfo("Zadaj HTTPS adresu *.atlassian.net.", url);
+            return new ValidationInfo(text("enter.an.https.url.on.atlassian.net"), url);
         }
         if (!email.getText().strip().matches("[^\\s:@]+@[^\\s:@]+")) {
-            return new ValidationInfo("Zadaj e-mail účtu Jira.", email);
+            return new ValidationInfo(text("enter.your.jira.account.email"), email);
         }
         char[] secret = token.getPassword();
         try {
             boolean sameConnection = hasSavedToken && site.equals(current)
                     && email.getText().strip().equalsIgnoreCase(existing.getUserName());
             if (new String(secret).isBlank() && !sameConnection) {
-                return new ValidationInfo("Zadaj API token pre tento účet a Jira URL.", token);
+                return new ValidationInfo(text("enter.an.api.token.for.this.account.and.jira.url"), token);
             }
             return null;
         } finally {
@@ -128,7 +130,7 @@ final class JiraConnection {
             return saved != null && account.equalsIgnoreCase(saved.getUserName())
                     && token.equals(saved.getPasswordAsString())
                     && !safe.isPasswordStoredOnlyInMemory(attributes, saved);
-        }, "Ukladám Jira token", false, project);
+        }, text("saving.jira.token"), false, project);
     }
 
     private static CredentialAttributes credentialsFor(String site) {

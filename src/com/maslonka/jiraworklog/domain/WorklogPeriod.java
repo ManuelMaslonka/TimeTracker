@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.domain;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -10,7 +12,7 @@ public record WorklogPeriod(LocalDate anchor, int offset, Mode mode) {
     public static final ZoneId ZONE = ZoneId.of("Europe/Bratislava");
 
     public enum Mode {
-        WEEK("Týždeň"), MONTH("Mesiac");
+        WEEK(text("week")), MONTH(text("month"));
 
         private final String label;
 

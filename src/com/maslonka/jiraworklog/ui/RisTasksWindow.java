@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.wm.ToolWindow;
@@ -9,8 +11,9 @@ public final class RisTasksWindow implements ToolWindowFactory, DumbAware {
     @Override
     public void createToolWindowContent(Project project, ToolWindow window) {
         var manager = window.getContentManager();
+        LanguageSettings.initialize();
         var progress = new ProgressPanel(project);
-        var progressTab = manager.getFactory().createContent(progress, "Progres", false);
+        var progressTab = manager.getFactory().createContent(progress, text("progress.label"), false);
         progressTab.setPreferredFocusableComponent(progress.focusTable());
         Runnable syncProgress = () -> {
             if (ProgressSettings.visible()) {
@@ -28,7 +31,7 @@ public final class RisTasksWindow implements ToolWindowFactory, DumbAware {
                 syncProgress.run();
             }
         });
-        var worklogTab = manager.getFactory().createContent(worklog, "Výkaz práce", false);
+        var worklogTab = manager.getFactory().createContent(worklog, text("timesheet"), false);
         manager.addContent(worklogTab);
         progress.onLogTime(key -> {
             manager.setSelectedContent(worklogTab);

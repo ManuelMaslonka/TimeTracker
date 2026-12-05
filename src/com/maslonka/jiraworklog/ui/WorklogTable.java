@@ -1,5 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
 import com.intellij.ui.JBColor;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
@@ -28,11 +30,12 @@ import java.awt.event.MouseEvent;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import com.maslonka.jiraworklog.i18n.Texts;
 import java.util.List;
 import java.util.function.BiConsumer;
 
 final class WorklogTable extends JBTable {
-    private static final String[] DAYS = {"Po", "Ut", "St", "Št", "Pi", "So", "Ne"};
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d.M.");
 
     private record HoverCell(int row, int column) {}
@@ -55,7 +58,7 @@ final class WorklogTable extends JBTable {
         setDefaultRenderer(Object.class, new WorklogCell());
         getTableHeader().setReorderingAllowed(false);
         getTableHeader().setDefaultRenderer(new WorklogTableHeader(this::heading));
-        getAccessibleContext().setAccessibleName("Výkaz práce");
+        getAccessibleContext().setAccessibleName(text("timesheet"));
         setAutoResizeMode(AUTO_RESIZE_OFF);
         var mouse = new MouseAdapter() {
             @Override
@@ -133,7 +136,7 @@ final class WorklogTable extends JBTable {
         clearHover();
         worklogs.report = report;
         worklogs.fireTableDataChanged();
-        getEmptyText().setText("V tomto období nemáš žiadne worklogy.");
+        getEmptyText().setText(text("no.worklogs.in.this.period"));
         var metric = getFontMetrics(getFont().deriveFont(Font.BOLD));
         int longest = report.issues().stream().mapToInt(issue -> metric.stringWidth(issue.key())).max().orElse(0);
         var keyColumn = getColumnModel().getColumn(0);
@@ -149,7 +152,7 @@ final class WorklogTable extends JBTable {
         }
         LocalDate date = isDay(column) ? day(column) : null;
         var total = worklogs.report.total(date);
-        String tooltip = total.seconds() == 0 ? null : "Spolu: " + total.exact();
+        String tooltip = total.seconds() == 0 ? null : text("total.label") + total.exact();
         return new WorklogTableHeader.Heading(title, total.decimalHours(), tooltip,
                 isToday(column), isWeekend(column), isTotal(column));
     }
@@ -213,7 +216,7 @@ final class WorklogTable extends JBTable {
                 if (!selected) {
                     cell.setForeground(plus);
                 }
-                cell.setToolTipText("Zapísať čas");
+                cell.setToolTipText(text("log.time.label"));
             } else if (column >= 2 && value instanceof String hours && !hours.isEmpty()) {
                 cell.setToolTipText(worklogs.durationAt(row, column).exact());
             } else {
@@ -245,12 +248,12 @@ final class WorklogTable extends JBTable {
         public String getColumnName(int column) {
             if (isDay(column)) {
                 LocalDate date = day(column);
-                return DAYS[date.getDayOfWeek().getValue() - 1] + " " + date.format(DATE);
+                return date.getDayOfWeek().getDisplayName(TextStyle.SHORT, Texts.locale()) + " " + date.format(DATE);
             }
             return switch (column) {
-                case 0 -> "Ticket";
-                case 1 -> "Názov";
-                default -> "Spolu";
+                case 0 -> text("issue");
+                case 1 -> text("summary");
+                default -> text("total");
             };
         }
 

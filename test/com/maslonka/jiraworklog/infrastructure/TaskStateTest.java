@@ -30,11 +30,11 @@ public class TaskStateTest {
                     """);
             var snapshot = LocalTaskFolder.load(root);
             assert snapshot.rows().size() == 2;
-            assert snapshot.message().contains("Nečitateľné stavy (2)");
+            assert snapshot.message().contains("Unreadable states (2)");
             var first = snapshot.rows().getFirst();
             assert first.state().key().equals("DEMO-100");
             assert first.state().progress().equals("1/2");
-            assert first.state().currentStep().equals("2. Oprava (blokovaný)");
+            assert first.state().currentStep().equals("2. Oprava (blocked)");
             assert first.progressFile().equals(active.resolve("03-progress.md"));
             assert snapshot.rows().getLast().state().progress().equals("—");
             assert first.state().progressTone() == TaskState.ProgressTone.BLOCKED;
@@ -63,7 +63,7 @@ public class TaskStateTest {
             assert immutableState.progress().equals("1/1");
             var missingFolder = LocalTaskFolder.load(root.resolve("missing"));
             assert missingFolder.rows().isEmpty();
-            assert missingFolder.message().contains("nepodarilo načítať");
+            assert missingFolder.message().contains("Could not read");
         } finally {
             try (var paths = Files.walk(root)) {
                 for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {

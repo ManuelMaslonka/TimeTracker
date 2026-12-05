@@ -1,5 +1,6 @@
 package com.maslonka.jiraworklog.ui;
 
+import com.intellij.icons.AllIcons;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.ui.components.JBLabel;
@@ -15,6 +16,9 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.FlowLayout;
@@ -26,14 +30,15 @@ import java.time.LocalTime;
 import java.util.List;
 
 final class WorklogPanel extends JPanel {
+    private static final String CONNECTION = "CONNECTION";
     private final Project project;
-    private final JBLabel status = new JBLabel("Nastav pripojenie k Jire a načítaj výkaz.");
+    private final JBLabel status = new JBLabel(" ");
     private final JBLabel interval = new JBLabel();
     private final JButton previous = new JButton("‹");
     private final JButton next = new JButton("›");
     private final JButton reload = new JButton("Obnoviť");
     private final JButton add = new JButton("+ Zapísať čas");
-    private final JButton setup = new JButton("Pripojenie…");
+    private final JButton settings = new JButton(AllIcons.General.GearPlain);
     private final JButton chooseStart = new JButton("Začiatok…");
     private enum View {
         TABLE("Tabuľka"), TIMELINE("Časová os");
@@ -46,6 +51,9 @@ final class WorklogPanel extends JPanel {
     private final JComboBox<View> view = new JComboBox<>(View.values());
     private final CardLayout views = new CardLayout();
     private final JPanel reportViews = new JPanel(views);
+    private final ConnectionWelcome welcome = new ConnectionWelcome(this::openConnection);
+    private boolean connectionRequired;
+    private boolean busy;
     private final JComboBox<WorklogPeriod.Mode> mode = new JComboBox<>(WorklogPeriod.Mode.values());
     private WorklogPeriod period = WorklogPeriod.current(WorklogPeriod.Mode.WEEK, today());
     private final WorklogTable table = new WorklogTable(period, this::openDay);
@@ -61,16 +69,38 @@ final class WorklogPanel extends JPanel {
         tableScroll.getHorizontalScrollBar().addAdjustmentListener(event -> table.clearHover());
         reportViews.add(tableScroll, View.TABLE.name());
         reportViews.add(timeline, View.TIMELINE.name());
+        reportViews.add(welcome, CONNECTION);
         add(reportViews, BorderLayout.CENTER);
         add(status, BorderLayout.SOUTH);
         add(details, BorderLayout.EAST);
         status.setBorder(JBUI.Borders.empty(6, 8));
         showPeriod(period, false);
+        if (project != null) {
+            if (JiraConnection.configuredSite() == null) {
+                showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
+            } else {
+                SwingUtilities.invokeLater(() -> {
+                    if (!project.isDisposed() && !busy) {
+                        run(null, "");
+                    }
+                });
+            }
+        }
     }
 
     private JPanel toolbar(Runnable progressSettings) {
-        JButton settings = new JButton("Progres…");
-        settings.addActionListener(event -> progressSettings.run());
+        settings.setToolTipText("Nastavenia");
+        settings.getAccessibleContext().setAccessibleName("Nastavenia");
+        settings.addActionListener(event -> {
+            JPopupMenu menu = new JPopupMenu();
+            JMenuItem connection = new JMenuItem("Pripojenie k Jire…");
+            connection.addActionListener(selected -> openConnection());
+            JMenuItem progress = new JMenuItem("Progres…");
+            progress.addActionListener(selected -> progressSettings.run());
+            menu.add(connection);
+            menu.add(progress);
+            menu.show(settings, settings.getWidth() - menu.getPreferredSize().width, settings.getHeight());
+        });
         previous.setToolTipText("Predchádzajúce obdobie");
         next.setToolTipText("Nasledujúce obdobie");
         interval.setFont(interval.getFont().deriveFont(Font.BOLD));
@@ -83,12 +113,16 @@ final class WorklogPanel extends JPanel {
             ranges.add(component);
         }
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
-        for (JComponent component : List.of(reload, add, setup, settings)) {
-            actions.add(component);
-        }
+        actions.add(reload);
+        actions.add(add);
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+        right.add(settings);
+        JPanel commandBar = new JPanel(new BorderLayout());
+        commandBar.add(actions, BorderLayout.WEST);
+        commandBar.add(right, BorderLayout.EAST);
         JPanel toolbar = new JPanel(new GridLayout(0, 1));
         toolbar.add(ranges);
-        toolbar.add(actions);
+        toolbar.add(commandBar);
         return toolbar;
     }
 
@@ -97,7 +131,7 @@ final class WorklogPanel extends JPanel {
         next.addActionListener(event -> showPeriod(period.move(1), true));
         mode.addActionListener(event -> showPeriod(WorklogPeriod.current(selectedMode(), today()), true));
         chooseStart.addActionListener(event -> {
-            LocalDate start = WorklogDialogs.chooseStart(project, period.start());
+            LocalDate start = WorklogDialogs.chooseStart(project, period.start(), selectedMode());
             if (start != null) {
                 showPeriod(new WorklogPeriod(start, 0, selectedMode()), true);
             }
@@ -108,18 +142,21 @@ final class WorklogPanel extends JPanel {
         view.getAccessibleContext().setAccessibleName("Zobrazenie výkazu");
         view.addActionListener(event -> {
             table.clearHover();
-            views.show(reportViews, selectedView().name());
+            showSelectedView();
         });
     }
 
     private void configureActions() {
         reload.addActionListener(event -> run(null, ""));
         add.addActionListener(event -> openAddDialog());
-        setup.addActionListener(event -> {
-            if (JiraConnection.configure(project)) {
-                showPeriod(period, true);
-            }
-        });
+    }
+
+    private void openConnection() {
+        if (JiraConnection.configure(project)) {
+            connectionRequired = false;
+            showSelectedView();
+            showPeriod(period, true);
+        }
     }
 
     private void openAddDialog() {
@@ -239,7 +276,7 @@ final class WorklogPanel extends JPanel {
     private void run(WorklogChange change, String success) {
         String site = JiraConnection.configuredSite();
         if (site == null) {
-            status.setText("Najprv nastav pripojenie k Jire.");
+            showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
             return;
         }
         setBusy(true);
@@ -255,10 +292,11 @@ final class WorklogPanel extends JPanel {
         String message;
         boolean written = false;
         boolean submitting = change != null;
+        boolean connectionNeeded = false;
         try {
             WorklogGateway jira = JiraConnection.connect(site);
             if (jira == null) {
-                app.invokeLater(() -> finish(null, "API token chýba v Password Safe. Otvor Pripojenie…"));
+                app.invokeLater(() -> finish(null, "Uložený token sa nedá načítať. Pripoj Jiru znova.", true));
                 return;
             }
             if (change != null) {
@@ -272,11 +310,13 @@ final class WorklogPanel extends JPanel {
             if (ex instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
+            connectionNeeded = ex instanceof IOException && "Jira vrátila HTTP 401.".equals(ex.getMessage());
             message = failureMessage(ex, written, submitting, success);
         }
         WorklogReport loaded = report;
         String result = message;
-        app.invokeLater(() -> finish(loaded, result));
+        boolean needsConnection = connectionNeeded;
+        app.invokeLater(() -> finish(loaded, result, needsConnection));
     }
 
     private static String failureMessage(Exception exception, boolean written, boolean submitting, String success) {
@@ -292,26 +332,53 @@ final class WorklogPanel extends JPanel {
         return "Výkaz sa nepodarilo načítať. " + detail;
     }
 
-    private void finish(WorklogReport report, String message) {
+    private void finish(WorklogReport report, String message, boolean needsConnection) {
         if (project.isDisposed()) {
             return;
         }
-        if (report != null) {
-            showReport(report);
+        if (needsConnection) {
+            showConnectionSetup(message);
+        } else {
+            if (report != null) {
+                showReport(report);
+            }
+            status.setText(message);
         }
-        status.setText(message);
         setBusy(false);
     }
 
     void showReport(WorklogReport report) {
+        connectionRequired = false;
+        showSelectedView();
         table.showReport(report);
         timeline.showReport(period, report);
+        updateControls();
+    }
+
+    void showConnectionSetup(String message) {
+        connectionRequired = true;
+        welcome.explain(message);
+        status.setText(" ");
+        details.clear();
+        showSelectedView();
+        updateControls();
+    }
+
+    private void showSelectedView() {
+        views.show(reportViews, connectionRequired ? CONNECTION : selectedView().name());
+    }
+
+    private void updateControls() {
+        for (JComponent action : List.of(previous, next, reload, add, chooseStart, mode, view)) {
+            action.setEnabled(!busy && !connectionRequired);
+        }
+        settings.setEnabled(!busy);
+        welcome.setBusy(busy);
     }
 
     private void setBusy(boolean busy) {
-        for (JComponent button : List.of(previous, next, reload, add, setup, chooseStart, mode)) {
-            button.setEnabled(!busy);
-        }
+        this.busy = busy;
+        updateControls();
         var selection = details.selection();
         if (selection != null) {
             details.display(selection, table.entriesFor(selection.key(), selection.day()), !busy);

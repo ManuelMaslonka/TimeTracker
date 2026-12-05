@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.maslonka.jira-worklog-tracker</id>
     <name>Jira Worklog Tracker</name>
-    <version>1.8.1</version>
+    <version>1.8.4</version>
     <vendor>Maslonka</vendor>
     <description>Manage Jira Cloud worklogs from IntelliJ IDEA with weekly and monthly reports. Optionally display progress from a local ris-task folder.</description>
     <idea-version since-build="263" until-build="263.*"/>

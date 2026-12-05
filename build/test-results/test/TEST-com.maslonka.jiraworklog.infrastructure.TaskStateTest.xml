@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.maslonka.jiraworklog.infrastructure.TaskStateTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T21:28:56.482Z" hostname="Manuels-MacBook-Pro.local" time="0.022">
-  <properties/>
-  <testcase name="loadsAndOrdersTaskStates" classname="com.maslonka.jiraworklog.infrastructure.TaskStateTest" time="0.021"/>
-  <testcase name="copiesStepsAndPrioritizesBlockedState" classname="com.maslonka.jiraworklog.infrastructure.TaskStateTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

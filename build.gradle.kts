@@ -1,4 +1,5 @@
 import org.jetbrains.intellij.platform.gradle.tasks.BuildPluginTask
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 
 plugins {
     java
@@ -75,4 +76,9 @@ intellijPlatform {
 
 tasks.named<BuildPluginTask>("buildPlugin") {
     archiveFileName = "jira-worklog-tracker.zip"
+}
+
+
+tasks.named<VerifyPluginTask>("verifyPlugin") {
+    offline = true
 }

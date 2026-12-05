@@ -25,6 +25,26 @@ import java.util.concurrent.TimeUnit;
 
 public class WorklogPanelTest {
     @Test
+    public void showsConnectionActionInTheEmptyReport() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new WorklogPanel(null, () -> {});
+            var layout = (BorderLayout) panel.getLayout();
+            var views = (JPanel) layout.getLayoutComponent(BorderLayout.CENTER);
+            var prompt = (ConnectionWelcome) views.getComponent(2);
+            var table = (JScrollPane) views.getComponent(0);
+
+            panel.showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
+            assert prompt.isVisible();
+            assert !table.isVisible();
+            assert buttons(prompt, "Pripojiť Jiru…").getFirst().isEnabled();
+
+            panel.showReport(new WorklogReport(List.of()));
+            assert !prompt.isVisible();
+            assert table.isVisible();
+        });
+    }
+
+    @Test
     public void rendersWorklogTableAndTimeline() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var panel = new WorklogPanel(null, () -> {});
@@ -47,7 +67,10 @@ public class WorklogPanelTest {
             assert table.getColumnName(2).startsWith("Po ");
             assert table.getValueAt(0, 2).equals("1.5h");
             assert table.getValueAt(0, 3).equals("");
-            assert table.getValueAt(1, 3).equals("");
+            assert table.getRowCount() == 1;
+            assert headerSum(table, 2).equals("1.5h");
+            assert headerSum(table, 3).isEmpty();
+            assert headerSum(table, table.getColumnCount() - 1).equals("1.5h");
             assert table.prepareRenderer(table.getCellRenderer(0, 3), 0, 3) != null;
 
             panel.openDay(1, 2);
@@ -164,9 +187,9 @@ public class WorklogPanelTest {
             var invalidTime = new WorklogTimeFields(monday, null, java.time.LocalTime.NOON, null, null);
             assert invalidTime.validateFields() != null;
             panel.showReport(new WorklogReport(List.of()));
-            assert table.getRowCount() == 1;
-            assert table.getValueAt(0, 0).equals("Spolu");
-            assert table.getValueAt(0, 2).equals("");
+            assert table.getRowCount() == 0;
+            assert headerSum(table, 2).isEmpty();
+            assert headerSum(table, table.getColumnCount() - 1).isEmpty();
         });
         verifyDelayedPlus();
         verifyDraggingExistingBlock();
@@ -247,7 +270,9 @@ public class WorklogPanelTest {
             table.showPeriod(period);
             var entry = new WorklogEntry("100", period.start().atTime(9, 0)
                     .atZone(WorklogPeriod.ZONE).toOffsetDateTime(), WorklogDuration.parse("30m"));
-            table.showReport(new WorklogReport(List.of(new WorklogReport.Issue("DEMO-1", "Demo", List.of(entry)))));
+            table.showReport(new WorklogReport(List.of(
+                    new WorklogReport.Issue("DEMO-1", "Demo", List.of(entry)),
+                    new WorklogReport.Issue("DEMO-2", "Druhý ticket", List.of(entry)))));
             var cell = table.getCellRect(0, 3, false);
             table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_MOVED, 1, 0,
                     cell.x + 2, cell.y + 2, 0, false));
@@ -257,6 +282,16 @@ public class WorklogPanelTest {
             verify.start();
         });
         check.get(5, TimeUnit.SECONDS);
+    }
+
+    private static String headerSum(WorklogTable table, int column) {
+        var header = (JPanel) table.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(
+                table, table.getColumnName(column), false, false, -1, column);
+        header.setBounds(0, 0, table.getColumnModel().getColumn(column).getWidth(),
+                header.getPreferredSize().height);
+        var total = (JLabel) header.getComponent(1);
+        assert total.getHeight() > 0;
+        return total.getText();
     }
 
     private static String renderedText(WorklogTable table, int row, int column) {

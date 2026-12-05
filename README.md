@@ -15,26 +15,22 @@ zobrazuje fázu a kroky úloh z lokálneho priečinka.
 
 ## GitHub a vydávanie
 
-Rozbaľ zdrojový ZIP a do nového prázdneho GitHub repozitára pridaj **obsah**
-priečinka `jira-worklog-tracker` vrátane skrytého priečinka `.github`.
-
-```bash
-git init -b main
-git add .
-git commit -m "Initial release of Jira Worklog Tracker"
-git remote add origin https://github.com/<pouzivatel>/jira-worklog-tracker.git
-git push -u origin main
-```
+Zdrojový repozitár obsahuje Gradle Wrapper aj workflow
+[`.github/workflows/marketplace.yml`](.github/workflows/marketplace.yml).
+Commitni zdrojové zmeny a pošli ich na GitHub. `build/`, cache Gradle a
+lokálne súbory IDEA ostávajú mimo verziovania. Názov pluginu v Marketplace
+je **Jira Worklog Tracker**. Určuje ho `plugin.xml`.
 
 V **Actions → Build and publish Jira Worklog Tracker → Run workflow**
 si môžeš overiť build a stiahnuť inštalačný ZIP z **Artifacts**.
-Ručné spustenie a pull requesty spustia len build, testy a Plugin Verifier.
+Ručné spustenie a pull requesty zostavujú a testujú plugin na Linuxe
+a Windowse. Linuxový build spúšťa aj Plugin Verifier a priloží inštalačný ZIP.
 
 ### Prvé vydanie
 
 Prvú verziu JetBrains vyžaduje nahrať ručne cez [Upload plugin](https://plugins.jetbrains.com/plugin/add).
-Použi inštalačný ZIP, vyber bezplatnú distribúciu, uveď licenciu a odkaz
-na zdrojový repozitár. Po schválení založ v
+Použi `build/distributions/jira-worklog-tracker.zip` alebo ZIP z GitHub Actions.
+Vyber bezplatnú distribúciu, uveď licenciu a odkaz na zdrojový repozitár. Po schválení založ v
 [JetBrains Marketplace → My Tokens](https://plugins.jetbrains.com/author/me/tokens)
 publikačný token. V GitHub repozitári ho pridaj cez **Settings → Secrets
 and variables → Actions → New repository secret** s názvom
@@ -48,10 +44,10 @@ vydanie neposielaj, pretože táto verzia už bude v Marketplace.
 
 ```bash
 git add resources/META-INF/plugin.xml
-git commit -m "Release 1.8.2"
+git commit -m "Release 1.8.5"
 git push
-git tag -a v1.8.2 -m "Release 1.8.2"
-git push origin v1.8.2
+git tag -a v1.8.5 -m "Release 1.8.5"
+git push master v1.8.5
 ```
 
 Pri pushi tagu workflow skontroluje jeho zhodu s verziou v deskriptore,
@@ -61,7 +57,7 @@ zdrojové súbory a workflow. Vygenerovaný `build/` sa do Gitu nepridáva.
 
 ## Lokálny progres
 
-V paneli **Výkaz práce** otvor **Progres…**. Vyber priečinok obsahujúci
+V paneli **Výkaz práce** otvor **Nastavenia → Progres…**. Vyber priečinok obsahujúci
 `<KEY>/state.json` a zaškrtni **Zobraziť kartu Progres**. Cestu môžeš zadať
 aj ručne. Ak ju ešte nemáš nastavenú, predvyplní sa `RIS_TASKS_DIR`, ak
 ju IDEA zdedila. Kartu môžeš z rovnakého dialógu opäť skryť.
@@ -75,7 +71,9 @@ Na karte **Progres** použi **+ Zapísať čas**. Formulár preberie kľúč
 vybraného ticketu a predvyplní dnešný dátum. Ak žiadny ticket nevyberieš,
 kľúč môžeš zadať ručne.
 
-Na karte **Výkaz práce** otvor **Pripojenie…**. Zadaj URL svojej Jira Cloud
+Pri prvom otvorení **Výkazu práce** použi tlačidlo **Pripojiť Jiru…**
+uprostred panela. Ak už máš uložené pripojenie, výkaz sa načíta automaticky.
+Pripojenie zmeníš cez **Nastavenia → Pripojenie k Jire…**. Zadaj URL svojej Jira Cloud
 inštancie (`https://<firma>.atlassian.net`), e-mail a bežný Atlassian API
 token pre Basic Auth. Odkaz **Vytvoriť API token** v dialógu otvorí správu
 tokenov v Atlassian účte. IDEA uloží poverenia do Password Safe a pri ďalšom spustení ich
@@ -88,9 +86,11 @@ vlastné dostupné worklogy po kliknutí na **Obnoviť** alebo po prepnutí tý�
 
 Výkaz používa časové pásmo Europe/Bratislava. Týždenný pohľad predvolene
 začína v pondelok, mesačný prvého dňa mesiaca. Cez **Začiatok…** môžeš
-vybrať iný dátum. Šípky posúvajú rozsah po týždňoch alebo mesiacoch.
-Tabuľka zobrazuje desatinné hodiny zaokrúhlené na dve miesta. Súčty sa
-počítajú zo sekúnd a presné trvanie zobrazí náhľad bunky.
+vybrať iný dátum v kalendári. **Tento týždeň** vyberie pondelok aktuálneho
+týždňa a **Tento mesiac** prvý deň aktuálneho mesiaca podľa dátumu počítača. Šípky posúvajú rozsah po týždňoch alebo mesiacoch.
+Tabuľka zobrazuje desatinné hodiny zaokrúhlené na dve miesta. Denné súčty
+a súčet obdobia sú v hlavičke, takže ich vidíš aj pri posúvaní tabuľky.
+Súčty sa počítajú zo sekúnd a presné trvanie zobrazí náhľad bunky.
 Prepínač **Tabuľka / Časová os** mení zobrazenie rovnakého obdobia.
 Časová os ukazuje denný súčet a bloky worklogov podľa začiatku v Jire.
 Súbežné bloky sú vedľa seba. Klik na blok otvorí detail záznamov dňa.

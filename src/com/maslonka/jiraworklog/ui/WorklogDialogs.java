@@ -6,6 +6,7 @@ import com.intellij.openapi.ui.ValidationInfo;
 import com.maslonka.jiraworklog.domain.WorklogInterval;
 import com.maslonka.jiraworklog.domain.WorklogEntry;
 import com.maslonka.jiraworklog.domain.WorklogReport;
+import com.maslonka.jiraworklog.domain.WorklogPeriod;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -19,21 +20,10 @@ import java.util.Locale;
 final class WorklogDialogs {
     private WorklogDialogs() {}
 
-    static LocalDate chooseStart(Project project, LocalDate current) {
-        JTextField date = new JTextField(current.toString(), 12);
-        var dialog = new FormDialog(project, "Začiatok obdobia", "Použiť", FormDialog.fields("Dátum (RRRR-MM-DD)", date)) {
-            @Override
-            protected ValidationInfo doValidate() {
-                try {
-                    LocalDate.parse(date.getText().strip());
-                    return null;
-                } catch (java.time.DateTimeException _) {
-                    return new ValidationInfo("Zadaj dátum vo formáte RRRR-MM-DD.", date);
-                }
-            }
-
-        };
-        return dialog.showAndGet() ? LocalDate.parse(date.getText().strip()) : null;
+    static LocalDate chooseStart(Project project, LocalDate current, WorklogPeriod.Mode mode) {
+        var calendar = new PeriodCalendar(current, mode, LocalDate::now);
+        var dialog = new FormDialog(project, "Začiatok obdobia", "Použiť", calendar) {};
+        return dialog.showAndGet() ? calendar.selected() : null;
     }
 
     static Draft logTime(Project project, String key, LocalDate day, WorklogEntry entry,

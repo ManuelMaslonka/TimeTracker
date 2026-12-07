@@ -36,18 +36,17 @@ IntelliJ Password Safe stores the API token. To keep it across restarts, enable 
 
 With JDK 25, run `./gradlew clean test buildPlugin verifyPlugin` on macOS or Linux, or `gradlew.bat clean test buildPlugin verifyPlugin` on Windows. The installable ZIP is `build/distributions/jira-worklog-tracker.zip`.
 
-[GitHub Actions](.github/workflows/marketplace.yml) builds and tests the plugin on Linux and Windows. The Linux job runs Plugin Verifier and attaches the ZIP.
+[The CI workflow](.github/workflows/ci.yml) builds and tests the plugin on Linux and Windows on every push to `develop` and on pull requests. The Linux job runs Plugin Verifier and attaches the ZIP.
 
-For the first Marketplace release, [upload the ZIP manually](https://plugins.jetbrains.com/plugin/add). For later releases, configure the GitHub Actions secret `JETBRAINS_MARKETPLACE_TOKEN` using a [Marketplace publishing token](https://plugins.jetbrains.com/author/me/tokens). Open **Actions → Build and publish Jira Worklog Tracker → Run workflow** on the default branch and select:
+For the first Marketplace release, [upload the ZIP manually](https://plugins.jetbrains.com/plugin/add). For later releases, configure the GitHub Actions secret `JETBRAINS_MARKETPLACE_TOKEN` using a [Marketplace publishing token](https://plugins.jetbrains.com/author/me/tokens). Open **Actions → Release Jira Worklog Tracker → Run workflow** on `master` and select a version. If you only need a build, run **Test Jira Worklog Tracker**.
 
 | Option | Result from `1.9.0` |
 | --- | --- |
-| `build-only` | Run checks and attach the ZIP |
 | `current` | Submit `1.9.0` |
 | `patch` | Submit `1.9.1` |
 | `minor` | Submit `1.10.0` |
 | `major` | Submit `2.0.0` |
 
-After the checks pass, the release job records the version and tag in Git and submits the verified ZIP to Marketplace. If the upload fails after the tag is created, rerun the failed job to retry the same release. You can also update the descriptor yourself and push a matching `v<version>` tag.
+Run a release from `master`. The workflow prepares a merge of the current `develop` revision into `master`, applies the version choice, and tests that exact commit. Once checks pass, it pushes `master` and its matching tag together and submits the verified ZIP to Marketplace. If the upload fails after the tag is created, rerun the failed job to retry the same release.
 
 [Marketplace listing copy and screenshots](docs/marketplace.md)

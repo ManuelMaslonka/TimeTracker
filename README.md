@@ -38,7 +38,7 @@ With JDK 25, run `./gradlew clean test buildPlugin verifyPlugin` on macOS or Lin
 
 [The CI workflow](.github/workflows/ci.yml) builds and tests the plugin on Linux and Windows on every push to `develop` and on pull requests. The Linux job runs Plugin Verifier and attaches the ZIP.
 
-For the first Marketplace release, [upload the ZIP manually](https://plugins.jetbrains.com/plugin/add). For later releases, configure the GitHub Actions secret `JETBRAINS_MARKETPLACE_TOKEN` using a [Marketplace publishing token](https://plugins.jetbrains.com/author/me/tokens). Open **Actions → Release Jira Worklog Tracker → Run workflow** on `master` and select a version. If you only need a build, run **Test Jira Worklog Tracker**.
+For the first Marketplace release, [upload the ZIP manually](https://plugins.jetbrains.com/plugin/add). For later releases, configure the GitHub Actions secret `JETBRAINS_MARKETPLACE_TOKEN` using a [Marketplace publishing token](https://plugins.jetbrains.com/author/me/tokens). Open **Actions → Release Jira Worklog Tracker → Run workflow** and select a version. Choose `develop` when the latest release workflow is on that branch. If you only need a build, run **Test Jira Worklog Tracker**.
 
 | Option | Result from `1.9.0` |
 | --- | --- |
@@ -47,6 +47,6 @@ For the first Marketplace release, [upload the ZIP manually](https://plugins.jet
 | `minor` | Submit `1.10.0` |
 | `major` | Submit `2.0.0` |
 
-Run a release from `master`. The workflow prepares a merge of the current `develop` revision into `master`, applies the version choice, and tests that exact commit. Once checks pass, it pushes `master` and its matching tag together and submits the verified ZIP to Marketplace. If the upload fails after the tag is created, rerun the failed job to retry the same release.
+The release workflow can run from `master` or `develop`. It prepares a merge of `develop` into `master`, applies the version choice, and tests that exact commit. Once checks pass, it pushes `master` and its matching tag together and submits the verified ZIP to Marketplace. If the upload fails after the tag is created, rerun the failed job to retry the same release.
 
 [Marketplace listing copy and screenshots](docs/marketplace.md)

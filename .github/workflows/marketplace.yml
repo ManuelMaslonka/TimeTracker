@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
+      base: ${{ steps.snapshot.outputs.base }}
       revision: ${{ steps.snapshot.outputs.revision }}
       version: ${{ steps.snapshot.outputs.version }}
     steps:
@@ -36,12 +37,21 @@ jobs:
         env:
           RELEASE_TYPE: ${{ inputs.release }}
         run: |
-          if [[ "$GITHUB_REF" != refs/heads/master ]]; then
-            echo "Run Marketplace releases from master." >&2
-            exit 1
-          fi
-          base=$(git rev-parse HEAD)
-          source=$(git rev-parse --verify refs/remotes/origin/develop)
+          case "$GITHUB_REF" in
+            refs/heads/master)
+              base=$(git rev-parse HEAD)
+              source=$(git rev-parse --verify refs/remotes/origin/develop)
+              ;;
+            refs/heads/develop)
+              source=$(git rev-parse HEAD)
+              base=$(git rev-parse --verify refs/remotes/origin/master)
+              git switch --detach "$base"
+              ;;
+            *)
+              echo "Run Marketplace releases from master or develop." >&2
+              exit 1
+              ;;
+          esac
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git merge --no-ff --no-commit "$source"
@@ -50,6 +60,7 @@ jobs:
           git commit --allow-empty -m "Release $version"
           git branch prepared-release
           git bundle create "$RUNNER_TEMP/release.bundle" refs/heads/prepared-release "^$base" "^$source"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
@@ -93,6 +104,7 @@ jobs:
       - name: Merge the verified release into master and tag it
         shell: bash
         env:
+          RELEASE_BASE: ${{ needs.prepare.outputs.base }}
           RELEASE_REVISION: ${{ needs.prepare.outputs.revision }}
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
           MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
@@ -103,7 +115,7 @@ jobs:
           fi
           git fetch "$RUNNER_TEMP/release.bundle" refs/heads/prepared-release
           test "$(git rev-parse FETCH_HEAD)" = "$RELEASE_REVISION"
-          test "$(git rev-parse "$RELEASE_REVISION^1")" = "$GITHUB_SHA"
+          test "$(git rev-parse "$RELEASE_REVISION^1")" = "$RELEASE_BASE"
           tag="v$RELEASE_VERSION"
 
           if git show-ref --verify --quiet "refs/tags/$tag"; then
@@ -119,7 +131,7 @@ jobs:
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               tag -a "$tag" "$RELEASE_REVISION" -m "Release $RELEASE_VERSION" -m "GitHub Actions run: $GITHUB_RUN_ID"
-          git push --atomic --force-with-lease="refs/heads/master:$GITHUB_SHA" origin \
+          git push --atomic --force-with-lease="refs/heads/master:$RELEASE_BASE" origin \
             "$RELEASE_REVISION:refs/heads/master" "refs/tags/$tag"
 
       - name: Submit update to JetBrains Marketplace

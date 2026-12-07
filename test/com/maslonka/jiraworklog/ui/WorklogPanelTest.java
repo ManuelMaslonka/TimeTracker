@@ -25,6 +25,22 @@ import java.util.concurrent.TimeUnit;
 
 public class WorklogPanelTest {
     @Test
+    public void opensIssueDetailFromTheKeyColumn() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new WorklogPanel(null, () -> {});
+            var issue = new WorklogReport.Issue("DEMO-1", "Example", List.of());
+            panel.showReport(new WorklogReport(List.of(issue)));
+            var opened = new java.util.ArrayList<WorklogReport.Issue>();
+            panel.onOpenIssue(opened::add);
+            panel.openDay(0, 1);
+            panel.openDay(-1, 0);
+            assert opened.isEmpty();
+            panel.openDay(0, 0);
+            assert opened.equals(List.of(issue));
+        });
+    }
+
+    @Test
     public void showsConnectionActionInTheEmptyReport() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var panel = new WorklogPanel(null, () -> {});

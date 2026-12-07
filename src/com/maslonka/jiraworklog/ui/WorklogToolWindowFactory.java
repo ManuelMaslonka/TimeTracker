@@ -42,7 +42,19 @@ public final class WorklogToolWindowFactory implements ToolWindowFactory, DumbAw
                 syncProgress.run();
             }
         });
-        var worklogTab = manager.getFactory().createContent(worklog, text("timesheet"), false);
+        var sections = new ArrayList<JiraIssuesPanel>();
+        Runnable refreshIssues = () -> sections.forEach(JiraIssuesPanel::refresh);
+        var timesheetDetail = new JiraIssueDetailPanel(project, refreshIssues, worklog::refreshAfterIssueWorklog);
+        var timesheetSplit = new IssueSplitPane(worklog, timesheetDetail);
+        timesheetDetail.onClose(timesheetSplit::closeDetail);
+        worklog.onOpenIssue(issue -> {
+            String site = JiraConnection.configuredSite();
+            if (site == null) return;
+            timesheetSplit.showDetail();
+            timesheetDetail.open(site, new com.maslonka.jiraworklog.infrastructure.JiraWorklogs.DashboardIssue(
+                    issue.key(), issue.summary(), "", "", "", null));
+        });
+        var worklogTab = manager.getFactory().createContent(timesheetSplit, text("timesheet"), false);
         manager.addContent(worklogTab);
         Consumer<String> logIssue = key -> {
             manager.setSelectedContent(worklogTab);
@@ -51,13 +63,10 @@ public final class WorklogToolWindowFactory implements ToolWindowFactory, DumbAw
         progress.onLogTime(logIssue);
         var dashboard = new JPanel();
         dashboard.setLayout(new BoxLayout(dashboard, BoxLayout.Y_AXIS));
-        var sections = new ArrayList<JiraIssuesPanel>();
-        Runnable refreshIssues = () -> sections.forEach(JiraIssuesPanel::refresh);
-        var detail = new JiraIssueDetailPanel(project, refreshIssues, logIssue);
+        var detail = new JiraIssueDetailPanel(project, refreshIssues, worklog::refreshAfterIssueWorklog);
         var scroll = new JBScrollPane(dashboard);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         var split = new IssueSplitPane(scroll, detail);
-        detail.onClose(split::closeDetail);
         for (var filter : JiraIssuesPanel.Filter.values()) {
             var section = new JiraIssuesPanel(project, filter, (site, issue) -> {
                 split.showDetail();
@@ -66,6 +75,12 @@ public final class WorklogToolWindowFactory implements ToolWindowFactory, DumbAw
             sections.add(section);
             dashboard.add(section);
         }
+        var issueSelections = sections.stream().map(JiraIssuesPanel::selectionModel).toList();
+        JiraIssuesPanel.linkSelections(issueSelections);
+        detail.onClose(() -> {
+            issueSelections.forEach(javax.swing.ListSelectionModel::clearSelection);
+            split.closeDetail();
+        });
         var toolbar = new JPanel(new CommandRow());
         var reload = new JButton(text("refresh"));
         reload.addActionListener(event -> refreshIssues.run());
@@ -78,10 +93,13 @@ public final class WorklogToolWindowFactory implements ToolWindowFactory, DumbAw
         for (var option : IssueSplitPane.Placement.values()) {
             if (option.name().equals(preferences.getValue(placementKey))) placement.setSelectedItem(option);
         }
-        split.setPlacement((IssueSplitPane.Placement) placement.getSelectedItem());
+        var initialPlacement = (IssueSplitPane.Placement) placement.getSelectedItem();
+        split.setPlacement(initialPlacement);
+        timesheetSplit.setPlacement(initialPlacement);
         placement.addActionListener(event -> {
             var selected = (IssueSplitPane.Placement) placement.getSelectedItem();
             split.setPlacement(selected);
+            timesheetSplit.setPlacement(selected);
             preferences.setValue(placementKey, selected.name());
         });
         toolbar.add(placementLabel);

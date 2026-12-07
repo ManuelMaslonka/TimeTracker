@@ -30,11 +30,20 @@ final class WorklogDialogs {
 
     static Draft logTime(Project project, String key, LocalDate day, WorklogEntry entry,
                          LocalTime start, String end, WorklogInterval proposal) {
+        return logTime(project, key, day, entry, start, end, proposal, entry == null);
+    }
+
+    static Draft logTimeForIssue(Project project, String key, LocalDate day, LocalTime start) {
+        return logTime(project, key, day, null, start, null, null, false);
+    }
+
+    private static Draft logTime(Project project, String key, LocalDate day, WorklogEntry entry,
+                                 LocalTime start, String end, WorklogInterval proposal, boolean chooseIssue) {
         JTextField issue = new JTextField(key, 20);
-        issue.setEditable(entry == null);
+        issue.setEditable(chooseIssue);
         JPanel issueInput = new JPanel(new BorderLayout(8, 0));
         issueInput.add(issue, BorderLayout.CENTER);
-        if (entry == null) {
+        if (chooseIssue) {
             JButton find = new JButton(text("choose"));
             find.addActionListener(event -> {
                 var chosen = IssuePicker.choose(project, issue.getText().strip());
@@ -49,7 +58,7 @@ final class WorklogDialogs {
         var dialog = new FormDialog(project, entry == null ? text("log.time.in.jira") : text("edit.worklog") + entry.id(),
                 entry == null ? text("submit.to.jira") : text("save.changes"), time.form(issueInput)) {
             @Override
-            public JComponent getPreferredFocusedComponent() { return entry == null ? issue : null; }
+            public JComponent getPreferredFocusedComponent() { return chooseIssue ? issue : null; }
 
             @Override
             protected ValidationInfo doValidate() {

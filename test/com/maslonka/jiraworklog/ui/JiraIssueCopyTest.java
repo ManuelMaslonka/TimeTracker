@@ -13,7 +13,8 @@ public class JiraIssueCopyTest {
     public void includesTheKeySummaryDescriptionAndCommentsInOneCopy() {
         var issue = new IssueDetails("DEMO-1", "Example", "Description body", "Bug", "High",
                 "Open", "new", "Sample User", "Major", "", "", "", "",
-                List.of(new IssueComment("Reviewer", "2026-12-07", "Comment body")));
+                List.of(new IssueComment("Reviewer", "2026-12-07", "Comment body")), null, null,
+                new com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueConnections(null, false, false, List.of(), List.of()), null);
         String copied = JiraIssueDetailPanel.copyText(issue);
         assertTrue(copied.startsWith("DEMO-1 · Example\n"));
         assertTrue(copied.contains("Severity: Major"));

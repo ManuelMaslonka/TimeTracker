@@ -149,6 +149,21 @@ final class JiraIssuesPanel extends JPanel {
         next.addActionListener(event -> load(nextToken));
     }
 
+    ListSelectionModel selectionModel() {
+        return table.getSelectionModel();
+    }
+
+    static void linkSelections(List<ListSelectionModel> models) {
+        for (var selected : models) {
+            selected.addListSelectionListener(event -> {
+                if (event.getValueIsAdjusting() || selected.isSelectionEmpty()) return;
+                for (var other : models) {
+                    if (other != selected) other.clearSelection();
+                }
+            });
+        }
+    }
+
     @Override public Dimension getMaximumSize() {
         return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }

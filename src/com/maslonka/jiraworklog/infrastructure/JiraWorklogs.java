@@ -200,6 +200,69 @@ public final class JiraWorklogs implements WorklogGateway {
         return JiraIssueDetails.read(transport, issueResource(key));
     }
 
+    public List<IssueReference> epicChildren(String key) throws IOException, InterruptedException {
+        WorklogReport.validateIssueKey(key);
+        String jql = "parent = \"" + key + "\" ORDER BY key ASC";
+        var children = new java.util.LinkedHashMap<String, IssueReference>();
+        var tokens = new HashSet<String>();
+        String token = null;
+        do {
+            var page = dashboardIssues(jql, token);
+            for (var child : page.issues()) {
+                children.putIfAbsent(child.key(), new IssueReference(child.key(), child.summary(), child.status()));
+            }
+            token = page.nextToken();
+            if (token != null && !tokens.add(token)) throw new IOException("Unexpected Jira issue page");
+        } while (token != null);
+        return List.copyOf(children.values());
+    }
+
+    public record IssueReference(String key, String summary, String status) {}
+    public record IssueLink(String relationship, IssueReference issue) {}
+    public record IssueConnections(IssueReference parent, boolean parentIsEpic, boolean epic,
+                                   List<IssueLink> links, List<IssueReference> subtasks) {}
+
+    public void addComment(String key, String body) throws IOException, InterruptedException {
+        if (body.isBlank()) throw new IllegalArgumentException("The comment must not be blank.");
+        var paragraphs = body.split("\\R", -1);
+        var content = new ArrayList<Map<String, Object>>();
+        for (String line : paragraphs) {
+            content.add(Map.of("type", "paragraph", "content", line.isEmpty() ? List.of()
+                    : List.of(Map.of("type", "text", "text", line))));
+        }
+        transport.request("POST", issueResource(key) + "/comment",
+                GSON.toJson(Map.of("body", Map.of("type", "doc", "version", 1, "content", content))));
+    }
+
+    public List<IssueWorklog> issueWorklogs(String key) throws IOException, InterruptedException {
+        var times = new ArrayList<IssueWorklog>();
+        var seen = new HashSet<String>();
+        int start = 0;
+        while (true) {
+            var page = readObject(issuePath(key) + "?maxResults=100&startAt=" + start);
+            var worklogs = page.getAsJsonArray("worklogs");
+            if (page.has("startAt") && page.get("startAt").getAsInt() != start) {
+                throw new IOException("Unexpected Jira worklog page");
+            }
+            for (var item : worklogs) {
+                var log = item.getAsJsonObject();
+                if (!seen.add(log.get("id").getAsString())) continue;
+                var author = log.getAsJsonObject("author");
+                String name = author == null ? "" : JiraIssueDetails.value(author, "displayName");
+                long seconds = log.get("timeSpentSeconds").getAsLong();
+                times.add(new IssueWorklog(name, OffsetDateTime.parse(log.get("started").getAsString(), JIRA_DATE), seconds));
+            }
+            start += worklogs.size();
+            if (start >= page.get("total").getAsInt()) {
+                times.sort(java.util.Comparator.comparing((IssueWorklog entry) -> entry.started().toInstant()).reversed());
+                return List.copyOf(times);
+            }
+            if (worklogs.isEmpty()) throw new IOException("Incomplete Jira worklog page");
+        }
+    }
+
+    public record IssueWorklog(String author, OffsetDateTime started, long seconds) {}
+
     public List<AssignableUser> assignableUsers(String key, String query) throws IOException, InterruptedException {
         WorklogReport.validateIssueKey(key);
         var users = transport.request("GET", "/user/assignable/search?issueKey=" + encode(key)
@@ -231,7 +294,7 @@ public final class JiraWorklogs implements WorklogGateway {
 
     public record IssueDetails(String key, String summary, String description, String type, String priority,
                                String status, String statusCategory, String assignee, String severity, String reporter, String created,
-                               String labels, String components, List<IssueComment> comments) {}
+                               String labels, String components, List<IssueComment> comments, Long originalSeconds, Long remainingSeconds, IssueConnections connections, Long loggedSeconds) {}
 
     public record IssueComment(String author, String created, String body) {}
 

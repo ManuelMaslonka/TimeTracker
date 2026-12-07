@@ -1,0 +1,23 @@
+package com.maslonka.jiraworklog.ui;
+
+import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueComment;
+import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueDetails;
+import org.junit.Test;
+
+import java.util.List;
+
+import static org.junit.Assert.assertTrue;
+
+public class JiraIssueCopyTest {
+    @Test
+    public void includesTheKeySummaryDescriptionAndCommentsInOneCopy() {
+        var issue = new IssueDetails("DEMO-1", "Example", "Description body", "Bug", "High",
+                "Open", "new", "Sample User", "Major", "", "", "", "",
+                List.of(new IssueComment("Reviewer", "2026-12-07", "Comment body")));
+        String copied = JiraIssueDetailPanel.copyText(issue);
+        assertTrue(copied.startsWith("DEMO-1 · Example\n"));
+        assertTrue(copied.contains("Severity: Major"));
+        assertTrue(copied.contains("Description body"));
+        assertTrue(copied.contains("Reviewer · 2026-12-07\nComment body"));
+    }
+}

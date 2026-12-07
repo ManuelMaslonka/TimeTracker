@@ -22,7 +22,6 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.FlowLayout;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
@@ -39,6 +38,8 @@ final class ProgressPanel extends JPanel {
     ProgressPanel(Project project) {
         super(new BorderLayout());
         this.project = project;
+        table.setRowHeight(Math.max(table.getRowHeight(), com.intellij.util.ui.JBUI.scale(24)));
+        table.setShowVerticalLines(false);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getAccessibleContext().setAccessibleName(text("local.tasks"));
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
@@ -59,7 +60,7 @@ final class ProgressPanel extends JPanel {
         });
 
         JButton open = new JButton(text("open.progress.file"));
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        JPanel actions = new JPanel(new CommandRow());
         actions.add(refresh);
         actions.add(open);
         logTime.setToolTipText(text("log.time.in.jira.for.the.selected.issue"));

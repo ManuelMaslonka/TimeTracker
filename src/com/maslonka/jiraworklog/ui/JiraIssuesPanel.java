@@ -1,6 +1,6 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.ide.BrowserUtil;
+import com.intellij.ui.JBColor;
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
@@ -16,14 +16,14 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.awt.Dimension;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
@@ -71,91 +71,94 @@ final class JiraIssuesPanel extends JPanel {
     private String loadedSite;
     private int request;
 
-    JiraIssuesPanel(Project project, Filter filter, Consumer<String> logIssue, Runnable refreshAll) {
+    JiraIssuesPanel(Project project, Filter filter, BiConsumer<String, DashboardIssue> showIssue) {
         super(new BorderLayout());
         this.project = project;
         this.filter = filter;
-        setBorder(BorderFactory.createCompoundBorder(JBUI.Borders.empty(4, 8),
-                BorderFactory.createTitledBorder(filter.toString())));
+        setOpaque(false);
+        setBorder(JBUI.Borders.empty(5, 6));
+        var surface = new IssueSurface(new BorderLayout(0, JBUI.scale(5)));
+        surface.setBorder(JBUI.Borders.empty(10));
+        add(surface, BorderLayout.CENTER);
+        var heading = new JBLabel(filter.toString());
+        heading.setFont(heading.getFont().deriveFont(java.awt.Font.BOLD));
+        var header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+        header.add(heading, BorderLayout.NORTH);
+        surface.add(header, BorderLayout.NORTH);
         if (filter == Filter.PROJECT) {
-            projectKey.setText(PropertiesComponent.getInstance(project).getValue(PROJECT_KEY, ""));
+            projectKey.setText(project == null ? "" : PropertiesComponent.getInstance(project).getValue(PROJECT_KEY, ""));
             projectKey.setToolTipText(text("dashboard.project.key"));
             projectKey.putClientProperty("JTextField.placeholderText", text("dashboard.project.key"));
             projectKey.getAccessibleContext().setAccessibleName(text("dashboard.project.key"));
+            var search = new JButton(text("search"));
+            search.addActionListener(event -> refresh());
+            var commands = new JPanel(new CommandRow());
+            commands.add(projectKey);
+            commands.add(search);
+            commands.setOpaque(false);
+            header.add(commands, BorderLayout.CENTER);
         }
-        JButton refresh = new JButton(text("refresh"));
-        JButton open = new JButton(text("dashboard.open"));
-        JButton log = new JButton(text("log.time.label"));
-        JButton changeStatus = new JButton(text("dashboard.change.status"));
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEADING));
-        if (filter == Filter.PROJECT) {
-            toolbar.add(projectKey);
-        }
-        for (var control : List.of(refresh, open, log, changeStatus)) {
-            toolbar.add(control);
-        }
-        add(toolbar, BorderLayout.NORTH);
-        add(new JBScrollPane(table), BorderLayout.CENTER);
+        var scroll = new JBScrollPane(table);
+        scroll.setBorder(JBUI.Borders.empty());
+        scroll.setColumnHeaderView(table.getTableHeader());
+        surface.add(scroll, BorderLayout.CENTER);
         JPanel footer = new JPanel(new BorderLayout());
+        footer.setBorder(JBUI.Borders.empty(4, 0, 0, 0));
+        status.setForeground(JBColor.namedColor("Label.infoForeground", JBColor.GRAY));
         footer.add(status, BorderLayout.CENTER);
         footer.add(next, BorderLayout.EAST);
-        add(footer, BorderLayout.SOUTH);
+        footer.setOpaque(false);
+        surface.add(footer, BorderLayout.SOUTH);
 
+        table.setRowHeight(JBUI.scale(30));
+        table.setShowGrid(false);
+        table.getEmptyText().setText("");
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.getColumnModel().getColumn(1).setPreferredWidth(340);
-        table.getAccessibleContext().setAccessibleName(text("dashboard.title"));
-        model.addTableModelListener(event -> updateTableHeight());
-        updateTableHeight();
-        table.getSelectionModel().addListSelectionListener(event -> {
-            open.setEnabled(table.getSelectedRow() >= 0);
-            log.setEnabled(table.getSelectedRow() >= 0);
-            changeStatus.setEnabled(table.getSelectedRow() >= 0);
-        });
-        open.setEnabled(false);
-        log.setEnabled(false);
-        changeStatus.setEnabled(false);
-        next.setEnabled(false);
-        open.addActionListener(event -> {
-            var issue = selectedIssue();
-            if (issue != null && loadedSite != null) {
-                BrowserUtil.browse(loadedSite + "/browse/" + issue.key());
+        table.getAccessibleContext().setAccessibleName(filter.toString());
+        table.getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(110));
+        table.getColumnModel().getColumn(0).setMinWidth(JBUI.scale(84));
+        table.getColumnModel().getColumn(1).setPreferredWidth(JBUI.scale(320));
+        table.getColumnModel().getColumn(2).setPreferredWidth(JBUI.scale(116));
+        table.setDefaultRenderer(Object.class, new IssueCellRenderer());
+        Runnable showSelected = () -> {
+            int row = table.getSelectedRow();
+            if (row >= 0 && loadedSite != null && Objects.equals(loadedSite, JiraConnection.configuredSite())) {
+                showIssue.accept(loadedSite, model.issues.get(table.convertRowIndexToModel(row)));
+            }
+        };
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 1
+                        && table.rowAtPoint(event.getPoint()) >= 0) showSelected.run();
             }
         });
-        log.addActionListener(event -> {
-            var issue = selectedIssue();
-            if (issue != null && Objects.equals(loadedSite, JiraConnection.configuredSite())) {
-                logIssue.accept(issue.key());
-            }
+        String openDetail = "openIssueDetail";
+        table.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), openDetail);
+        table.getActionMap().put(openDetail, new AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent event) { showSelected.run(); }
         });
-        changeStatus.addActionListener(event -> {
-            var issue = selectedIssue();
-            if (issue != null && loadedSite != null && Objects.equals(loadedSite, JiraConnection.configuredSite())) {
-                JiraStatusDialog.open(project, loadedSite, issue, refreshAll);
-            }
-        });
+        replaceIssues(List.of());
+        next.setVisible(false);
         projectKey.addActionListener(event -> refresh());
         projectKey.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent event) { clearProjectResults(); }
             @Override public void removeUpdate(DocumentEvent event) { clearProjectResults(); }
             @Override public void changedUpdate(DocumentEvent event) { clearProjectResults(); }
         });
-        refresh.addActionListener(event -> refresh());
         next.addActionListener(event -> load(nextToken));
-    }
-
-    private void updateTableHeight() {
-        int rows = Math.max(1, Math.min(model.getRowCount(), 6));
-        table.setPreferredScrollableViewportSize(new Dimension(JBUI.scale(520), rows * table.getRowHeight()));
-        revalidate();
     }
 
     @Override public Dimension getMaximumSize() {
         return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
-    private DashboardIssue selectedIssue() {
-        int row = table.getSelectedRow();
-        return row < 0 ? null : model.issues.get(table.convertRowIndexToModel(row));
+    private void replaceIssues(List<DashboardIssue> issues) {
+        model.issues = issues;
+        model.fireTableDataChanged();
+        table.setPreferredScrollableViewportSize(new Dimension(JBUI.scale(380),
+                Math.min(issues.size(), 6) * table.getRowHeight()));
+        revalidate();
     }
 
     private void clearProjectResults() {
@@ -166,12 +169,17 @@ final class JiraIssuesPanel extends JPanel {
 
     private void clearResults() {
         nextToken = null;
-        next.setEnabled(false);
-        model.replace(List.of());
+        next.setVisible(false);
+        status.setVisible(true);
+        replaceIssues(List.of());
     }
 
     void refresh() {
         clearResults();
+        if (filter == Filter.PROJECT && projectKey.getText().isBlank()) {
+            status.setText(text("dashboard.project.hint"));
+            return;
+        }
         load(null);
     }
 
@@ -193,6 +201,7 @@ final class JiraIssuesPanel extends JPanel {
             PropertiesComponent.getInstance(project).setValue(PROJECT_KEY, projectKey.getText().strip());
         }
         next.setEnabled(false);
+        status.setVisible(true);
         status.setText(text("searching.jira.issues"));
         var app = ApplicationManager.getApplication();
         app.executeOnPooledThread(() -> {
@@ -221,41 +230,55 @@ final class JiraIssuesPanel extends JPanel {
                     status.setText(message);
                 } else {
                     loadedSite = site;
-                    model.replace(result.issues());
+                    replaceIssues(result.issues());
                     nextToken = result.nextToken();
-                    status.setText(model.issues.isEmpty() ? text("dashboard.empty")
-                            : text("dashboard.rows") + model.issues.size());
+                    status.setText(result.issues().isEmpty() ? text("dashboard.empty") : "");
+                    status.setVisible(result.issues().isEmpty());
                 }
+                next.setVisible(nextToken != null);
                 next.setEnabled(nextToken != null);
             });
         });
     }
 
     private static final class IssueTableModel extends AbstractTableModel {
-        private final String[] columns = {"dashboard.key", "summary", "dashboard.type", "dashboard.priority",
-                "status", "dashboard.estimate"};
+        private final String[] columns = {"dashboard.key", "summary", "status"};
         private List<DashboardIssue> issues = List.of();
-
-        void replace(List<DashboardIssue> rows) {
-            issues = rows;
-            fireTableDataChanged();
-        }
 
         @Override public int getRowCount() { return issues.size(); }
         @Override public int getColumnCount() { return columns.length; }
         @Override public String getColumnName(int column) { return text(columns[column]); }
-
         @Override public Object getValueAt(int row, int column) {
             var issue = issues.get(row);
             return switch (column) {
                 case 0 -> issue.key();
                 case 1 -> issue.summary();
-                case 2 -> issue.type();
-                case 3 -> issue.priority();
-                case 4 -> issue.status();
-                case 5 -> issue.remainingSeconds() == null ? "—" : new WorklogDuration(issue.remainingSeconds()).exact();
+                case 2 -> issue.status();
                 default -> throw new IndexOutOfBoundsException(column);
             };
+        }
+    }
+
+    private final class IssueCellRenderer extends DefaultTableCellRenderer {
+        IssueCellRenderer() {
+            putClientProperty("html.disable", true);
+        }
+
+        @Override public java.awt.Component getTableCellRendererComponent(JTable source, Object value,
+                boolean selected, boolean focus, int row, int column) {
+            super.getTableCellRendererComponent(source, value, selected, focus, row, column);
+            int kind = source.convertColumnIndexToModel(column);
+            if (!focus) setBorder(JBUI.Borders.empty(0, 7));
+            setFont(source.getFont().deriveFont(kind == 0 ? java.awt.Font.BOLD : java.awt.Font.PLAIN));
+            setForeground(selected ? source.getSelectionForeground() : kind == 0
+                    ? JBColor.namedColor("Link.activeForeground", new JBColor(0x1750AB, 0x7AA7FA))
+                    : source.getForeground());
+            var issue = model.issues.get(source.convertRowIndexToModel(row));
+            String estimate = issue.remainingSeconds() == null ? "" : " · " + text("dashboard.estimate") + ": "
+                    + new WorklogDuration(issue.remainingSeconds()).exact();
+            setToolTipText(issue.key() + " · " + issue.summary() + " · " + issue.type()
+                    + " · " + issue.priority() + " · " + issue.status() + estimate);
+            return this;
         }
     }
 }

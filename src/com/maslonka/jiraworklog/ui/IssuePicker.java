@@ -49,6 +49,8 @@ final class IssuePicker {
 
     static IssueMatch choose(Project project, String initialQuery) {
         JTextField query = new JTextField(initialQuery, 32);
+        query.putClientProperty("JTextField.placeholderText", text("issue.search.placeholder"));
+        query.getAccessibleContext().setAccessibleName(text("issue.search.placeholder"));
         JButton search = new JButton(text("search"));
         var matches = new DefaultListModel<IssueMatch>();
         var results = new JBList<>(matches);

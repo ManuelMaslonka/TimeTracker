@@ -22,7 +22,7 @@ Track your Jira Cloud worklogs in IntelliJ IDEA. Review weekly and monthly hours
 
 ## Jira Issues
 
-Open **Jira Issues** to see separate sections for active sprints, future sprints, watched issues, and your assigned issues in a project. Enter a Jira project key and press Enter to load the project section. Select a row to open it in Jira, log time, or change its status. The status dialog lists available transitions that do not require additional input.
+Open **Jira Issues** to see separate tables for active sprints, future sprints, watched issues, and your assigned issues in a project. Enter a Jira project key and press Enter to load the project section. Click an issue key or press Enter on a selected row to open the detail pane beside the lists in a wide tool window or below them in a narrow one. Use the **Issue detail** selector to choose a fixed position. Read the description and comments, copy the issue as text, search for an assignee, or change its status. Severity appears when Jira provides that field. The status dialog lists available transitions that do not require additional input.
 
 ## Settings and privacy
 

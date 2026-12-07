@@ -30,9 +30,9 @@ public class IssueSplitPaneTest {
             assertEquals(JSplitPane.VERTICAL_SPLIT, pane.getOrientation());
             assertSame(detail, pane.getBottomComponent());
 
-            pane.setPlacement(IssueSplitPane.Placement.RIGHT);
+            pane.setPlacement(IssueDetailPlacement.RIGHT);
             assertEquals(JSplitPane.HORIZONTAL_SPLIT, pane.getOrientation());
-            pane.setPlacement(IssueSplitPane.Placement.BELOW);
+            pane.setPlacement(IssueDetailPlacement.BELOW);
             assertEquals(JSplitPane.VERTICAL_SPLIT, pane.getOrientation());
             assertSame(detail, pane.getBottomComponent());
 

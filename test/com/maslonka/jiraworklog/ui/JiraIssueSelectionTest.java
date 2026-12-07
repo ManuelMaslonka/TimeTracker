@@ -14,7 +14,7 @@ public class JiraIssueSelectionTest {
         var active = new DefaultListSelectionModel();
         var future = new DefaultListSelectionModel();
         var watched = new DefaultListSelectionModel();
-        JiraIssuesPanel.linkSelections(List.of(active, future, watched));
+        JiraIssueSelections.link(List.of(active, future, watched));
 
         active.setSelectionInterval(0, 0);
         future.setSelectionInterval(0, 0);

@@ -45,7 +45,7 @@ final class JiraCommentDialog {
                     ProgressManager.getInstance().runProcessWithProgressSynchronously(() -> {
                         var jira = JiraConnection.connect(site);
                         if (jira == null) throw new IOException();
-                        jira.addComment(key, body);
+                        jira.comments().addComment(key, body);
                         return null;
                     }, title, false, project);
                     super.doOKAction();

@@ -22,7 +22,7 @@ Track your Jira Cloud worklogs in IntelliJ IDEA. Review weekly and monthly hours
 
 ## Jira Issues
 
-Open **Jira Issues** to see separate sections for active sprints, future sprints, watched issues, and your assigned issues in a project. Enter a Jira project key and press Enter to load the project section. Select a row to open it in Jira, log time, or change its status. The status dialog lists available transitions that do not require additional input.
+Open **Jira Issues** to see separate tables for active sprints, future sprints, watched issues, and your assigned issues in a project. Enter a Jira project key and press Enter to load the project section. Click an issue key or press Enter on a selected row to open the detail pane beside the lists in a wide tool window or below them in a narrow one. Use the **Issue detail** selector to choose a fixed position. Read the description and comments, copy the issue as text, search for an assignee, or change its status. Severity appears when Jira provides that field. The status dialog lists available transitions that do not require additional input.
 
 ## Settings and privacy
 
@@ -36,18 +36,17 @@ IntelliJ Password Safe stores the API token. To keep it across restarts, enable 
 
 With JDK 25, run `./gradlew clean test buildPlugin verifyPlugin` on macOS or Linux, or `gradlew.bat clean test buildPlugin verifyPlugin` on Windows. The installable ZIP is `build/distributions/jira-worklog-tracker.zip`.
 
-[GitHub Actions](.github/workflows/marketplace.yml) builds and tests the plugin on Linux and Windows. The Linux job runs Plugin Verifier and attaches the ZIP.
+[The CI workflow](.github/workflows/ci.yml) builds and tests the plugin on Linux and Windows on every push to `develop` and on pull requests. The Linux job runs Plugin Verifier and attaches the ZIP.
 
-For the first Marketplace release, [upload the ZIP manually](https://plugins.jetbrains.com/plugin/add). For later releases, configure the GitHub Actions secret `JETBRAINS_MARKETPLACE_TOKEN` using a [Marketplace publishing token](https://plugins.jetbrains.com/author/me/tokens). Open **Actions → Build and publish Jira Worklog Tracker → Run workflow** on the default branch and select:
+For the first Marketplace release, [upload the ZIP manually](https://plugins.jetbrains.com/plugin/add). For later releases, configure the GitHub Actions secret `JETBRAINS_MARKETPLACE_TOKEN` using a [Marketplace publishing token](https://plugins.jetbrains.com/author/me/tokens). Open **Actions → Release Jira Worklog Tracker → Run workflow** and select a version. Choose `develop` when the latest release workflow is on that branch. If you only need a build, run **Test Jira Worklog Tracker**.
 
 | Option | Result from `1.9.0` |
 | --- | --- |
-| `build-only` | Run checks and attach the ZIP |
 | `current` | Submit `1.9.0` |
 | `patch` | Submit `1.9.1` |
 | `minor` | Submit `1.10.0` |
 | `major` | Submit `2.0.0` |
 
-After the checks pass, the release job records the version and tag in Git and submits the verified ZIP to Marketplace. If the upload fails after the tag is created, rerun the failed job to retry the same release. You can also update the descriptor yourself and push a matching `v<version>` tag.
+The release workflow can run from `master` or `develop`. It prepares a merge of `develop` into `master`, applies the version choice, and tests that exact commit. Once checks pass, it pushes `master` and its matching tag together and submits the verified ZIP to Marketplace. If the upload fails after the tag is created, rerun the failed job to retry the same release.
 
 [Marketplace listing copy and screenshots](docs/marketplace.md)

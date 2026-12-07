@@ -102,7 +102,9 @@ final class WorklogTimeline extends JBScrollPane {
         panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, GRID),
                 JBUI.Borders.empty(3, 10)));
         panel.setBackground(headerBackground(day));
-        panel.add(new JBLabel(dateFormat.format(day)));
+        var date = new JBLabel(dateFormat.format(day));
+        date.setForeground(JBColor.namedColor("Label.infoForeground", JBColor.GRAY));
+        panel.add(date);
         var total = report.total(day);
         JBLabel label = new JBLabel(total.seconds() == 0 ? "0h" : total.exact());
         label.setFont(label.getFont().deriveFont(Font.BOLD));

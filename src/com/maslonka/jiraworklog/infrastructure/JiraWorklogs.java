@@ -72,7 +72,7 @@ public final class JiraWorklogs implements WorklogGateway {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new HttpFailure(response.statusCode());
             }
-            return response.statusCode() == 204 ? null : GSON.fromJson(response.body(), JsonObject.class);
+            return response.statusCode() == 204 ? null : GSON.fromJson(response.body(), JsonElement.class);
         });
     }
 
@@ -80,7 +80,7 @@ public final class JiraWorklogs implements WorklogGateway {
     public WorklogReport report(WorklogPeriod period) throws IOException, InterruptedException {
         LocalDate first = period.start();
         LocalDate end = period.end();
-        String account = transport.request("GET", "/myself", null).get(ACCOUNT_ID_FIELD).getAsString();
+        String account = readObject("/myself").get(ACCOUNT_ID_FIELD).getAsString();
         String jql = "worklogAuthor = currentUser() AND worklogDate >= \"" + first.minusDays(1)
                 + "\" AND worklogDate < \"" + end.plusDays(1) + "\" ORDER BY key ASC";
         List<WorklogReport.Issue> rows = new ArrayList<>();
@@ -95,7 +95,7 @@ public final class JiraWorklogs implements WorklogGateway {
         Set<String> pages = new HashSet<>();
         String token = null;
         do {
-            var page = transport.request("GET", searchPath(jql, 50, token), null);
+            var page = readObject(searchPath(jql, 50, token));
             addReportIssues(page.getAsJsonArray("issues"), account, first, end, rows, issues);
             token = nextPageToken(page);
             if (token != null && !pages.add(token)) {
@@ -129,8 +129,8 @@ public final class JiraWorklogs implements WorklogGateway {
         long before = end.atStartOfDay(WorklogPeriod.ZONE).toInstant().toEpochMilli();
         boolean hasMore;
         do {
-            var page = transport.request("GET", issuePath(key) + "?maxResults=100&startAt=" + start
-                    + "&startedAfter=" + (after - 1) + "&startedBefore=" + before, null);
+            var page = readObject(issuePath(key) + "?maxResults=100&startAt=" + start
+                    + "&startedAfter=" + (after - 1) + "&startedBefore=" + before);
             JsonArray worklogs = page.getAsJsonArray("worklogs");
             addWorklogs(worklogs, account, first, end, entries);
             start += worklogs.size();
@@ -178,7 +178,7 @@ public final class JiraWorklogs implements WorklogGateway {
         String token = null;
         do {
             String path = searchPath(filter, 30, token);
-            var page = transport.request("GET", path, null);
+            var page = readObject(path);
             for (JsonElement element : page.getAsJsonArray("issues")) {
                 var issue = element.getAsJsonObject();
                 String key = issue.get("key").getAsString();
@@ -192,8 +192,51 @@ public final class JiraWorklogs implements WorklogGateway {
         return List.copyOf(matches.values());
     }
 
+    private JsonObject readObject(String path) throws IOException, InterruptedException {
+        return transport.request("GET", path, null).getAsJsonObject();
+    }
+
+    public IssueDetails issueDetails(String key) throws IOException, InterruptedException {
+        return JiraIssueDetails.read(transport, issueResource(key));
+    }
+
+    public List<AssignableUser> assignableUsers(String key, String query) throws IOException, InterruptedException {
+        WorklogReport.validateIssueKey(key);
+        var users = transport.request("GET", "/user/assignable/search?issueKey=" + encode(key)
+                + "&maxResults=50&query=" + encode(query), null).getAsJsonArray();
+        var result = new ArrayList<AssignableUser>();
+        for (var entry : users) {
+            var user = entry.getAsJsonObject();
+            String id = JiraIssueDetails.value(user, "accountId");
+            if (!id.isBlank() && flag(user, "active")) {
+                result.add(new AssignableUser(id, JiraIssueDetails.value(user, "displayName"),
+                        JiraIssueDetails.value(user, "emailAddress")));
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    public void assignIssue(String key, AssignableUser user) throws IOException, InterruptedException {
+        transport.request("PUT", issueResource(key) + "/assignee", GSON.toJson(Map.of("accountId", user.accountId())));
+    }
+
+    private static String issueResource(String key) {
+        WorklogReport.validateIssueKey(key);
+        return "/issue/" + key;
+    }
+
+    public record AssignableUser(String accountId, String name, String email) {
+        @Override public String toString() { return email.isBlank() ? name : name + " · " + email; }
+    }
+
+    public record IssueDetails(String key, String summary, String description, String type, String priority,
+                               String status, String statusCategory, String assignee, String severity, String reporter, String created,
+                               String labels, String components, List<IssueComment> comments) {}
+
+    public record IssueComment(String author, String created, String body) {}
+
     public List<IssueTransition> issueTransitions(String key) throws IOException, InterruptedException {
-        var response = transport.request("GET", transitionPath(key) + "?expand=transitions.fields", null);
+        var response = readObject(transitionPath(key) + "?expand=transitions.fields");
         var transitions = new ArrayList<IssueTransition>();
         for (JsonElement element : response.getAsJsonArray("transitions")) {
             var transition = element.getAsJsonObject();
@@ -227,8 +270,7 @@ public final class JiraWorklogs implements WorklogGateway {
     }
 
     public IssuePage dashboardIssues(String jql, String token) throws IOException, InterruptedException {
-        var page = transport.request("GET",
-                searchPath(jql, 30, token, "summary,issuetype,priority,status,timeestimate"), null);
+        var page = readObject(searchPath(jql, 30, token, "summary,issuetype,priority,status,timeestimate"));
         var issues = new ArrayList<DashboardIssue>();
         for (JsonElement element : page.getAsJsonArray("issues")) {
             var issue = element.getAsJsonObject();
@@ -305,7 +347,7 @@ public final class JiraWorklogs implements WorklogGateway {
     }
 
     interface Transport {
-        JsonObject request(String method, String path, String body) throws IOException, InterruptedException;
+        JsonElement request(String method, String path, String body) throws IOException, InterruptedException;
     }
     public static final class HttpFailure extends IOException {
         private final int statusCode;

@@ -65,7 +65,7 @@ final class DayEntriesPanel extends JPanel {
         }
         add(new JBScrollPane(items), BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        JPanel footer = new JPanel(new CommandRow());
         footer.add(button(text("new.entry"), canChange, () -> logTime.accept(day, null)));
         add(footer, BorderLayout.SOUTH);
         setVisible(true);
@@ -77,6 +77,7 @@ final class DayEntriesPanel extends JPanel {
         JBLabel title = new JBLabel(day.key() + " · " + day.day());
         title.setFont(title.getFont().deriveFont(Font.BOLD));
         JButton close = button("×", true, this::clear);
+        close.setToolTipText(text("close.day.entries"));
         close.getAccessibleContext().setAccessibleName(text("close.day.entries"));
         JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setBorder(JBUI.Borders.empty(6, 8));

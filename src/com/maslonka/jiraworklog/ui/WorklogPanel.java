@@ -14,6 +14,7 @@ import com.maslonka.jiraworklog.domain.WorklogInterval;
 import com.maslonka.jiraworklog.domain.WorklogPeriod;
 import com.maslonka.jiraworklog.domain.WorklogReport;
 
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -23,9 +24,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridLayout;
 import java.io.IOException;
 import com.maslonka.jiraworklog.infrastructure.JiraWorklogs;
 import java.time.LocalDate;
@@ -112,21 +111,18 @@ final class WorklogPanel extends JPanel {
         configureViewControl();
         configureActions();
 
-        JPanel ranges = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        JPanel ranges = new JPanel(new CommandRow());
         for (JComponent component : List.of(view, mode, previous, interval, next, chooseStart)) {
             ranges.add(component);
         }
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        JPanel actions = new JPanel(new CommandRow());
         actions.add(reload);
         actions.add(add);
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.TRAILING));
-        right.add(settings);
-        JPanel commandBar = new JPanel(new BorderLayout());
-        commandBar.add(actions, BorderLayout.WEST);
-        commandBar.add(right, BorderLayout.EAST);
-        JPanel toolbar = new JPanel(new GridLayout(0, 1));
+        actions.add(settings);
+        JPanel toolbar = new JPanel();
+        toolbar.setLayout(new BoxLayout(toolbar, BoxLayout.Y_AXIS));
         toolbar.add(ranges);
-        toolbar.add(commandBar);
+        toolbar.add(actions);
         return toolbar;
     }
 

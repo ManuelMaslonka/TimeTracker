@@ -1,0 +1,74 @@
+name: Test Jira Worklog Tracker
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_revision:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ inputs.release_revision && '0' || '1' }}
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: inputs.release_revision
+        with:
+          name: release-snapshot
+          path: ${{ runner.temp }}
+
+      - name: Check out release snapshot
+        if: inputs.release_revision
+        shell: bash
+        env:
+          RELEASE_REVISION: ${{ inputs.release_revision }}
+        run: |
+          git fetch "$RUNNER_TEMP/release.bundle" refs/heads/prepared-release
+          test "$(git rev-parse FETCH_HEAD)" = "$RELEASE_REVISION"
+          git checkout --detach "$RELEASE_REVISION"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@7ca78c16c887dc6c5f36fd6d0cb0f5c23d940e69 # v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Build, test and verify on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ./build.sh --no-daemon clean test buildPlugin verifyPlugin
+
+      - name: Build and test on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\gradlew.bat --no-daemon clean test buildPlugin
+
+      - name: Upload verified installable ZIP
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: jira-worklog-tracker
+          path: build/distributions/jira-worklog-tracker.zip
+          if-no-files-found: error
+          overwrite: true

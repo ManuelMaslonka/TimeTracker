@@ -72,7 +72,7 @@ final class WorklogTable extends JBTable {
             public void mouseMoved(MouseEvent event) {
                 int row = rowAtPoint(event.getPoint());
                 int column = columnAtPoint(event.getPoint());
-                setCursor(isWorklogCell(row, column)
+                setCursor((column == 0 && issueAt(row) != null) || isWorklogCell(row, column)
                         ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
                 HoverCell target = isWorklogCell(row, column) && issueAt(row).entries().stream()
                         .noneMatch(entry -> entry.day().equals(day(column))) ? new HoverCell(row, column) : null;
@@ -209,7 +209,11 @@ final class WorklogTable extends JBTable {
         }
 
         private void renderCellText(JLabel cell, Object value, boolean selected, int row, int column) {
-            if (column == 0 || column == 1) {
+            if (column == 0) {
+                if (!selected) cell.setForeground(JBColor.namedColor("Link.activeForeground",
+                        new JBColor(0x1750AB, 0x7AA7FA)));
+                cell.setToolTipText(text("issue.detail.details") + " · " + value);
+            } else if (column == 1) {
                 cell.setToolTipText(value.toString());
             } else if (visiblePlus != null && visiblePlus.row() == row && visiblePlus.column() == column) {
                 cell.setText("+");

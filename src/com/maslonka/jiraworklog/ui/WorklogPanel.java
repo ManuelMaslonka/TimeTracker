@@ -56,6 +56,7 @@ final class WorklogPanel extends JPanel {
     private final ConnectionWelcome welcome = new ConnectionWelcome(this::openConnection);
     private boolean connectionRequired;
     private boolean busy;
+    private java.util.function.Consumer<WorklogReport.Issue> openIssue = issue -> {};
     private final JComboBox<WorklogPeriod.Mode> mode = new JComboBox<>(WorklogPeriod.Mode.values());
     private WorklogPeriod period = WorklogPeriod.current(WorklogPeriod.Mode.WEEK, today());
     private final WorklogTable table = new WorklogTable(period, this::openDay);
@@ -191,7 +192,19 @@ final class WorklogPanel extends JPanel {
 
     private static LocalDate today() { return LocalDate.now(WorklogPeriod.ZONE); }
 
+    void onOpenIssue(java.util.function.Consumer<WorklogReport.Issue> openIssue) {
+        this.openIssue = openIssue;
+    }
+
     void openDay(int row, int column) {
+        if (column == 0) {
+            var issue = table.issueAt(row);
+            if (issue != null) {
+                details.clear();
+                openIssue.accept(issue);
+            }
+            return;
+        }
         if (!reload.isEnabled() || !table.isWorklogCell(row, column)) {
             return;
         }
@@ -215,6 +228,10 @@ final class WorklogPanel extends JPanel {
                 details.display(selection, table.entriesFor(selection.key(), selection.day()), true);
             }
         }
+    }
+
+    void refreshAfterIssueWorklog() {
+        if (!busy && !connectionRequired) run(null, "");
     }
 
     void logForTask(String key) {

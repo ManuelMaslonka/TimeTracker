@@ -8,6 +8,92 @@ import static org.junit.Assert.assertTrue;
 
 public class JiraIssueDetailsTest {
     @Test
+    public void readsParentEpicAndBothDirectionsOfIssueLinks() throws Exception {
+        var jira = new JiraWorklogs((method, path, body) -> {
+            if (path.contains("/comment?")) {
+                return JsonParser.parseString("{\"startAt\":0,\"total\":0,\"comments\":[]}");
+            }
+            return JsonParser.parseString("""
+                    {"key":"DEMO-2","fields":{
+                        "parent":{"key":"DEMO-1","fields":{"summary":"Rollout","issuetype":{"hierarchyLevel":1}}},
+                        "issuelinks":[
+                          {"type":{"outward":"blocks","inward":"is blocked by"},"outwardIssue":{"key":"OPS-1","fields":{"summary":"First"}}},
+                          {"type":{"outward":"blocks","inward":"is blocked by"},"inwardIssue":{"key":"OPS-2","fields":{"summary":"Second"}}}],
+                        "subtasks":[{"key":"DEMO-3","fields":{"summary":"Check"}}]}}
+                    """);
+        });
+        var connections = jira.issueDetails("DEMO-2").connections();
+        assertTrue(connections.parentIsEpic());
+        assertEquals("DEMO-1", connections.parent().key());
+        assertEquals("blocks", connections.links().getFirst().relationship());
+        assertEquals("is blocked by", connections.links().getLast().relationship());
+        assertEquals("DEMO-3", connections.subtasks().getFirst().key());
+    }
+
+    @Test
+    public void loadsEpicChildrenAcrossSearchPages() throws Exception {
+        var jira = new JiraWorklogs((method, path, body) -> {
+            assertEquals("GET", method);
+            assertTrue(path.contains("jql=parent+%3D+%22DEMO-1%22"));
+            if (path.endsWith("nextPageToken=more")) {
+                return JsonParser.parseString("""
+                        {"issues":[{"key":"DEMO-3","fields":{"summary":"Second","status":{"name":"Done"}}}]}
+                        """);
+            }
+            return JsonParser.parseString("""
+                    {"issues":[{"key":"DEMO-2","fields":{"summary":"First","status":{"name":"Open"}}}],"nextPageToken":"more"}
+                    """);
+        });
+        var children = jira.epicChildren("DEMO-1");
+        assertEquals(2, children.size());
+        assertEquals("DEMO-2", children.getFirst().key());
+        assertEquals("Done", children.getLast().status());
+    }
+
+    @Test
+    public void postsPlainCommentAsAdfWithoutLosingBlankLines() throws Exception {
+        var jira = new JiraWorklogs((method, path, body) -> {
+            assertEquals("POST", method);
+            assertEquals("/issue/DEMO-1/comment", path);
+            var document = JsonParser.parseString(body).getAsJsonObject().getAsJsonObject("body");
+            assertEquals("doc", document.get("type").getAsString());
+            assertEquals(1, document.get("version").getAsInt());
+            var lines = document.getAsJsonArray("content");
+            assertEquals(3, lines.size());
+            assertTrue(lines.get(1).getAsJsonObject().getAsJsonArray("content").isEmpty());
+            assertEquals("Next", lines.get(2).getAsJsonObject().getAsJsonArray("content").get(0)
+                    .getAsJsonObject().get("text").getAsString());
+            return null;
+        });
+        jira.addComment("DEMO-1", "First\n\nNext");
+    }
+
+    @Test
+    public void returnsIndividualPagedWorklogsInNewestFirstOrder() throws Exception {
+        var jira = new JiraWorklogs((method, path, body) -> {
+            assertEquals("GET", method);
+            if (path.equals("/issue/DEMO-1/worklog?maxResults=100&startAt=0")) {
+                return JsonParser.parseString("""
+                        {"startAt":0,"total":3,"worklogs":[
+                        {"id":"1","started":"2026-12-01T08:30:00.000+0100","author":{"accountId":"a","displayName":"Alex"},"timeSpentSeconds":1800},
+                        {"id":"2","started":"2026-12-02T08:30:00.000+0100","author":{"accountId":"b","displayName":"Alex"},"timeSpentSeconds":1200}]}
+                        """);
+            }
+            assertEquals("/issue/DEMO-1/worklog?maxResults=100&startAt=2", path);
+            return JsonParser.parseString("""
+                    {"startAt":2,"total":3,"worklogs":[
+                    {"id":"3","started":"2026-12-03T08:30:00.000+0100","author":{"accountId":"a","displayName":"Alex"},"timeSpentSeconds":900}]}
+                    """);
+        });
+        var entries = jira.issueWorklogs("DEMO-1");
+        assertEquals(3, entries.size());
+        assertEquals("Alex", entries.getFirst().author());
+        assertEquals(java.time.OffsetDateTime.parse("2026-12-03T08:30:00+01:00"), entries.getFirst().started());
+        assertEquals(java.util.List.of(900L, 1200L, 1800L),
+                entries.stream().map(JiraWorklogs.IssueWorklog::seconds).toList());
+    }
+
+    @Test
     public void readsIssueDescriptionSeverityAndAllCommentPages() throws Exception {
         var jira = new JiraWorklogs((method, path, body) -> {
             assertEquals("GET", method);

@@ -4,6 +4,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueComment;
 import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueDetails;
+import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueConnections;
+import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueLink;
+import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueReference;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -22,7 +25,63 @@ final class JiraIssueDetails {
         return new IssueDetails(value(issue, "key"), value(fields, "summary"), plainText(fields.get("description")),
                 value(fields, "issuetype"), value(fields, "priority"), value(fields, "status"), statusCategory(fields), value(fields, "assignee"),
                 severity(issue.getAsJsonObject("names"), fields), value(fields, "reporter"), value(fields, "created"),
-                value(fields, "labels"), value(fields, "components"), comments(transport, path));
+                value(fields, "labels"), value(fields, "components"), comments(transport, path), seconds(fields, "timeoriginalestimate"), seconds(fields, "timeestimate"), connections(fields), seconds(fields, "timespent"));
+    }
+
+    private static IssueConnections connections(JsonObject fields) {
+        var parent = object(fields, "parent");
+        var links = new ArrayList<IssueLink>();
+        if (fields.get("issuelinks") instanceof com.google.gson.JsonArray entries) {
+            for (var element : entries) {
+                var link = element.getAsJsonObject();
+                var type = object(link, "type");
+                if (link.get("outwardIssue") instanceof JsonObject issue) {
+                    addLink(links, type, "outward", issue);
+                }
+                if (link.get("inwardIssue") instanceof JsonObject issue) {
+                    addLink(links, type, "inward", issue);
+                }
+            }
+        }
+        var subtasks = new ArrayList<IssueReference>();
+        if (fields.get("subtasks") instanceof com.google.gson.JsonArray entries) {
+            for (var element : entries) {
+                var reference = reference(element.getAsJsonObject());
+                if (reference != null) subtasks.add(reference);
+            }
+        }
+        return new IssueConnections(reference(parent), isEpic(object(parent, "fields")), isEpic(fields),
+                List.copyOf(links), List.copyOf(subtasks));
+    }
+
+    private static void addLink(List<IssueLink> links, JsonObject type, String direction, JsonObject issue) {
+        var reference = reference(issue);
+        if (reference != null) {
+            String label = value(type, direction);
+            links.add(new IssueLink(label.isBlank() ? value(type, "name") : label, reference));
+        }
+    }
+
+    private static IssueReference reference(JsonObject issue) {
+        String key = value(issue, "key");
+        if (!key.matches("[A-Z][A-Z0-9_]*-[1-9]\\d*")) return null;
+        var fields = object(issue, "fields");
+        return new IssueReference(key, value(fields, "summary"), value(fields, "status"));
+    }
+
+    private static JsonObject object(JsonObject parent, String key) {
+        return parent.get(key) instanceof JsonObject child ? child : new JsonObject();
+    }
+
+    private static boolean isEpic(JsonObject fields) {
+        var type = object(fields, "issuetype");
+        String level = value(type, "hierarchyLevel");
+        return level.isBlank() ? "Epic".equalsIgnoreCase(value(type, "name")) : "1".equals(level);
+    }
+
+    private static Long seconds(JsonObject fields, String field) {
+        var value = fields.get(field);
+        return value == null || value.isJsonNull() ? null : value.getAsLong();
     }
 
     private static String statusCategory(JsonObject fields) {

@@ -34,22 +34,6 @@ final class CommandRow extends FlowLayout {
         var preferred = super.preferredLayoutSize(parent);
         int width = parent.getWidth();
         if (width <= 0 || preferred.width <= width) return preferred;
-        var insets = parent.getInsets();
-        int available = width - insets.left - insets.right - 2 * getHgap();
-        int height = insets.top + insets.bottom + 2 * getVgap();
-        int rowWidth = 0;
-        int rowHeight = 0;
-        for (var child : parent.getComponents()) {
-            if (!child.isVisible()) continue;
-            var size = child.getPreferredSize();
-            if (rowWidth > 0 && rowWidth + getHgap() + size.width > available) {
-                height += rowHeight + getVgap();
-                rowWidth = 0;
-                rowHeight = 0;
-            }
-            rowWidth += (rowWidth == 0 ? 0 : getHgap()) + size.width;
-            rowHeight = Math.max(rowHeight, size.height);
-        }
-        return new Dimension(preferred.width, height + rowHeight);
+        return WrappedCommandSize.preferred(parent, preferred, width, getHgap(), getVgap());
     }
 }

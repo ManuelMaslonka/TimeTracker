@@ -1,6 +1,5 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.ui.JBColor;
 import com.intellij.util.ui.JBUI;
 
 import javax.swing.BorderFactory;
@@ -16,12 +15,9 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.function.IntFunction;
 
+import static com.maslonka.jiraworklog.ui.WorklogHeaderColors.*;
+
 final class WorklogTableHeader extends JPanel implements TableCellRenderer {
-    private static final Color BORDER = new JBColor(0xDBDFE5, 0x3B4047);
-    private static final Color ACCENT = new JBColor(0x294D80, 0xB6D7FF);
-    private static final Color TODAY = new JBColor(0xE2EEFE, 0x263C57);
-    private static final Color WEEKEND = new JBColor(0xEFF1F4, 0x2A2D32);
-    private static final Color TOTAL = new JBColor(0xE6EBF1, 0x303743);
     private final JLabel title = new JLabel();
     private final JLabel sum = new JLabel();
     private final IntFunction<Heading> headings;
@@ -42,14 +38,8 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
         Heading heading = headings.apply(column);
         int alignment = column >= 2 ? SwingConstants.CENTER : SwingConstants.LEADING;
         Color text = heading.today() ? ACCENT : table.getTableHeader().getForeground();
-        title.setText(heading.title());
-        title.setFont(table.getFont().deriveFont(Font.PLAIN));
-        title.setForeground(text);
-        title.setHorizontalAlignment(alignment);
-        sum.setText(heading.sum());
-        sum.setFont(table.getFont().deriveFont(Font.BOLD));
-        sum.setForeground(text);
-        sum.setHorizontalAlignment(alignment);
+        format(title, heading.title(), table.getFont().deriveFont(Font.PLAIN), text, alignment);
+        format(sum, heading.sum(), table.getFont().deriveFont(Font.BOLD), text, alignment);
         setBackground(heading.today() ? TODAY : heading.weekend() ? WEEKEND
                 : heading.total() ? TOTAL : table.getTableHeader().getBackground());
         setToolTipText(heading.tooltip());
@@ -61,6 +51,13 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
         super.setBounds(x, y, width, height);
         // JTableHeader paints renderer components without laying out their children.
         doLayout();
+    }
+
+    private static void format(JLabel label, String value, Font font, Color foreground, int alignment) {
+        label.setText(value);
+        label.setFont(font);
+        label.setForeground(foreground);
+        label.setHorizontalAlignment(alignment);
     }
 
     record Heading(String title, String sum, String tooltip, boolean today, boolean weekend, boolean total) {}

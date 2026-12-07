@@ -1,13 +1,11 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueConnections;
-import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueDetails;
-import com.maslonka.jiraworklog.infrastructure.JiraWorklogs.IssueWorklog;
+import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueConnections;
+import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueDetails;
+import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueWorklog;
 import org.junit.Test;
 
 import javax.swing.*;
-import java.awt.Component;
-import java.awt.Container;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,11 +19,11 @@ public class IssueTimeSummaryTest {
             var issue = new IssueDetails("DEMO-1", "Example", "", "", "", "", "", "", "", "", "", "", "",
                     List.of(), 7200L, 1800L, new IssueConnections(null, false, false, List.of(), List.of()), 9000L);
             var log = new JButton("Log time");
-            var view = new IssueTimeSummary(log);
+            var view = new IssueTimeSummary(log, new JButton("Edit estimates"));
             assertTrue(SwingUtilities.isDescendingFrom(log, view));
-            view.showEstimates(issue, List.of(new IssueWorklog("Sam", OffsetDateTime.parse("2026-12-07T10:00:00+01:00"), 3600)));
+            view.showEstimates(issue, List.of(new IssueWorklog("1", "Sam", "sam", OffsetDateTime.parse("2026-12-07T10:00:00+01:00"), 3600, true)));
             var labels = new ArrayList<String>();
-            collectLabels(view, labels);
+            SwingLabels.collectLabels(view, labels);
             assertTrue(labels.contains("Logged time: 2h 30m"));
             assertTrue(labels.contains("Original estimate: 2h"));
             assertTrue(labels.contains("Remaining estimate: 30m"));
@@ -38,21 +36,15 @@ public class IssueTimeSummaryTest {
         SwingUtilities.invokeAndWait(() -> {
             var issue = new IssueDetails("DEMO-1", "Example", "", "", "", "", "", "", "", "", "", "", "",
                     List.of(), null, 1800L, new IssueConnections(null, false, false, List.of(), List.of()), 9000L);
-            var view = new IssueTimeSummary(new JButton("Log time"));
+            var view = new IssueTimeSummary(new JButton("Log time"), new JButton("Edit estimates"));
             view.showEstimates(issue, List.of());
             var progress = (JPanel) view.getComponent(1);
             var bar = ((java.awt.BorderLayout) progress.getLayout()).getLayoutComponent(java.awt.BorderLayout.CENTER);
             assertTrue(view.isVisible() && bar.isVisible());
             var labels = new ArrayList<String>();
-            collectLabels(view, labels);
+            SwingLabels.collectLabels(view, labels);
             assertTrue(labels.contains("Original estimate not set"));
         });
     }
 
-    private static void collectLabels(Component component, List<String> labels) {
-        if (component instanceof JLabel label) labels.add(label.getText());
-        if (component instanceof Container parent) {
-            for (var child : parent.getComponents()) collectLabels(child, labels);
-        }
-    }
 }

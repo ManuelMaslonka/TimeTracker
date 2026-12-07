@@ -1,5 +1,6 @@
 package com.maslonka.jiraworklog.ui;
 
+import com.maslonka.jiraworklog.infrastructure.JiraHttpFailure;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 import com.intellij.icons.AllIcons;
@@ -33,15 +34,15 @@ import java.util.List;
 
 final class WorklogPanel extends JPanel {
     private static final String CONNECTION = "CONNECTION";
-    private final Project project;
+    private final transient Project project;
     private final JBLabel status = new JBLabel(" ");
     private final JBLabel interval = new JBLabel();
-    private final JButton previous = new JButton("‹");
-    private final JButton next = new JButton("›");
-    private final JButton reload = new JButton(text("refresh"));
-    private final JButton add = new JButton(text("log.time"));
+    private final JButton previous = new JButton(AllIcons.Actions.Back);
+    private final JButton next = new JButton(AllIcons.Actions.Forward);
+    private final JButton reload = new JButton(AllIcons.Actions.Refresh);
+    private final JButton add = new JButton(text("log.time"), AllIcons.General.Add);
     private final JButton settings = new JButton(AllIcons.General.GearPlain);
-    private final JButton chooseStart = new JButton(text("start.date"));
+    private final JButton chooseStart = new JButton(text("start.date"), AllIcons.General.History);
     private enum View {
         TABLE(text("table")), TIMELINE(text("timeline"));
 
@@ -56,9 +57,9 @@ final class WorklogPanel extends JPanel {
     private final ConnectionWelcome welcome = new ConnectionWelcome(this::openConnection);
     private boolean connectionRequired;
     private boolean busy;
-    private java.util.function.Consumer<WorklogReport.Issue> openIssue = issue -> {};
+    private transient java.util.function.Consumer<WorklogReport.Issue> openIssue = _ -> {};
     private final JComboBox<WorklogPeriod.Mode> mode = new JComboBox<>(WorklogPeriod.Mode.values());
-    private WorklogPeriod period = WorklogPeriod.current(WorklogPeriod.Mode.WEEK, today());
+    private transient WorklogPeriod period = WorklogPeriod.current(WorklogPeriod.Mode.WEEK, today());
     private final WorklogTable table = new WorklogTable(period, this::openDay);
     private final WorklogTimeline timeline = new WorklogTimeline(this::openTimelineDay, this::logTimelineRange, this::editTimelineRange);
     private final DayEntriesPanel details = new DayEntriesPanel(this::logTime, this::deleteEntry);
@@ -68,8 +69,8 @@ final class WorklogPanel extends JPanel {
         this.project = project;
         add(toolbar(progressSettings), BorderLayout.NORTH);
         var tableScroll = new JBScrollPane(table);
-        tableScroll.getVerticalScrollBar().addAdjustmentListener(event -> table.clearHover());
-        tableScroll.getHorizontalScrollBar().addAdjustmentListener(event -> table.clearHover());
+        tableScroll.getVerticalScrollBar().addAdjustmentListener(_ -> table.clearHover());
+        tableScroll.getHorizontalScrollBar().addAdjustmentListener(_ -> table.clearHover());
         reportViews.add(tableScroll, View.TABLE.name());
         reportViews.add(timeline, View.TIMELINE.name());
         reportViews.add(welcome, CONNECTION);
@@ -94,19 +95,20 @@ final class WorklogPanel extends JPanel {
     private JPanel toolbar(Runnable progressSettings) {
         settings.setToolTipText(text("settings"));
         settings.getAccessibleContext().setAccessibleName(text("settings"));
-        settings.addActionListener(event -> {
+        settings.addActionListener(_ -> {
             JPopupMenu menu = new JPopupMenu();
-            JMenuItem connection = new JMenuItem(text("jira.connection"));
-            connection.addActionListener(selected -> openConnection());
-            JMenuItem progress = new JMenuItem(text("progress"));
-            progress.addActionListener(selected -> progressSettings.run());
+            JMenuItem connection = new JMenuItem(text("jira.connection"), AllIcons.General.GearPlain);
+            connection.addActionListener(_ -> openConnection());
+            JMenuItem progress = new JMenuItem(text("progress"), AllIcons.Actions.ListChanges);
+            progress.addActionListener(_ -> progressSettings.run());
             menu.add(connection);
             menu.add(progress);
             menu.add(LanguageSettings.menu(project));
             menu.show(settings, settings.getWidth() - menu.getPreferredSize().width, settings.getHeight());
         });
-        previous.setToolTipText(text("previous.period"));
-        next.setToolTipText(text("next.period"));
+        labelIconButton(previous, "previous.period");
+        labelIconButton(next, "next.period");
+        labelIconButton(reload, "refresh");
         interval.setFont(interval.getFont().deriveFont(Font.BOLD));
         configurePeriodControls();
         configureViewControl();
@@ -127,11 +129,16 @@ final class WorklogPanel extends JPanel {
         return toolbar;
     }
 
+    private static void labelIconButton(JButton button, String key) {
+        button.setToolTipText(text(key));
+        button.getAccessibleContext().setAccessibleName(text(key));
+    }
+
     private void configurePeriodControls() {
-        previous.addActionListener(event -> showPeriod(period.move(-1), true));
-        next.addActionListener(event -> showPeriod(period.move(1), true));
-        mode.addActionListener(event -> showPeriod(WorklogPeriod.current(selectedMode(), today()), true));
-        chooseStart.addActionListener(event -> {
+        previous.addActionListener(_ -> showPeriod(period.move(-1), true));
+        next.addActionListener(_ -> showPeriod(period.move(1), true));
+        mode.addActionListener(_ -> showPeriod(WorklogPeriod.current(selectedMode(), today()), true));
+        chooseStart.addActionListener(_ -> {
             LocalDate start = WorklogDialogs.chooseStart(project, period.start(), selectedMode());
             if (start != null) {
                 showPeriod(new WorklogPeriod(start, 0, selectedMode()), true);
@@ -141,15 +148,15 @@ final class WorklogPanel extends JPanel {
 
     private void configureViewControl() {
         view.getAccessibleContext().setAccessibleName(text("timesheet.view"));
-        view.addActionListener(event -> {
+        view.addActionListener(_ -> {
             table.clearHover();
             showSelectedView();
         });
     }
 
     private void configureActions() {
-        reload.addActionListener(event -> run(null, ""));
-        add.addActionListener(event -> openAddDialog());
+        reload.addActionListener(_ -> run(null, ""));
+        add.addActionListener(_ -> openAddDialog());
     }
 
     private void openConnection() {
@@ -196,19 +203,35 @@ final class WorklogPanel extends JPanel {
         this.openIssue = openIssue;
     }
 
+    Runnable returnToIssue(String key) {
+        var originalPeriod = period;
+        return () -> {
+            if (!period.equals(originalPeriod)) return;
+            for (int row = 0; row < table.getRowCount(); row++) {
+                var issue = table.issueAt(row);
+                if (issue != null && issue.key().equals(key)) {
+                    table.changeSelection(row, 0, false, false);
+                    table.scrollRectToVisible(table.getCellRect(row, 0, true));
+                    table.requestFocusInWindow();
+                    return;
+                }
+            }
+        };
+    }
+
     void openDay(int row, int column) {
+        var issue = table.issueAt(row);
         if (column == 0) {
-            var issue = table.issueAt(row);
             if (issue != null) {
                 details.clear();
                 openIssue.accept(issue);
             }
             return;
         }
-        if (!reload.isEnabled() || !table.isWorklogCell(row, column)) {
+        if (issue == null || !reload.isEnabled() || !table.isWorklogCell(row, column)) {
             return;
         }
-        var selection = new DayEntriesPanel.Selection(table.issueAt(row).key(), table.day(column));
+        var selection = new DayEntriesPanel.Selection(issue.key(), table.day(column));
         var entries = table.entriesFor(selection.key(), selection.day());
         if (entries.isEmpty()) {
             details.display(selection, entries, true);
@@ -277,7 +300,13 @@ final class WorklogPanel extends JPanel {
         var draft = WorklogDialogs.logTime(project, selection.key(), selection.day(), entry, from, until, proposal);
         if (draft != null) {
             if (entry == null) {
-                run(jira -> jira.add(draft.key(), draft.interval()), text("time.logged"));
+                String site = JiraConnection.configuredSite();
+                String summary = table.summaryForIssue(draft.key());
+                run(jira -> {
+                    jira.add(draft.key(), draft.interval());
+                    SwingUtilities.invokeLater(() -> IssueShortcuts.remember(site,
+                            new WorklogGateway.IssueMatch(draft.key(), summary)));
+                }, text("time.logged"));
             } else {
                 run(jira -> jira.update(draft.key(), entry, draft.interval()), text("worklog.updated"));
             }
@@ -297,7 +326,7 @@ final class WorklogPanel extends JPanel {
             return;
         }
         setBusy(true);
-        status.setText(change == null ? text("loading.timesheet") : text("saving.changes.to.jira"));
+        status.setText(text(change == null ? "loading.timesheet" : "saving.changes.to.jira"));
         WorklogPeriod requested = period;
         var app = ApplicationManager.getApplication();
         app.executeOnPooledThread(() -> executeWorklogChange(app, change, success, site, requested));
@@ -327,7 +356,7 @@ final class WorklogPanel extends JPanel {
             if (ex instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            connectionNeeded = ex instanceof JiraWorklogs.HttpFailure failure && failure.statusCode() == 401;
+            connectionNeeded = ex instanceof JiraHttpFailure failure && failure.statusCode() == 401;
             message = failureMessage(ex, written, submitting, success);
         }
         WorklogReport loaded = report;
@@ -337,15 +366,15 @@ final class WorklogPanel extends JPanel {
     }
 
     private static String failureMessage(Exception exception, boolean written, boolean submitting, String success) {
-        String detail = exception instanceof JiraWorklogs.HttpFailure
+        String detail = exception instanceof JiraHttpFailure
                 ? exception.getMessage() : text("check.your.jira.connection.and.permissions");
         if (written) {
             return success + text("could.not.refresh.the.timesheet");
         }
         if (submitting) {
-            return text("could.not.confirm.the.change.check.the.worklog.in.jira.before.retrying") + detail;
+            return text("could.not.confirm.the.change.check.the.worklog.in.jira.before.retrying") + " " + detail;
         }
-        return text("could.not.load.the.timesheet") + detail;
+        return text("could.not.load.the.timesheet") + " " + detail;
     }
 
     private void finish(WorklogReport report, String message, boolean needsConnection) {

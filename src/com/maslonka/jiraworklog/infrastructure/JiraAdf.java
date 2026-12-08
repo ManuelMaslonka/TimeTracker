@@ -6,13 +6,13 @@ import java.util.Set;
 
 import static com.maslonka.jiraworklog.infrastructure.JiraIssueFields.value;
 
-final class JiraAdf {
+public final class JiraAdf {
     private JiraAdf() {}
 
     private static final Set<String> BLOCKS = Set.of("paragraph", "heading", "listItem", "codeBlock",
             "blockquote", "tableRow", "rule", "hardBreak");
 
-    static String plainText(JsonElement value) {
+    public static String plainText(JsonElement value) {
         var result = new StringBuilder();
         appendText(value, result, true);
         return result.toString().strip();

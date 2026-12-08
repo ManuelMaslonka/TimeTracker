@@ -14,4 +14,7 @@ public final class JiraHttpFailure extends IOException {
     public int statusCode() {
         return statusCode;
     }
+    static void check(int status) throws JiraHttpFailure {
+        if (status < 200 || status >= 300) throw new JiraHttpFailure(status);
+    }
 }

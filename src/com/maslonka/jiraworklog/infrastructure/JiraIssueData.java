@@ -27,7 +27,7 @@ public final class JiraIssueData {
 
     public record IssueDetails(String key, String summary, String description, String type, String priority,
                                String status, String statusCategory, String assignee, String severity, String reporter, String created,
-                               String labels, String components, List<IssueComment> comments, Long originalSeconds, Long remainingSeconds, IssueConnections connections, Long loggedSeconds) {}
+                               String labels, String components, List<IssueComment> comments, Long originalSeconds, Long remainingSeconds, IssueConnections connections, Long loggedSeconds, List<JiraImageAttachment> images) {}
 
     public record IssueComment(String author, String created, String body) {}
 

@@ -44,7 +44,7 @@ public class WorklogTimelineLayoutTest {
             var clipped = TimelineLayout.blocks(new WorklogReport(List.of(new WorklogReport.Issue(
                     "DEMO-1", "Demo", List.of(lastMinute)))), monday);
             assertEquals(TimelineLayout.MINUTES_PER_DAY, clipped.getFirst().slot().until());
-            var timeline = new WorklogTimeline(_ -> {}, _ -> {}, _ -> {});
+            var timeline = new WorklogTimeline(_ -> {}, _ -> {}, _ -> {}, _ -> {});
             var month = WorklogPeriod.current(WorklogPeriod.Mode.MONTH, monday);
             timeline.showReport(month, report);
             assertEquals(month.days(), ((JPanel) timeline.getColumnHeader().getView()).getComponentCount());

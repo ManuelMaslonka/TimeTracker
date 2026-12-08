@@ -21,10 +21,11 @@ final class JiraReportIssues {
             var issue = element.getAsJsonObject();
             String key = issue.get("key").getAsString();
             if (issues.add(key)) {
-                String summary = issue.getAsJsonObject(FIELDS_FIELD).get(SUMMARY_FIELD).getAsString();
+                var fields = issue.getAsJsonObject(FIELDS_FIELD);
+                String summary = fields.get(SUMMARY_FIELD).getAsString();
                 var logs = new JiraReportEntries(transport).read(key, account, first, end);
                 if (!logs.isEmpty()) {
-                    rows.add(new WorklogReport.Issue(key, summary, logs));
+                    rows.add(new WorklogReport.Issue(key, summary, fieldName(fields, "issuetype"), logs));
                 }
             }
         }

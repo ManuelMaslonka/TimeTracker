@@ -45,9 +45,6 @@ public class WorklogPanelTest {
             view.setSelectedIndex(1);
             assertTrue(timeline.isVisible() && !scrollPane.isVisible());
             assertEquals(7, ((JPanel) timeline.getColumnHeader().getView()).getComponentCount());
-            WorklogSwingTestSupport.buttons(timeline, "DEMO-1 · 30m").getFirst().doClick(0);
-            assertTrue(details.isVisible() && details.selection().day().equals(monday));
-            assertEquals(2, WorklogSwingTestSupport.buttons(details, "Edit").size());
             view.setSelectedIndex(0);
             assertTrue(scrollPane.isVisible() && !timeline.isVisible());
             assertEquals("1.5h", table.getValueAt(0, 2));

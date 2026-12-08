@@ -20,7 +20,7 @@ public class WorklogTimelineSelectionTest {
         SwingUtilities.invokeAndWait(() -> {
             LocalDate monday = LocalDate.of(2026, 11, 30);
             var dragged = new ArrayList<TimelineLayout.Range>();
-            var interactiveTimeline = new WorklogTimeline(_ -> {}, dragged::add, _ -> {});
+            var interactiveTimeline = new WorklogTimeline(_ -> {}, dragged::add, _ -> {}, _ -> {});
             var week = WorklogPeriod.current(WorklogPeriod.Mode.WEEK, monday);
             interactiveTimeline.showReport(week, new WorklogReport(List.of()));
             var days = (JPanel) interactiveTimeline.getViewport().getView();

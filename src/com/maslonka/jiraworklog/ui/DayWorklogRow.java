@@ -21,7 +21,7 @@ final class DayWorklogRow {
 
     static JPanel create(WorklogEntry entry, boolean canChange, Runnable edit, Runnable delete) {
         JPanel row = new JPanel(new BorderLayout(8, 0));
-        row.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        row.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
         row.setBorder(JBUI.Borders.empty(4, 8));
         String time = entry.started().atZoneSameInstant(WorklogPeriod.ZONE).format(TIME);
         JBLabel description = new JBLabel(time + " · " + entry.duration().exact());

@@ -17,7 +17,7 @@ final class JiraIssuesNavigation {
             manager.setSelectedContent(issuesTab);
             split.showDetail();
             detail.open(site, new com.maslonka.jiraworklog.infrastructure.JiraIssueData.DashboardIssue(
-                    issue.key(), issue.summary(), "", "", "", null));
+                    issue.key(), issue.summary(), issue.type(), "", "", null));
             detail.onReturnToTimesheet(() -> {
                 manager.setSelectedContent(worklogTab);
                 javax.swing.SwingUtilities.invokeLater(returnToRow);

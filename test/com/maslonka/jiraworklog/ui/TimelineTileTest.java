@@ -1,0 +1,46 @@
+package com.maslonka.jiraworklog.ui;
+
+import com.maslonka.jiraworklog.domain.WorklogDuration;
+import com.maslonka.jiraworklog.domain.WorklogEntry;
+import com.maslonka.jiraworklog.domain.WorklogPeriod;
+import com.maslonka.jiraworklog.domain.WorklogReport;
+import org.junit.Test;
+
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.*;
+
+public class TimelineTileTest {
+    @Test
+    public void shortBugKeepsItsColorAndOpensItsIssueWithoutAVisibleLabel() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var date = LocalDate.of(2026, 12, 7);
+            var entry = new WorklogEntry("100", date.atTime(9, 0).atZone(WorklogPeriod.ZONE).toOffsetDateTime(),
+                    WorklogDuration.parse("5m"));
+            var issue = new WorklogReport.Issue("DEMO-1", "Short bug", "Bug", List.of(entry));
+            var opened = new ArrayList<WorklogReport.Issue>();
+            var logs = new ArrayList<DayEntriesPanel.Selection>();
+            var canvas = new TimelineCanvas(logs::add, _ -> {}, _ -> {}, opened::add);
+            var report = new WorklogReport(List.of(issue));
+            canvas.show(WorklogPeriod.current(WorklogPeriod.Mode.WEEK, date), report);
+            canvas.days.setSize(canvas.days.getPreferredSize());
+            canvas.days.doLayout();
+            var monday = (JPanel) canvas.days.getComponent(0);
+            monday.doLayout();
+            var button = (JButton) monday.getComponent(0);
+            assertEquals("", button.getText());
+            assertEquals(TimelineIssueTone.forType("Bug").fill(), button.getBackground());
+            assertNotEquals(TimelineIssueTone.forType("Task").fill(), button.getBackground());
+            assertTrue(button.getToolTipText().contains("Short bug"));
+            button.doClick(0);
+            assertEquals(List.of(issue), opened);
+            ((javax.swing.JMenuItem) button.getComponentPopupMenu().getComponent(0)).doClick(0);
+            assertEquals(List.of(new DayEntriesPanel.Selection(issue.key(), date)), logs);
+        });
+    }
+}

@@ -20,6 +20,7 @@ public class JiraWorklogsTest {
         LocalDate monday = LocalDate.of(2026, 11, 30);
         var jira = JiraWorklogFixture.create(requests);
         var report = jira.report(WorklogPeriod.current(WorklogPeriod.Mode.WEEK, monday));
+        assertEquals("Bug", report.issues().getFirst().type());
         var rows = report.issues();
         assertEquals(1, rows.size());
         assertEquals(3600, report.total(monday).seconds());

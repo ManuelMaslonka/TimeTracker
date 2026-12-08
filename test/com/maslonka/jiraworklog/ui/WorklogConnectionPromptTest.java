@@ -22,7 +22,7 @@ public class WorklogConnectionPromptTest {
             var prompt = (ConnectionWelcome) views.getComponent(2);
             var table = (JScrollPane) views.getComponent(0);
 
-            panel.showConnectionSetup("Zadaj adresu Jira, e-mail a API token.");
+            panel.showConnectionSetup();
             assertTrue(prompt.isVisible());
             assertFalse(table.isVisible());
             assertTrue(WorklogSwingTestSupport.buttons(prompt, "Connect to Jira…").getFirst().isEnabled());

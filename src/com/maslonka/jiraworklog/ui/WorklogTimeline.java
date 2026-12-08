@@ -13,8 +13,8 @@ final class WorklogTimeline extends JBScrollPane {
     private transient WorklogPeriod displayedPeriod;
 
     WorklogTimeline(Consumer<DayEntriesPanel.Selection> openDay, Consumer<TimelineLayout.Range> logRange,
-                    Consumer<TimelineLayout.Edit> editRange) {
-        canvas = new TimelineCanvas(openDay, logRange, editRange);
+                    Consumer<TimelineLayout.Edit> editRange, Consumer<WorklogReport.Issue> openIssue) {
+        canvas = new TimelineCanvas(openDay, logRange, editRange, openIssue);
         setViewportView(canvas.days);
         setColumnHeaderView(canvas.header);
         setRowHeaderView(canvas.hours);

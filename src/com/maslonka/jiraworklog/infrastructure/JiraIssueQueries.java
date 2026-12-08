@@ -17,6 +17,14 @@ public final class JiraIssueQueries {
         return JiraIssueDetails.read(transport, issueResource(key));
     }
 
+    public byte[] imagePreview(JiraImageAttachment image, int width, int height) throws IOException, InterruptedException {
+        return transport.thumbnail(image.id(), width, height);
+    }
+
+    public byte[] imageContent(JiraImageAttachment image) throws IOException, InterruptedException {
+        return transport.attachmentContent(image.id());
+    }
+
     public List<IssueReference> epicChildren(String key) throws IOException, InterruptedException {
         WorklogReport.validateIssueKey(key);
         String jql = "parent = \"" + key + "\" ORDER BY key ASC";

@@ -2,6 +2,10 @@ package com.maslonka.jiraworklog.infrastructure;
 
 import com.maslonka.jiraworklog.domain.TaskState;
 import org.junit.Test;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertEquals;
+
+import static org.junit.Assert.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,18 +34,18 @@ public class TaskStateTest {
                 {"key":"DEMO-103","phase":"plan","plan_steps":[{"n":1,"title":"Missing status"}]}
                 """);
         var snapshot = LocalTaskFolder.load(root);
-        assert snapshot.rows().size() == 2;
-        assert snapshot.message().contains("Unreadable states (2)");
+        assertEquals(2, snapshot.rows().size());
+        assertTrue(snapshot.message().contains("Unreadable states (2)"));
         var first = snapshot.rows().getFirst();
-        assert first.state().key().equals("DEMO-100");
-        assert first.state().progress().equals("1/2");
-        assert first.state().currentStep().equals("2. Oprava (blocked)");
-        assert first.progressFile().equals(active.resolve("03-progress.md"));
-        assert snapshot.rows().getLast().state().progress().equals("—");
-        assert first.state().progressTone() == TaskState.ProgressTone.BLOCKED;
+        assertEquals("DEMO-100", first.state().key());
+        assertEquals("1/2", first.state().progress());
+        assertEquals("2. Oprava (blocked)", first.state().currentStep());
+        assertEquals(active.resolve("03-progress.md"), first.progressFile());
+        assertEquals("—", snapshot.rows().getLast().state().progress());
+        assertSame(TaskState.ProgressTone.BLOCKED, first.state().progressTone());
         var missingFolder = LocalTaskFolder.load(root.resolve("missing"));
-        assert missingFolder.rows().isEmpty();
-        assert missingFolder.message().contains("Could not read");
+        assertTrue(missingFolder.rows().isEmpty());
+        assertTrue(missingFolder.message().contains("Could not read"));
     }
 
 }

@@ -20,7 +20,9 @@ public record WorklogReport(List<Issue> issues) {
         }
     }
 
-    public record Issue(String key, String summary, List<WorklogEntry> entries) {
+    public record Issue(String key, String summary, String type, List<WorklogEntry> entries) {
+        public Issue(String key, String summary, List<WorklogEntry> entries) { this(key, summary, "", entries); }
+
         public Issue {
             entries = List.copyOf(entries);
         }

@@ -18,15 +18,17 @@ final class TimelineCanvas {
     final Consumer<DayEntriesPanel.Selection> openDay;
     final Consumer<TimelineLayout.Range> logRange;
     final Consumer<TimelineLayout.Edit> editRange;
+    final Consumer<WorklogReport.Issue> openIssue;
     TimelineLayout.Edit editPreview;
     WorklogPeriod displayedPeriod;
     private final TimelineDayHeader dayHeader = new TimelineDayHeader();
 
     TimelineCanvas(Consumer<DayEntriesPanel.Selection> openDay, Consumer<TimelineLayout.Range> logRange,
-                   Consumer<TimelineLayout.Edit> editRange) {
+                   Consumer<TimelineLayout.Edit> editRange, Consumer<WorklogReport.Issue> openIssue) {
         this.openDay = openDay;
         this.logRange = logRange;
         this.editRange = editRange;
+        this.openIssue = openIssue;
     }
 
     void show(WorklogPeriod period, WorklogReport report) {
@@ -35,11 +37,9 @@ final class TimelineCanvas {
         header.removeAll();
         displayedPeriod = period;
         var dates = period.start().datesUntil(period.end()).toList();
-        var columns = dates.stream().map(day -> TimelineLayout.blocks(report, day)).toList();
-        for (int i = 0; i < dates.size(); i++) {
-            LocalDate day = dates.get(i);
+        for (LocalDate day : dates) {
             header.add(dayHeader.create(day, report, header.getBackground()));
-            days.add(new TimelineDayColumn(day, columns.get(i), this));
+            days.add(new TimelineDayColumn(day, TimelineLayout.blocks(report, day), this));
         }
         int height = 24 * hourHeight;
         days.setPreferredSize(new Dimension(dayWidth * dates.size(), height));

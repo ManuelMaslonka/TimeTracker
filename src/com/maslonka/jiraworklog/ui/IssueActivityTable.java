@@ -14,7 +14,7 @@ final class IssueActivityTable {
     private IssueActivityTable() {}
 
     static JComponent tableOrMessage(boolean available, Object[][] rows, String... columns) {
-        if (rows.length == 0) return new JBLabel(text(!available ? "issue.worklog.unavailable" : "no.entries"),
+        if (rows.length == 0) return new JBLabel(text(available ? "no.entries" : "issue.worklog.unavailable"),
                 SwingConstants.CENTER);
         var labels = java.util.Arrays.stream(columns).map(com.maslonka.jiraworklog.i18n.Texts::text).toArray(String[]::new);
         var table = new JBTable(new DefaultTableModel(rows, labels) {

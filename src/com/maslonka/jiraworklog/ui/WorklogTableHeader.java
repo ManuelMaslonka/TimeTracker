@@ -20,7 +20,7 @@ import static com.maslonka.jiraworklog.ui.WorklogHeaderColors.*;
 final class WorklogTableHeader extends JPanel implements TableCellRenderer {
     private final JLabel title = new JLabel();
     private final JLabel sum = new JLabel();
-    private final IntFunction<Heading> headings;
+    private final transient IntFunction<Heading> headings;
 
     WorklogTableHeader(IntFunction<Heading> headings) {
         super(new GridLayout(2, 1));
@@ -40,8 +40,7 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
         Color text = heading.today() ? ACCENT : table.getTableHeader().getForeground();
         format(title, heading.title(), table.getFont().deriveFont(Font.PLAIN), text, alignment);
         format(sum, heading.sum(), table.getFont().deriveFont(Font.BOLD), text, alignment);
-        setBackground(heading.today() ? TODAY : heading.weekend() ? WEEKEND
-                : heading.total() ? TOTAL : table.getTableHeader().getBackground());
+        setBackground(WorklogHeaderColors.background(heading, table.getTableHeader().getBackground()));
         setToolTipText(heading.tooltip());
         return this;
     }

@@ -1,0 +1,28 @@
+package com.maslonka.jiraworklog.ui;
+
+import javax.swing.*;
+import java.awt.BorderLayout;
+import com.intellij.ui.components.JBLabel;
+import com.intellij.util.ui.JBUI;
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
+final class IssueDetailFooter extends JPanel {
+    final JButton copy = new JButton(text("issue.detail.copy"));
+    final JButton browse = new JButton(text("dashboard.open"));
+    final JBLabel notice = new JBLabel();
+
+    IssueDetailFooter() {
+        super(new BorderLayout());
+        setOpaque(false);
+        var actions = new JPanel(new CommandRow());
+        actions.setOpaque(false);
+        actions.add(copy);
+        actions.add(browse);
+        add(actions, BorderLayout.CENTER);
+        notice.setBorder(JBUI.Borders.empty(0, 4, 2, 4));
+        add(notice, BorderLayout.SOUTH);
+    }
+
+    void loading() { notice.setText(text("issue.detail.loading")); copy.setEnabled(false); }
+    void ready() { notice.setText(""); copy.setEnabled(true); browse.setEnabled(true); }
+}

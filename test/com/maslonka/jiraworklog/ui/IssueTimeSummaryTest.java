@@ -17,7 +17,7 @@ public class IssueTimeSummaryTest {
     public void comparesJiraLoggedTimeAgainstTheOriginalEstimate() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var issue = new IssueDetails("DEMO-1", "Example", "", "", "", "", "", "", "", "", "", "", "",
-                    List.of(), 7200L, 1800L, new IssueConnections(null, false, false, List.of(), List.of()), 9000L);
+                    List.of(), 7200L, 1800L, new IssueConnections(null, false, false, List.of(), List.of()), 9000L, List.of());
             var log = new JButton("Log time");
             var view = new IssueTimeSummary(log, new JButton("Edit estimates"));
             assertTrue(SwingUtilities.isDescendingFrom(log, view));
@@ -35,7 +35,7 @@ public class IssueTimeSummaryTest {
     public void showsANeutralBarWithoutAnOriginalEstimate() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var issue = new IssueDetails("DEMO-1", "Example", "", "", "", "", "", "", "", "", "", "", "",
-                    List.of(), null, 1800L, new IssueConnections(null, false, false, List.of(), List.of()), 9000L);
+                    List.of(), null, 1800L, new IssueConnections(null, false, false, List.of(), List.of()), 9000L, List.of());
             var view = new IssueTimeSummary(new JButton("Log time"), new JButton("Edit estimates"));
             view.showEstimates(issue, List.of());
             var progress = (JPanel) view.getComponent(1);

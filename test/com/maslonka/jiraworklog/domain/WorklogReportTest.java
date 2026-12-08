@@ -1,6 +1,9 @@
 package com.maslonka.jiraworklog.domain;
 
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+
+import static org.junit.Assert.assertTrue;
 
 import java.time.LocalDate;
 
@@ -14,7 +17,7 @@ public class WorklogReportTest {
         } catch (IllegalArgumentException _) {
             invalidIssueKey = true;
         }
-        assert invalidIssueKey;
+        assertTrue(invalidIssueKey);
     }
 
     @Test
@@ -27,8 +30,8 @@ public class WorklogReportTest {
                 new WorklogReport.Issue("DEMO-2", "Second", java.util.List.of(
                         new WorklogEntry("2", start, new WorklogDuration(18)),
                         new WorklogEntry("3", start.plusDays(1), new WorklogDuration(60))))));
-        assert report.total(monday).seconds() == 36;
-        assert report.total(monday).decimalHours().equals("0.01h");
-        assert report.total(null).seconds() == 96;
+        assertEquals(36, report.total(monday).seconds());
+        assertEquals("0.01h", report.total(monday).decimalHours());
+        assertEquals(96, report.total(null).seconds());
     }
 }

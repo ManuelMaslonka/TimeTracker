@@ -4,7 +4,6 @@ package com.maslonka.jiraworklog.ui;
 import com.intellij.ui.JBColor;
 import com.intellij.util.ui.JBUI;
 import com.maslonka.jiraworklog.domain.WorklogEntry;
-import com.maslonka.jiraworklog.domain.WorklogPeriod;
 
 import javax.swing.JPanel;
 import javax.swing.BorderFactory;

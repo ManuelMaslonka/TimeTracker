@@ -14,8 +14,8 @@ public class JiraIssueCopyTest {
         var issue = new IssueDetails("DEMO-1", "Example", "Description body", "Bug", "High",
                 "Open", "new", "Sample User", "Major", "", "", "", "",
                 List.of(new IssueComment("Reviewer", "2026-12-07", "Comment body")), null, null,
-                new com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueConnections(null, false, false, List.of(), List.of()), null);
-        String copied = JiraIssueDetailPanel.copyText(issue);
+                new com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueConnections(null, false, false, List.of(), List.of()), null, List.of());
+        String copied = IssueClipboardText.copyText(issue);
         assertTrue(copied.startsWith("DEMO-1 · Example\n"));
         assertTrue(copied.contains("Severity: Major"));
         assertTrue(copied.contains("Description body"));

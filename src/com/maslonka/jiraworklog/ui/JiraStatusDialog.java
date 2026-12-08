@@ -19,7 +19,7 @@ final class JiraStatusDialog {
         String title = text("dashboard.change.status") + " · " + issue.key();
         try {
             var transitions = ProgressManager.getInstance().runProcessWithProgressSynchronously(() ->
-                    JiraTransition.connect(site).transitions().issueTransitions(issue.key()), text("dashboard.transitions.loading"), true, project);
+                    JiraConnection.require(site).transitions().issueTransitions(issue.key()), text("dashboard.transitions.loading"), true, project);
             var choices = transitions.stream().filter(transition -> !transition.needsInput()).toArray(IssueTransition[]::new);
             if (choices.length == 0) {
                 Messages.showMessageDialog(project, text("dashboard.transitions.empty"), title, Messages.getInformationIcon());
@@ -39,9 +39,9 @@ final class JiraStatusDialog {
 
             var selected = (IssueTransition) picker.getSelectedItem();
             JiraTransition.apply(project, site, issue.key(), selected, title, refresh);
-        } catch (ProcessCanceledException ignored) {
+        } catch (ProcessCanceledException _) {
             // The user closed the progress dialog before choosing a transition.
-        } catch (Exception ex) {
+        } catch (Exception _) {
             Messages.showWarningDialog(project, text("dashboard.transitions.error"), title);
         }
     }

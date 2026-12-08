@@ -1,0 +1,40 @@
+package com.maslonka.jiraworklog.ui;
+
+import com.intellij.openapi.project.Project;
+import com.intellij.ide.BrowserUtil;
+import com.intellij.openapi.ide.CopyPasteManager;
+import java.awt.datatransfer.StringSelection;
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+import static com.maslonka.jiraworklog.ui.IssueButtonAction.replace;
+
+final class IssueDetailActions {
+    private final Project project;
+    private final IssueDetailSession session;
+    private final Runnable refreshLists;
+
+    IssueDetailActions(Project project, IssueDetailSession session, Runnable refreshLists) {
+        this.project = project;
+        this.session = session;
+        this.refreshLists = refreshLists;
+        session.view.footer.copy.addActionListener(_ -> {
+            if (session.loaded == null) return;
+            CopyPasteManager.getInstance().setContents(new StringSelection(IssueClipboardText.copyText(session.loaded)));
+            session.view.footer.notice.setText(text("issue.detail.copied"));
+        });
+    }
+
+    void bind(IssueDetailLocation target) {
+        var view = session.view;
+        view.tabs.descriptionActions.bind(project, target, () -> session.reopen(target, IssueDetailTabs.DESCRIPTION));
+        String site = target.site();
+        var issue = target.issue();
+        replace(view.footer.browse, () -> BrowserUtil.browse(site + "/browse/" + issue.key()));
+        replace(view.tabs.log, () -> session.worklogs.log(target));
+        replace(view.summaryLog, () -> session.worklogs.log(target));
+        replace(view.editEstimates, () -> IssueDetailEditCommands.estimates(project, session, target, refreshLists));
+        replace(view.tabs.comment, () -> IssueDetailEditCommands.comment(project, session, target));
+        Runnable refresh = () -> { refreshLists.run(); session.reopen(target, IssueDetailTabs.DESCRIPTION); };
+        replace(view.header.assign, () -> JiraAssigneeDialog.open(project, site, issue.key(), refresh));
+        replace(view.header.status, () -> JiraStatusDialog.open(project, site, issue, refresh));
+    }
+}

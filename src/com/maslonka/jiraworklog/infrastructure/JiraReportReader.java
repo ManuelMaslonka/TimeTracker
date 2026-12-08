@@ -36,7 +36,7 @@ final class JiraReportReader {
         Set<String> pages = new HashSet<>();
         String token = null;
         do {
-            var page = transport.readObject(searchPath(jql, 50, token));
+            var page = transport.readObject(searchPath(jql, 50, token, "summary,issuetype"));
             JiraReportIssues.add(transport, page.getAsJsonArray(ISSUES_FIELD), account, first, end, rows, issues);
             token = nextPageToken(page);
             if (token != null && !pages.add(token)) {

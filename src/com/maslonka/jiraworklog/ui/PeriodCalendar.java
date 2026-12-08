@@ -16,7 +16,7 @@ import com.maslonka.jiraworklog.i18n.Texts;
 import java.util.function.Supplier;
 
 final class PeriodCalendar extends JPanel {
-    private final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("LLLL yyyy", Texts.locale());
+    private final transient DateTimeFormatter monthFormat = DateTimeFormatter.ofPattern("LLLL yyyy", Texts.locale());
     private final JPanel grid = new JPanel(new GridLayout(7, 7, JBUI.scale(3), JBUI.scale(3)));
     private final JBLabel month = new JBLabel("", SwingConstants.CENTER);
     private final JBLabel date = new JBLabel();
@@ -44,7 +44,7 @@ final class PeriodCalendar extends JPanel {
     LocalDate selected() { return selected; }
 
     private void render() {
-        month.setText(visibleMonth.format(MONTH));
+        month.setText(visibleMonth.format(monthFormat));
         date.setText(selected.format(DateTimeFormatter.ofPattern("d. M. yyyy")));
         PeriodCalendarGrid.render(grid, visibleMonth, selected, day -> {
             selected = day;

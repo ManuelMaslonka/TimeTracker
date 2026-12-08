@@ -28,7 +28,7 @@ final class JiraWorklogFixture {
                 return json("{\"issues\":[]}");
             }
             return json("""
-                    {"issues":[{"key":"DEMO-100","fields":{"summary":"Výkaz"}}],"nextPageToken":"two"}
+                    {"issues":[{"key":"DEMO-100","fields":{"summary":"Výkaz","issuetype":{"name":"Bug"}}}],"nextPageToken":"two"}
                     """);
         }
         assertTrue(path.contains("startedAfter=") && path.contains("startedBefore="));

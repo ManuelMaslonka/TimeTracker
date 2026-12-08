@@ -30,4 +30,12 @@ final class JiraConnection {
     static CredentialAttributes credentialsFor(String site) {
         return new CredentialAttributes("RIS Tasks Jira " + site);
     }
+
+    static JiraWorklogs require(String site) throws java.io.IOException {
+        var jira = connect(site);
+        if (jira == null) {
+            throw new java.io.IOException();
+        }
+        return jira;
+    }
 }

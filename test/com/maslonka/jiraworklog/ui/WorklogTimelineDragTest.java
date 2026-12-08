@@ -21,10 +21,10 @@ public class WorklogTimelineDragTest {
     @Test
     public void dragsAndResizesExistingBlock() throws Exception {
         var edits = new ArrayList<TimelineLayout.Edit>();
-        var clicked = new ArrayList<DayEntriesPanel.Selection>();
+        var clicked = new ArrayList<WorklogReport.Issue>();
         LocalDate day = LocalDate.of(2026, 11, 30);
         SwingUtilities.invokeAndWait(() -> {
-            var timeline = new WorklogTimeline(clicked::add, _ -> {}, edits::add);
+            var timeline = new WorklogTimeline(_ -> {}, _ -> {}, edits::add, clicked::add);
             var period = WorklogPeriod.current(WorklogPeriod.Mode.WEEK, day);
             var entry = new WorklogEntry("100", day.atTime(9, 0).atZone(WorklogPeriod.ZONE).toOffsetDateTime(),
                     WorklogDuration.parse("30m"));

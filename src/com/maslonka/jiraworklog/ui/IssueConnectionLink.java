@@ -15,7 +15,7 @@ final class IssueConnectionLink {
 
     static void add(JTextPane document, String label, IssueReference reference, SimpleAttributeSet muted, Consumer<IssueReference> navigate) {
         append(document, label + "  ", muted);
-        var link = new JButton(reference.key());
+        var link = PluginButtons.button(reference.key());
         link.setContentAreaFilled(false);
         link.setBorder(JBUI.Borders.empty(2, 4));
         link.setForeground(JBColor.namedColor("Link.activeForeground", new JBColor(0x1750AB, 0x7AA7FA)));

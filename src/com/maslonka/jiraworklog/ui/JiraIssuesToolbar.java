@@ -2,7 +2,6 @@ package com.maslonka.jiraworklog.ui;
 
 import com.intellij.openapi.project.Project;
 
-import javax.swing.JButton;
 import javax.swing.JPanel;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
@@ -13,7 +12,7 @@ final class JiraIssuesToolbar {
 
     static JPanel create(Project project, IssueSplitPane split, JiraIssueDetailPanel detail, Runnable refreshIssues) {
         var toolbar = new JPanel(new CommandRow());
-        var reload = new JButton(com.intellij.icons.AllIcons.Actions.Refresh);
+        var reload = PluginButtons.button(com.intellij.icons.AllIcons.Actions.Refresh);
         reload.setToolTipText(text("refresh"));
         reload.getAccessibleContext().setAccessibleName(text("refresh"));
         reload.addActionListener(_ -> refreshIssues.run());
@@ -24,7 +23,7 @@ final class JiraIssuesToolbar {
     }
 
     private static void addIssueSearch(JPanel toolbar, Project project, IssueSplitPane split, JiraIssueDetailPanel detail) {
-        var findIssue = new JButton(text(OPEN_ISSUE_LABEL));
+        var findIssue = PluginButtons.button(text(OPEN_ISSUE_LABEL));
         findIssue.addActionListener(_ -> {
             String site = JiraConnection.configuredSite();
             if (site == null) {

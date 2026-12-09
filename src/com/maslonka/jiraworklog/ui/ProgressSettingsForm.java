@@ -20,7 +20,7 @@ final class ProgressSettingsForm {
     ProgressSettingsForm(Project project) {
         show = new JCheckBox(text("show.progress.tab"), ProgressSettings.visible());
         path = new JTextField(ProgressSettings.folder(), 33);
-        JButton browse = new JButton(text("choose.folder"));
+        JButton browse = PluginButtons.button(text("choose.folder"));
         browse.addActionListener(_ -> FileChooser.chooseFile(
                 FileChooserDescriptorFactory.createSingleFolderDescriptor().withTitle(text("tasks.folder")),
                 project, null, file -> path.setText(file.getPath())));

@@ -25,7 +25,7 @@ final class IssueDescriptionToolbar {
     }
 
     private static void add(JPanel tools, String label, Icon icon, Runnable apply) {
-        var button = new JButton(text(label), icon);
+        var button = PluginButtons.button(text(label), icon);
         button.addActionListener(_ -> apply.run());
         tools.add(button);
     }

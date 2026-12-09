@@ -35,6 +35,7 @@ final class IssueDetailActions {
         replace(view.tabs.comment, () -> IssueDetailEditCommands.comment(project, session, target));
         Runnable refresh = () -> { refreshLists.run(); session.reopen(target, IssueDetailTabs.DESCRIPTION); };
         replace(view.header.assign, () -> JiraAssigneeDialog.open(project, site, issue.key(), refresh));
+        replace(view.header.sprint.change, () -> IssueSprintDialog.open(project, target, view.header.sprint.assignment(), refresh));
         replace(view.header.status, () -> JiraStatusDialog.open(project, site, issue, refresh));
     }
 }

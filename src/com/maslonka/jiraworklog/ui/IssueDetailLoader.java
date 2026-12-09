@@ -4,6 +4,8 @@ import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueDetails;
 import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueReference;
 import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueWorklog;
 
+import com.maslonka.jiraworklog.infrastructure.JiraSprintAssignment;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -28,8 +30,14 @@ final class IssueDetailLoader {
                 children = null;
             }
         }
-        return new LoadedIssue(details, entries, children);
+        JiraSprintAssignment sprint = null;
+        try {
+            sprint = jira.sprints().current(key);
+        } catch (IOException | RuntimeException _) {
+            // Sprint data can be unavailable on projects without Jira Software.
+        }
+        return new LoadedIssue(details, entries, children, sprint);
     }
 
-    record LoadedIssue(IssueDetails issue, List<IssueWorklog> entries, List<IssueReference> children) {}
+    record LoadedIssue(IssueDetails issue, List<IssueWorklog> entries, List<IssueReference> children, JiraSprintAssignment sprint) {}
 }

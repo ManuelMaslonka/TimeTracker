@@ -37,7 +37,7 @@ final class DayWorklogRow {
     }
 
     static JButton button(String label, javax.swing.Icon icon, boolean enabled, Runnable action) {
-        JButton button = new JButton(label, icon);
+        JButton button = PluginButtons.button(label, icon);
         button.setEnabled(enabled);
         button.addActionListener(_ -> action.run());
         return button;

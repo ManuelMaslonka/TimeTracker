@@ -14,8 +14,8 @@ final class IssueWorklogActions {
     static void addTo(JPanel commands, JBTable table, List<IssueWorklog> worklogs,
                                         java.util.function.Consumer<IssueWorklog> editEntry,
                                         java.util.function.Consumer<IssueWorklog> deleteEntry) {
-        var edit = new JButton(text("edit"));
-        var delete = new JButton(text("delete"));
+        var edit = PluginButtons.button(text("edit"));
+        var delete = PluginButtons.button(text("delete"));
         edit.setEnabled(false);
         delete.setEnabled(false);
         commands.add(edit);

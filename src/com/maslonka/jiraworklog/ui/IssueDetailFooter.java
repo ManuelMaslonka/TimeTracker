@@ -7,8 +7,8 @@ import com.intellij.util.ui.JBUI;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailFooter extends JPanel {
-    final JButton copy = new JButton(text("issue.detail.copy"));
-    final JButton browse = new JButton(text("dashboard.open"));
+    final JButton copy = PluginButtons.button(text("issue.detail.copy"));
+    final JButton browse = PluginButtons.button(text("dashboard.open"));
     final JBLabel notice = new JBLabel();
 
     IssueDetailFooter() {

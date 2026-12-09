@@ -25,7 +25,7 @@ final class PeriodCalendarGrid {
         var selection = new ButtonGroup();
         for (int i = 0; i < 42; i++) {
             LocalDate day = first.plusDays(i);
-            JToggleButton cell = new JToggleButton(Integer.toString(day.getDayOfMonth()), selected.equals(day));
+            JToggleButton cell = PluginButtons.toggle(Integer.toString(day.getDayOfMonth()), selected.equals(day));
             cell.setMargin(JBUI.insets(3, 5));
             cell.setEnabled(YearMonth.from(day).equals(visibleMonth));
             cell.getAccessibleContext().setAccessibleName(day.toString());

@@ -11,8 +11,15 @@ public class JiraIssueFiltersTest {
         assertTrue(ACTIVE.jql("").contains("assignee = currentUser() AND sprint in openSprints()"));
         assertTrue(FUTURE.jql("").contains("assignee = currentUser() AND sprint in futureSprints()"));
         assertTrue(WATCHED.jql("").startsWith("watcher = currentUser()"));
-        assertTrue(PROJECT.jql(" demo ").startsWith("project = \"DEMO\""));
-        assertTrue(PROJECT.jql("").startsWith("assignee = currentUser()"));
+        assertEquals("key = \"MFSRAPLPODRIS-553\"", PROJECT.jql(" mfsraplpodris-553 "));
+        assertTrue(PROJECT.jql("").startsWith("updated >= -30d"));
+        assertThrows(IllegalArgumentException.class, () -> PROJECT.jql("MFSRAPLPODRIS"));
         assertThrows(IllegalArgumentException.class, () -> PROJECT.jql("DEMO OR project = OTHER"));
+    }
+    @Test
+    public void limitsBrowsingToMeWithoutRestrictingExactKeyLookup() {
+        assertTrue(PROJECT.jql("", true).contains(" AND assignee = currentUser()"));
+        assertEquals("key = \"DEMO-553\"", PROJECT.jql("DEMO-553", true));
+        assertEquals("issuekey ~ \"-553\" ORDER BY key ASC", PROJECT.jql(" 553 ", true));
     }
 }

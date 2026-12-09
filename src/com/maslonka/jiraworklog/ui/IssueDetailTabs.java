@@ -9,8 +9,8 @@ final class IssueDetailTabs extends JTabbedPane {
     static final int WORKLOG = 2;
     final IssueDescriptionActions descriptionActions = new IssueDescriptionActions();
     final JTextPane document = new JTextPane();
-    final JButton log = new JButton(text("log.time.label"));
-    final JButton comment = new JButton("+ " + text("issue.comment.add"));
+    final JButton log = PluginButtons.button(text("log.time.label"));
+    final JButton comment = PluginButtons.button("+ " + text("issue.comment.add"));
     private final IssueCommentsPane comments = new IssueCommentsPane();
     int desiredTab;
     boolean scrollToComments;

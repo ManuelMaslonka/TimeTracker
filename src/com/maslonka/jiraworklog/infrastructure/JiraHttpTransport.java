@@ -28,7 +28,7 @@ final class JiraHttpTransport implements JiraTransport {
     }
 
     @Override public JsonElement request(String method, String path, String body) throws java.io.IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(URI.create(base + "/rest/api/3" + path))
+        var request = HttpRequest.newBuilder(URI.create(base + (path.startsWith(JiraSprintRequests.AGILE) ? path : "/rest/api/3" + path)))
                 .timeout(Duration.ofSeconds(20))
                 .header("Accept", "application/json")
                 .header("Authorization", "Basic " + auth);

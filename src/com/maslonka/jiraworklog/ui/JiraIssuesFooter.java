@@ -11,7 +11,7 @@ import java.awt.BorderLayout;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class JiraIssuesFooter extends JPanel {
-    private final JButton next = new JButton(text("dashboard.more"));
+    private final JButton next = PluginButtons.button(text("dashboard.more"));
     private final JBLabel status = new JBLabel(" ");
 
     JiraIssuesFooter(Runnable loadNext) {

@@ -8,9 +8,9 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailNavBar extends JPanel {
     final JBLabel key = new JBLabel();
-    final JButton back = new JButton("‹ " + text("issue.connections.back"));
-    final JButton close = new JButton("×");
-    final JButton returnToTimesheet = new JButton(text("issue.detail.back.to.timesheet"));
+    final JButton back = PluginButtons.button("‹ " + text("issue.connections.back"));
+    final JButton close = PluginButtons.button("×");
+    final JButton returnToTimesheet = PluginButtons.button(text("issue.detail.back.to.timesheet"));
 
     IssueDetailNavBar() {
         super(new BorderLayout());

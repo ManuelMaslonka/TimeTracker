@@ -15,7 +15,7 @@ import java.awt.GridBagLayout;
 
 final class ConnectionWelcome extends JPanel {
     private final JBLabel instructions = new JBLabel("", SwingConstants.CENTER);
-    private final JButton connect = new JButton(text("connect.to.jira"));
+    private final JButton connect = PluginButtons.button(text("connect.to.jira"));
 
     ConnectionWelcome(Runnable openConnection) {
         super(new GridBagLayout());

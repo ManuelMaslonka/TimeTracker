@@ -11,8 +11,8 @@ import java.util.function.Consumer;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class ProgressActions extends JPanel {
-    private final JButton refresh = new JButton(text("refresh"));
-    private final JButton logTime = new JButton(text("log.time"));
+    private final JButton refresh = PluginButtons.button(text("refresh"));
+    private final JButton logTime = PluginButtons.button(text("log.time"));
     private final ProgressTable table;
     private final ProgressTableModel model;
 
@@ -20,7 +20,7 @@ final class ProgressActions extends JPanel {
         super(new CommandRow());
         this.table = table;
         this.model = model;
-        JButton open = new JButton(text("open.progress.file"));
+        JButton open = PluginButtons.button(text("open.progress.file"));
         add(refresh);
         add(open);
         logTime.setToolTipText(text("log.time.in.jira.for.the.selected.issue"));

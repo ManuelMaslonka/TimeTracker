@@ -9,8 +9,9 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailHeader extends JPanel {
     final IssueDetailNavBar navigation = new IssueDetailNavBar();
-    final JButton status = new JButton(text("dashboard.change.status"));
-    final JButton assign = new JButton(text("issue.detail.assign"));
+    final JButton status = PluginButtons.button(text("dashboard.change.status"));
+    final IssueSprintControl sprint = new IssueSprintControl();
+    final JButton assign = PluginButtons.button(text("issue.detail.assign"));
     private final JTextArea title = IssueDetailHeaderStyle.title();
     private final JBLabel assignee = new JBLabel();
     private final JBLabel statusLabel = new JBLabel();
@@ -21,7 +22,7 @@ final class IssueDetailHeader extends JPanel {
         IssueDetailHeaderStyle.labels(assignee, statusLabel);
         var meta = new JPanel(new CommandRow());
         meta.setOpaque(false);
-        for (var item : new JComponent[]{statusLabel, status, assignee, assign}) meta.add(item);
+        for (var item : new JComponent[]{statusLabel, status, assignee, assign, sprint}) meta.add(item);
         add(navigation, BorderLayout.NORTH);
         add(title, BorderLayout.CENTER);
         add(meta, BorderLayout.SOUTH);
@@ -30,6 +31,7 @@ final class IssueDetailHeader extends JPanel {
     void loading(DashboardIssue issue) {
         navigation.key.setText(issue.key());
         title.setText(issue.summary());
+        sprint.setVisible(false);
         assignee.setText("");
         statusLabel.setText("");
     }

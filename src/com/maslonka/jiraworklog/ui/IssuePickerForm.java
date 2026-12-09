@@ -12,8 +12,8 @@ final class IssuePickerForm extends JPanel {
     final JTextField query;
     final IssuePickerResults results = new IssuePickerResults();
     final JBLabel status = new JBLabel(text("loading.assigned.issues"));
-    final JButton pin = new JButton(text("issue.shortcuts.pin"));
-    private final JButton search = new JButton(text("search"));
+    final JButton pin = PluginButtons.button(text("issue.shortcuts.pin"));
+    private final JButton search = PluginButtons.button(text("search"));
 
     IssuePickerForm(String initialQuery) {
         super(new BorderLayout(0, 8));

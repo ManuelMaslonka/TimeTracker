@@ -11,36 +11,39 @@ import java.util.function.IntFunction;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class ProjectIssueFilters {
-    private final JTextField search = new JTextField(13);
     private final IssueFilterMenu project;
     private final IssueFilterMenu type;
     private final IssueFilterMenu status;
     private final IssueFilterMenu assignee;
     private final Runnable apply;
+    private final JToggleButton mine = PluginButtons.toggle(text("dashboard.filter.mine"), AllIcons.General.User);
 
-    ProjectIssueFilters(JTable table, TableModel model, IntFunction<DashboardIssue> issueAt, Runnable refresh) {
+    ProjectIssueFilters(JTable table, TableModel model, IntFunction<DashboardIssue> issueAt, Runnable browse, Runnable refresh) {
         project = new IssueFilterMenu(text("dashboard.filter.project.label"), _ -> AllIcons.Nodes.Project, this::apply, refresh);
         type = new IssueFilterMenu(text("dashboard.type"), JiraIssueIcons::type, this::apply, refresh);
         status = new IssueFilterMenu(text("status"), _ -> JiraIssueIcons.STATUS, this::apply, refresh);
         assignee = new IssueFilterMenu(text("issue.detail.assignee"), _ -> AllIcons.General.User, this::apply, refresh);
+        mine.addActionListener(_ -> { assignee.clear(); browse.run(); });
         apply = IssuePageFilter.bind(table, model, issueAt, issue -> project.matches(issue.projectKey())
-                && type.matches(issue.type()) && status.matches(issue.status()) && assignee.matches(assignee(issue)), search);
+                && type.matches(issue.type()) && status.matches(issue.status()) && assignee.matches(assignee(issue)));
     }
 
     private void apply() { apply.run(); }
 
     void addTo(JPanel commands) {
-        search.putClientProperty("JTextField.placeholderText", text("dashboard.filter.search"));
-        search.getAccessibleContext().setAccessibleName(text("dashboard.filter.search"));
-        var reset = new JButton(AllIcons.Actions.Close);
+        var reset = PluginButtons.button(AllIcons.Actions.Close);
         reset.setToolTipText(text("dashboard.filter.reset"));
         reset.getAccessibleContext().setAccessibleName(text("dashboard.filter.reset"));
         var filters = List.of(project, type, status, assignee);
-        reset.addActionListener(_ -> { search.setText(""); filters.forEach(IssueFilterMenu::clear); });
-        commands.add(search);
+        reset.addActionListener(_ -> { clear(); if (mine.isSelected()) mine.doClick(0); });
         filters.forEach(commands::add);
+        commands.add(mine);
         commands.add(reset);
     }
+
+    boolean mine() { return mine.isSelected(); }
+
+    void clear() { List.of(project, type, status, assignee).forEach(IssueFilterMenu::clear); }
 
     void updateOptions(List<DashboardIssue> issues) {
         project.options(issues.stream().map(DashboardIssue::projectKey).toList());

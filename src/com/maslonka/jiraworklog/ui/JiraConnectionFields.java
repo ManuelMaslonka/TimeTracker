@@ -32,7 +32,7 @@ final class JiraConnectionFields {
         if (hasSavedToken) {
             token.putClientProperty("JTextField.placeholderText", text("leave.blank.to.keep.the.saved.token"));
         }
-        JButton createToken = new JButton(text("create.api.token"));
+        JButton createToken = PluginButtons.button(text("create.api.token"));
         createToken.setToolTipText(text("open.api.token.settings.in.your.atlassian.account"));
         createToken.addActionListener(_ -> BrowserUtil.browse(TOKEN_URL));
         panel = FormDialog.fields("Jira URL", url, "E-mail", email,

@@ -29,6 +29,7 @@ public final class JiraWorklogs implements WorklogGateway {
     public JiraAssigneeRequests assignees() { return new JiraAssigneeRequests(transport); }
     public JiraTransitionRequests transitions() { return new JiraTransitionRequests(transport); }
     public JiraDescriptionRequests descriptions() { return new JiraDescriptionRequests(transport); }
+    public JiraSprintRequests sprints() { return new JiraSprintRequests(transport); }
     public JiraEstimateRequests estimates() { return new JiraEstimateRequests(transport); }
 
     @Override public WorklogReport report(WorklogPeriod period) throws IOException, InterruptedException {

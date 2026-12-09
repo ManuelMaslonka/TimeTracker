@@ -9,8 +9,8 @@ final class IssueDetailView {
     final IssueDetailHeader header = new IssueDetailHeader();
     final IssueDetailFooter footer = new IssueDetailFooter();
     final IssueDetailTabs tabs = new IssueDetailTabs();
-    final JButton summaryLog = new JButton(text("log.time.label"));
-    final JButton editEstimates = new JButton(text("issue.estimate.edit"));
+    final JButton summaryLog = PluginButtons.button(text("log.time.label"));
+    final JButton editEstimates = PluginButtons.button(text("issue.estimate.edit"));
     final IssueTimeSummary timeSummary = new IssueTimeSummary(summaryLog, editEstimates);
 
     JPanel overview() {
@@ -31,6 +31,7 @@ final class IssueDetailView {
     void show(IssueDetailLoader.LoadedIssue data, IssueDetailNavigation navigation, IssueDetailWorklogActions actions, IssueDetailLocation location, Runnable reload) {
         var issue = data.issue();
         header.show(issue);
+        header.sprint.showCurrent(data.sprint());
         IssueDescription.render(tabs.document, issue, data.children(), navigation::navigate, location, reload);
         tabs.show(data, actions);
         timeSummary.showEstimates(issue, data.entries());

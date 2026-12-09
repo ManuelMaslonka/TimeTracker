@@ -11,12 +11,12 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class TimesheetControls {
     final JBLabel interval = new JBLabel();
-    final JButton previous = new JButton(AllIcons.Actions.Back);
-    final JButton next = new JButton(AllIcons.Actions.Forward);
-    final JButton reload = new JButton(AllIcons.Actions.Refresh);
-    final JButton add = new JButton(text("log.time"), AllIcons.General.Add);
-    final JButton settings = new JButton(AllIcons.General.GearPlain);
-    final JButton chooseStart = new JButton(text("start.date"), AllIcons.General.History);
+    final JButton previous = PluginButtons.button(AllIcons.Actions.Back);
+    final JButton next = PluginButtons.button(AllIcons.Actions.Forward);
+    final JButton reload = PluginButtons.button(AllIcons.Actions.Refresh);
+    final JButton add = PluginButtons.button(text("log.time"), AllIcons.General.Add);
+    final JButton settings = PluginButtons.button(AllIcons.General.GearPlain);
+    final JButton chooseStart = PluginButtons.button(text("start.date"), AllIcons.General.History);
     final JComboBox<WorklogPeriod.Mode> mode = new JComboBox<>(WorklogPeriod.Mode.values());
     final JComboBox<TimesheetViewMode> view = new JComboBox<>(TimesheetViewMode.values());
 

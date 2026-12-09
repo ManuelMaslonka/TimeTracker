@@ -24,7 +24,7 @@ final class JiraIssuesPanel extends JPanel {
         table = new JiraIssuesTable(model, filter);
         pages = new JiraIssuesPages(table, model);
         loader = new JiraIssuePageLoader(project, filter);
-        controls = filter == JiraIssuesFilter.PROJECT ? new JiraProjectControls(project, table, model, this::refresh, this::clearProject) : null;
+        controls = filter == JiraIssuesFilter.PROJECT ? new JiraProjectControls(table, model, this::refresh, this::clearProject) : null;
         setOpaque(false);
         setBorder(JBUI.Borders.empty(5, 6));
         add(JiraIssuesSurface.create(table, filter, controls, footer), BorderLayout.CENTER);
@@ -43,6 +43,6 @@ final class JiraIssuesPanel extends JPanel {
     private void clearProject() {
         loader.invalidate();
         pages.clear(controls, footer);
-        footer.message(text("dashboard.project.hint"));
+        footer.message(text("dashboard.issue.hint"));
     }
 }

@@ -22,7 +22,7 @@ final class PeriodCalendarControls {
     }
 
     static JPanel footer(JLabel date, WorklogPeriod.Mode mode, Runnable resetPeriod) {
-        var reset = new JButton(text(mode == WorklogPeriod.Mode.WEEK ? "this.week" : "this.month"));
+        var reset = PluginButtons.button(text(mode == WorklogPeriod.Mode.WEEK ? "this.week" : "this.month"));
         reset.addActionListener(_ -> resetPeriod.run());
         var footer = new JPanel(new FlowLayout(FlowLayout.LEADING, JBUI.scale(7), 0));
         footer.add(reset);
@@ -31,7 +31,7 @@ final class PeriodCalendarControls {
     }
 
     private static JButton navigation(String text, String description, Runnable navigate) {
-        JButton button = new JButton(text);
+        JButton button = PluginButtons.button(text);
         button.setToolTipText(description);
         button.getAccessibleContext().setAccessibleName(description);
         button.addActionListener(_ -> navigate.run());

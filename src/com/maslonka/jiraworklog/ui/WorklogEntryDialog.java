@@ -25,7 +25,7 @@ final class WorklogEntryDialog {
         JPanel issueInput = new JPanel(new BorderLayout(8, 0));
         issueInput.add(issue, BorderLayout.CENTER);
         if (chooseIssue) {
-            JButton find = new JButton(text("choose"));
+            JButton find = PluginButtons.button(text("choose"));
             find.addActionListener(_ -> {
                 var chosen = IssuePicker.choose(project, issue.getText().strip());
                 if (chosen != null) {

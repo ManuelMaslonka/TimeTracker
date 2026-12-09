@@ -8,7 +8,7 @@ enum JiraIssuesFilter {
     ACTIVE("dashboard.active", "assignee = currentUser() AND sprint in openSprints()"),
     FUTURE("dashboard.future", "assignee = currentUser() AND sprint in futureSprints()"),
     WATCHED("dashboard.watched", "watcher = currentUser()"),
-    PROJECT("dashboard.project", "assignee = currentUser()");
+    PROJECT("dashboard.project", "updated >= -30d");
 
     private final String label;
     private final String query;
@@ -20,15 +20,17 @@ enum JiraIssuesFilter {
 
     @Override public String toString() { return text(label); }
 
-    String jql(String input) {
+    String jql(String input) { return jql(input, false); }
+
+    String jql(String input, boolean mine) {
         String condition = query;
         if (this == PROJECT && !input.isBlank()) {
             String key = input.strip().toUpperCase(Locale.ROOT);
-            if (!key.matches("[A-Z][A-Z0-9_]{0,49}")) {
-                throw new IllegalArgumentException(text("dashboard.project.invalid"));
-            }
-            condition = "project = \"" + key + "\"";
+            if (JiraNumberSearch.isNumber(key)) return "issuekey ~ \"-" + key + "\" ORDER BY key ASC";
+            com.maslonka.jiraworklog.domain.WorklogReport.validateIssueKey(key);
+            return "key = \"" + key + "\"";
         }
+        if (this == PROJECT && mine) condition += " AND assignee = currentUser()";
         return condition + " ORDER BY updated DESC, key ASC";
     }
 }

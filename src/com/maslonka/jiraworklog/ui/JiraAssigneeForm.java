@@ -16,7 +16,7 @@ final class JiraAssigneeForm extends JPanel {
     private final DefaultListModel<AssignableUser> model = new DefaultListModel<>();
     private final JBList<AssignableUser> users = new JBList<>(model);
     private final JLabel notice = new JLabel(" ");
-    private final JButton search = new JButton(text("search"));
+    private final JButton search = PluginButtons.button(text("search"));
 
     JiraAssigneeForm() {
         super(new BorderLayout(0, 6));

@@ -15,7 +15,7 @@ public class JiraIssueDetailsTest {
                 return JsonParser.parseString("""
                         {"key":"DEMO-1","names":{"customfield_10042":"Severity"},"fields":{
                            "summary":"Example","customfield_10042":{"value":"Critical"},
-                           "assignee":{"displayName":"Sample User"},
+                           "assignee":{"displayName":"Sample User"},"fixVersions":[{"name":"7.13"},{"name":"7.14"}],
                            "description":{"type":"doc","content":[
                              {"type":"heading","content":[{"type":"text","text":"Steps"}]},
                              {"type":"paragraph","content":[{"type":"text","text":"Guide","marks":[
@@ -39,6 +39,7 @@ public class JiraIssueDetailsTest {
         });
         var issue = jira.issues().issueDetails("DEMO-1");
         assertEquals("Critical", issue.severity());
+        assertEquals("7.13, 7.14", issue.fixVersions());
         assertEquals("Sample User", issue.assignee());
         assertEquals("# Steps\nGuide (https://example.com/guide)\n3. **Important**\n4. Next step", issue.description());
         assertEquals(2, issue.comments().size());

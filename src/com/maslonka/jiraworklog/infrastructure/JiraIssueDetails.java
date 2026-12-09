@@ -16,7 +16,8 @@ final class JiraIssueDetails {
         return new IssueDetails(value(issue, "key"), value(fields, "summary"), JiraAdf.plainText(fields.get("description")),
                 value(fields, "issuetype"), value(fields, "priority"), value(fields, "status"), statusCategory(fields), value(fields, "assignee"),
                 severity(issue.getAsJsonObject("names"), fields), value(fields, "reporter"), value(fields, "created"),
-                value(fields, "labels"), value(fields, "components"), JiraIssueComments.read(transport, path), seconds(fields, "timeoriginalestimate"), seconds(fields, "timeestimate"), JiraIssueRelationships.read(fields), seconds(fields, "timespent"), JiraImageAttachment.read(fields));
+                value(fields, "labels"), value(fields, "components"), value(fields, "fixVersions"),
+                JiraIssueComments.read(transport, path), seconds(fields, "timeoriginalestimate"), seconds(fields, "timeestimate"), JiraIssueRelationships.read(fields), seconds(fields, "timespent"), JiraImageAttachment.read(fields));
     }
 
     private static Long seconds(JsonObject fields, String field) {

@@ -4,6 +4,8 @@ import com.intellij.openapi.project.Project;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.ide.CopyPasteManager;
 import java.awt.datatransfer.StringSelection;
+import java.util.function.Function;
+import com.maslonka.jiraworklog.infrastructure.JiraIssueData.IssueDetails;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 import static com.maslonka.jiraworklog.ui.IssueButtonAction.replace;
 
@@ -16,11 +18,14 @@ final class IssueDetailActions {
         this.project = project;
         this.session = session;
         this.refreshLists = refreshLists;
-        session.view.footer.copy.addActionListener(_ -> {
-            if (session.loaded == null) return;
-            CopyPasteManager.getInstance().setContents(new StringSelection(IssueClipboardText.copyText(session.loaded)));
-            session.view.footer.notice.setText(text("issue.detail.copied"));
-        });
+        session.view.footer.copy.addActionListener(_ -> copy(IssueClipboardText::copyText, "issue.detail.copied"));
+        session.view.footer.copyCommit.addActionListener(_ -> copy(IssueClipboardText::commitText, "issue.detail.commit.copied"));
+    }
+
+    private void copy(Function<IssueDetails, String> format, String notice) {
+        if (session.loaded == null) return;
+        CopyPasteManager.getInstance().setContents(new StringSelection(format.apply(session.loaded)));
+        session.view.footer.notice.setText(text(notice));
     }
 
     void bind(IssueDetailLocation target) {

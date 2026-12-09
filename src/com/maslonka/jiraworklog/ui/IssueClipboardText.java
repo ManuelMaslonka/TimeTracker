@@ -9,6 +9,8 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 final class IssueClipboardText {
     private IssueClipboardText() {}
 
+    static String commitText(IssueDetails issue) { return issue.key() + " - " + issue.summary(); }
+
     static String copyText(IssueDetails issue) {
         return issue.key() + " · " + issue.summary() + "\n\n" + issueText(issue)
                 + "\n\n" + text("issue.detail.comments") + "\n"
@@ -25,7 +27,7 @@ final class IssueClipboardText {
                 + field("dashboard.type", issue.type()) + field("dashboard.priority", issue.priority())
                 + field("issue.detail.severity", issue.severity()) + field("issue.detail.reporter", issue.reporter())
                 + field("issue.detail.created", issue.created()) + field("issue.detail.labels", issue.labels())
-                + field("issue.detail.components", issue.components());
+                + field("issue.detail.components", issue.components()) + field("issue.detail.fix.versions", issue.fixVersions());
     }
 
     private static String field(String key, String value) {

@@ -4,12 +4,8 @@ import com.intellij.util.ui.JBUI;
 import com.maslonka.jiraworklog.domain.WorklogPeriod;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JMenuItem;
-import javax.swing.JPopupMenu;
-import javax.swing.SwingConstants;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class TimelineTile {
     private TimelineTile() {}
@@ -23,8 +19,7 @@ final class TimelineTile {
         String time = TIME.format(start) + " – " + TIME.format(start.plusSeconds(entry.duration().seconds()));
         JButton button = new JButton();
         var colors = TimelineIssueTone.forType(issue.type());
-        button.setHorizontalAlignment(SwingConstants.LEADING);
-        button.setVerticalAlignment(SwingConstants.TOP);
+        button.setLayout(null);
         button.setContentAreaFilled(false);
         button.setOpaque(true);
         button.setBackground(colors.fill());
@@ -32,11 +27,9 @@ final class TimelineTile {
                 JBUI.Borders.empty(4, 5)));
         button.setToolTipText(issue.key() + " · " + time + " · " + entry.duration().exact() + " · " + issue.summary());
         button.getAccessibleContext().setAccessibleName(issue.key() + ", " + time + ", " + issue.summary());
-        var menu = new JPopupMenu();
-        var logs = new JMenuItem(text("issue.activity.worklogs"));
-        logs.addActionListener(_ -> canvas.openDay.accept(new DayEntriesPanel.Selection(issue.key(), entry.day())));
-        menu.add(logs);
-        button.setComponentPopupMenu(menu);
+        var openLogs = new DayEntriesPanel.Selection(issue.key(), entry.day());
+        button.add(WorklogIssueLink.create(issue.key(), () -> canvas.openIssue.accept(issue)));
+        button.add(new javax.swing.JLabel(entry.duration().exact()));
         if (day.equals(entry.day())) {
             boolean canResize = !start.plusSeconds(entry.duration().seconds()).toInstant()
                     .isAfter(day.plusDays(1).atStartOfDay(WorklogPeriod.ZONE).toInstant());
@@ -44,10 +37,10 @@ final class TimelineTile {
             button.addMouseListener(drag);
             button.addMouseMotionListener(drag);
             button.addActionListener(_ -> {
-                if (!drag.moved()) canvas.openIssue.accept(issue);
+                if (!drag.moved()) canvas.openDay.accept(openLogs);
             });
         } else {
-            button.addActionListener(_ -> canvas.openIssue.accept(issue));
+            button.addActionListener(_ -> canvas.openDay.accept(openLogs));
         }
         return button;
     }

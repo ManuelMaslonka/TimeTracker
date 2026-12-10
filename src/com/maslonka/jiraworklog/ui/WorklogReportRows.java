@@ -13,9 +13,13 @@ final class WorklogReportRows {
         return row < 0 || row >= report.issues().size() ? null : report.issues().get(row);
     }
 
+    static WorklogReport.Issue issueForKey(WorklogReport report, String key) {
+        return report.issues().stream().filter(issue -> issue.key().equals(key)).findFirst().orElse(null);
+    }
+
     static String summaryForIssue(WorklogReport report, String key) {
-        return report.issues().stream().filter(issue -> issue.key().equals(key))
-                .map(WorklogReport.Issue::summary).findFirst().orElse("");
+        var issue = issueForKey(report, key);
+        return issue == null ? "" : issue.summary();
     }
 
     static List<WorklogEntry> entriesFor(WorklogReport report, String key, LocalDate day) {

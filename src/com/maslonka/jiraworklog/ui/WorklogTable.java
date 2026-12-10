@@ -43,6 +43,7 @@ final class WorklogTable extends JBTable {
     }
 
     WorklogReport.Issue issueAt(int row) { return WorklogReportRows.issueAt(worklogs.report, row); }
+    WorklogReport.Issue issueForKey(String key) { return WorklogReportRows.issueForKey(worklogs.report, key); }
     String summaryForIssue(String key) { return WorklogReportRows.summaryForIssue(worklogs.report, key); }
     List<WorklogEntry> entriesFor(String key, LocalDate day) { return WorklogReportRows.entriesFor(worklogs.report, key, day); }
     boolean isDay(int column) { return worklogs.isDay(column); }

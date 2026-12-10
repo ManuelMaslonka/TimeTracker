@@ -24,13 +24,14 @@ public class DayEntriesPanelTest {
             var actions = new ArrayList<String>();
             var dayPanel = new DayEntriesPanel(
                     (day, entry) -> actions.add(entry == null ? "new:" + day.key() : "edit:" + entry.id()),
-                    (_, entry) -> actions.add("delete:" + entry.id()));
+                    (_, entry) -> actions.add("delete:" + entry.id()), key -> actions.add("open:" + key));
             var selection = new DayEntriesPanel.Selection("DEMO-1", monday);
             dayPanel.display(selection, List.of(first, second), true);
             WorklogSwingTestSupport.buttons(dayPanel, "Edit").getLast().doClick(0);
             WorklogSwingTestSupport.buttons(dayPanel, "Delete").getFirst().doClick(0);
             WorklogSwingTestSupport.buttons(dayPanel, "New entry").getFirst().doClick(0);
-            assertEquals(List.of("edit:200", "delete:100", "new:DEMO-1"), actions);
+            WorklogSwingTestSupport.buttons(dayPanel, "DEMO-1").getFirst().doClick(0);
+            assertEquals(List.of("edit:200", "delete:100", "new:DEMO-1", "open:DEMO-1"), actions);
             dayPanel.display(selection, List.of(second), false);
             assertFalse(WorklogSwingTestSupport.buttons(dayPanel, "Delete").getFirst().isEnabled());
             var close = WorklogSwingTestSupport.buttons(dayPanel, "").stream()

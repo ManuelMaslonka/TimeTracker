@@ -12,17 +12,20 @@ import java.awt.Dimension;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 final class DayEntriesPanel extends JPanel {
     private final transient BiConsumer<Selection, WorklogEntry> logTime;
     private final transient BiConsumer<Selection, WorklogEntry> deleteEntry;
     private transient Selection selection;
+    private final transient Consumer<String> openIssue;
 
     DayEntriesPanel(BiConsumer<Selection, WorklogEntry> logTime,
-                    BiConsumer<Selection, WorklogEntry> deleteEntry) {
+                    BiConsumer<Selection, WorklogEntry> deleteEntry, Consumer<String> openIssue) {
         super(new BorderLayout());
         this.logTime = logTime;
         this.deleteEntry = deleteEntry;
+        this.openIssue = openIssue;
         setPreferredSize(new Dimension(JBUI.scale(320), 0));
         setBorder(BorderFactory.createMatteBorder(0, 1, 0, 0, JBColor.border()));
         setVisible(false);
@@ -43,7 +46,7 @@ final class DayEntriesPanel extends JPanel {
         removeAll();
         var content = new DayEntriesContent(day, canChange, this::clear, entry -> logTime.accept(day, entry),
                 entry -> deleteEntry.accept(day, entry));
-        add(content.header(), BorderLayout.NORTH);
+        add(content.header(() -> openIssue.accept(day.key())), BorderLayout.NORTH);
         add(content.entries(entries), BorderLayout.CENTER);
         add(content.footer(), BorderLayout.SOUTH);
         setVisible(true);

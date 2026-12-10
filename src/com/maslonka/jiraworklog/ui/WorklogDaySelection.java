@@ -25,10 +25,7 @@ final class WorklogDaySelection {
     void openDay(int row, int column) {
         var issue = table.issueAt(row);
         if (issue == null) return;
-        if (column == 0) {
-            openIssue(issue);
-            return;
-        }
+        if (column == 0) { openIssue(issue); return; }
         if (!enabled.getAsBoolean() || !table.isWorklogCell(row, column)) return;
         var selection = new DayEntriesPanel.Selection(issue.key(), table.day(column));
         var entries = table.entriesFor(selection.key(), selection.day());
@@ -39,6 +36,7 @@ final class WorklogDaySelection {
     }
 
     void openIssue(WorklogReport.Issue issue) {
+        if (issue == null) return;
         details.clear();
         openIssue.accept(issue);
     }

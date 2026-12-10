@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.maslonka.jira-worklog-tracker</id>
     <name>Jira Worklog Tracker</name>
-    <version>2.4.0</version>
+    <version>2.4.1</version>
     <vendor>Maslonka</vendor>
     <description><![CDATA[
         <p>Track Jira Cloud worklogs in IntelliJ IDEA. Review your own entries in weekly and monthly

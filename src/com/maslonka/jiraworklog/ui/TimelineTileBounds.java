@@ -2,6 +2,7 @@ package com.maslonka.jiraworklog.ui;
 
 import javax.swing.JPanel;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import com.intellij.util.ui.JBUI;
 
 final class TimelineTileBounds {
@@ -16,18 +17,25 @@ final class TimelineTileBounds {
             int bottom = block.slot().until() * hourHeight / 60;
             var button = (JButton) column.getComponent(i);
             button.setBounds(left + 2, y + 1, Math.max(1, right - left - 4), Math.max(1, bottom - y - 2));
-            button.setText(label(button, block.slot()));
+            layoutLabel(button, block.slot().issue().key());
         }
     }
 
-    private static String label(JButton button, TimelineLayout.Slot slot) {
-        var insets = button.getInsets();
-        var font = button.getFontMetrics(button.getFont());
-        int width = button.getWidth() - insets.left - insets.right;
-        String key = slot.issue().key();
-        if (button.getHeight() < font.getHeight() + insets.top + JBUI.scale(2)
-                || width < font.stringWidth(key)) return "";
-        String full = key + " · " + slot.entry().duration().exact();
-        return width >= font.stringWidth(full) ? full : key;
+    private static void layoutLabel(JButton button, String key) {
+        var link = (JButton) button.getComponent(0);
+        var duration = (JLabel) button.getComponent(1);
+        var inset = button.getInsets();
+        var font = link.getFontMetrics(link.getFont());
+        int available = button.getWidth() - inset.left - inset.right;
+        String label = available >= font.stringWidth(key) ? key : "↗";
+        int width = font.stringWidth(label);
+        int height = font.getHeight();
+        boolean fits = available >= width && button.getHeight() >= inset.top + height + JBUI.scale(2);
+        link.setText(label);
+        link.setVisible(fits);
+        link.setBounds(inset.left, inset.top, width, height);
+        int gap = JBUI.scale(6);
+        duration.setVisible(fits && available >= width + gap + duration.getPreferredSize().width);
+        duration.setBounds(inset.left + width + gap, inset.top, duration.getPreferredSize().width, height);
     }
 }

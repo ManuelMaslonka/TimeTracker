@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 
 public class TimelineTileTest {
     @Test
-    public void shortBugKeepsItsColorAndOpensItsIssueWithoutAVisibleLabel() throws Exception {
+    public void shortBugOpensWorkLogAndShowsIssueLinkOnlyWhenItFits() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var date = LocalDate.of(2026, 12, 7);
             var entry = new WorklogEntry("100", date.atTime(9, 0).atZone(WorklogPeriod.ZONE).toOffsetDateTime(),
@@ -33,14 +33,25 @@ public class TimelineTileTest {
             var monday = (JPanel) canvas.days.getComponent(0);
             monday.doLayout();
             var button = (JButton) monday.getComponent(0);
-            assertEquals("", button.getText());
+            var link = (JButton) button.getComponent(0);
+            assertFalse(link.isVisible());
             assertEquals(TimelineIssueTone.forType("Bug").fill(), button.getBackground());
             assertNotEquals(TimelineIssueTone.forType("Task").fill(), button.getBackground());
             assertTrue(button.getToolTipText().contains("Short bug"));
             button.doClick(0);
-            assertEquals(List.of(issue), opened);
-            ((javax.swing.JMenuItem) button.getComponentPopupMenu().getComponent(0)).doClick(0);
             assertEquals(List.of(new DayEntriesPanel.Selection(issue.key(), date)), logs);
+            assertTrue(opened.isEmpty());
+
+            var blocks = TimelineLayout.blocks(report, date);
+            TimelineTileBounds.layout(monday, blocks, 600);
+            assertEquals("DEMO-1", link.getText());
+            assertTrue(link.isVisible());
+            link.doClick(0);
+            assertEquals(List.of(issue), opened);
+            monday.setSize(40, monday.getHeight());
+            TimelineTileBounds.layout(monday, blocks, 600);
+            assertTrue(link.isVisible());
+            assertEquals("↗", link.getText());
         });
     }
 }

@@ -8,7 +8,6 @@ import com.maslonka.jiraworklog.domain.WorklogEntry;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
-import java.awt.Font;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -17,9 +16,11 @@ import static com.maslonka.jiraworklog.ui.DayWorklogRow.button;
 
 record DayEntriesContent(DayEntriesPanel.Selection day, boolean canChange, Runnable clear,
                          Consumer<WorklogEntry> logTime, Consumer<WorklogEntry> deleteEntry) {
-    JPanel header() {
-        JBLabel title = new JBLabel(day.key() + " · " + day.day());
-        title.setFont(title.getFont().deriveFont(Font.BOLD));
+    JPanel header(Runnable openIssue) {
+        var title = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEADING, JBUI.scale(5), 0));
+        title.setOpaque(false);
+        title.add(WorklogIssueLink.create(day.key(), openIssue));
+        title.add(new JBLabel("· " + day.day()));
         JButton close = button(null, AllIcons.Actions.Close, true, clear);
         close.setToolTipText(text("close.day.entries"));
         close.getAccessibleContext().setAccessibleName(text("close.day.entries"));

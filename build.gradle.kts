@@ -39,7 +39,7 @@ repositories {
 dependencies {
     intellijPlatform {
         intellijIdea("2026.3.1")
-        pluginVerifier()
+        pluginVerifier("1.411")
     }
     testImplementation("junit:junit:4.13.2")
 }

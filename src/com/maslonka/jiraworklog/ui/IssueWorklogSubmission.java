@@ -1,26 +1,40 @@
 package com.maslonka.jiraworklog.ui;
 
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.progress.ProgressManager;
-import com.intellij.openapi.ui.Messages;
+import javax.swing.SwingWorker;
+import java.util.concurrent.ExecutionException;
 import com.maslonka.jiraworklog.infrastructure.JiraWorklogs;
 import java.io.IOException;
 
-import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueWorklogSubmission {
-    private IssueWorklogSubmission() {}
+    private boolean busy;
 
-    static void run(Project project, Change change, Runnable success, IssueDetailLocation target, String title) {
-        try {
-            ProgressManager.getInstance().runProcessWithProgressSynchronously(() -> {
+    boolean busy() { return busy; }
+
+    void run(Project project, Change change, IssueDetailLocation target, java.util.function.Consumer<Boolean> finish) {
+        busy = true;
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() throws Exception {
                 change.apply(JiraConnection.require(target.site()));
                 return null;
-            }, text("saving.changes.to.jira"), false, project);
-            success.run();
-        } catch (Exception _) {
-            Messages.showWarningDialog(project, text("could.not.confirm.the.change.check.the.worklog.in.jira.before.retrying"), title);
-        }
+            }
+
+            @Override protected void done() {
+                busy = false;
+                if (project.isDisposed()) return;
+                boolean success = false;
+                try {
+                    get();
+                    success = true;
+                } catch (InterruptedException _) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException _) {
+                    // The view shows an unconfirmed save and keeps the original data.
+                }
+                finish.accept(success);
+            }
+        }.execute();
     }
 
     interface Change {

@@ -5,8 +5,8 @@ import java.util.Locale;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 enum JiraIssuesFilter {
-    ACTIVE("dashboard.active", "assignee = currentUser() AND sprint in openSprints()"),
-    FUTURE("dashboard.future", "assignee = currentUser() AND sprint in futureSprints()"),
+    ACTIVE("dashboard.active", "assignee = currentUser() AND sprint in openSprints() AND statusCategory != Done"),
+    FUTURE("dashboard.future", "assignee = currentUser() AND sprint in futureSprints() AND statusCategory != Done"),
     WATCHED("dashboard.watched", "watcher = currentUser()"),
     PROJECT("dashboard.project", "updated >= -30d");
 

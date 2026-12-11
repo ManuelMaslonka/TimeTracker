@@ -18,32 +18,35 @@ final class TimesheetRequests {
     void initialize() {
         if (project == null) return;
         if (JiraConnection.configuredSite() == null) display.connectionSetup(text("enter.your.jira.url.email.and.api.token"));
-        else SwingUtilities.invokeLater(() -> {
-            if (!project.isDisposed() && !display.busy()) reload();
-        });
+        else SwingUtilities.invokeLater(() -> { if (!project.isDisposed()) reload(); });
     }
 
-    void reload() { run(null, ""); }
-    void refreshIfReady() { if (display.ready()) reload(); }
+    void reload() { if (!display.busy()) start(null); }
+    void refreshIfReady() { if (JiraConnection.configuredSite() != null) reload(); }
 
-    void run(WorklogChange change, String success) {
+    void run(PendingWorklog change, String success) {
         var site = JiraConnection.configuredSite();
-        if (site == null) {
-            display.connectionSetup(text("enter.your.jira.url.email.and.api.token"));
-            return;
-        }
-        display.busy(true);
-        display.message(text(change == null ? "loading.timesheet" : "saving.changes.to.jira"));
-        WorklogRefresh.start(site, period.current(), change, success, this::finish);
+        if (site == null || display.busy() && !display.pending.saving()) return;
+        boolean first = !display.pending.saving();
+        display.pending.enqueue(new TimesheetPendingPreview.Write(site, change, success), period.current());
+        if (first) start(display.pending.next());
+        else display.message(WorklogQueueStatus.saving(display.pending.size()));
     }
 
-    private void finish(WorklogRefresh.Result result) {
+    private void start(TimesheetPendingPreview.Write write) {
+        var site = write == null ? JiraConnection.configuredSite() : write.site();
+        if (site == null) { display.connectionSetup(text("enter.your.jira.url.email.and.api.token")); return; }
+        display.busy(true);
+        display.message(write == null ? text("loading.timesheet") : WorklogQueueStatus.saving(display.pending.size()));
+        WorklogRefresh.start(site, period.current(), write == null ? null : write.change().write(),
+                write == null ? "" : write.success(), result -> finish(result, write != null));
+    }
+
+    private void finish(WorklogRefresh.Result result, boolean saved) {
         if (project.isDisposed()) return;
-        if (result.needsConnection()) display.connectionSetup(result.message());
-        else {
-            if (result.report() != null) display.report(result.report(), period.current());
-            display.message(result.message());
-        }
-        display.busy(false);
+        WorklogQueueStatus.finish(display, period.current(), result, saved);
+        if (!display.pending.saving()) { display.busy(false); return; }
+        start(display.pending.next());
+        display.message(result.message() + " · " + WorklogQueueStatus.saving(display.pending.size()));
     }
 }

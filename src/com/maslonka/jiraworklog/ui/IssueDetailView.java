@@ -38,5 +38,6 @@ final class IssueDetailView {
         var document = tabs.document;
         document.setCaretPosition(Math.min(navigation.restoreCaret(), document.getDocument().getLength()));
         footer.ready();
+        footer.watch.showState(issue.watching());
     }
 }

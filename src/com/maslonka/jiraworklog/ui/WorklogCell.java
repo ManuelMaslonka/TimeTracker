@@ -37,13 +37,12 @@ final class WorklogCell extends DefaultTableCellRenderer {
             cell.setBackground(background(table, row, column));
         }
         WorklogCellText.render(cell, value, selected, column, hover.visibleAt(row, column), () -> worklogs.durationAt(row, column).exact());
+        WorklogPendingBorder.decorateCell(table, worklogs, cell, row, column);
         return cell;
     }
 
     private Color background(JTable table, int row, int column) {
-        if (WorklogColumn.isTotal(worklogs, column)) {
-            return totals;
-        }
+        if (WorklogColumn.isTotal(worklogs, column)) return totals;
         if (WorklogColumn.isToday(worklogs, column)) {
             return today;
         }

@@ -8,8 +8,8 @@ import static org.junit.Assert.*;
 public class JiraIssueFiltersTest {
     @Test
     public void translatesIssueFiltersToJql() {
-        assertTrue(ACTIVE.jql("").contains("assignee = currentUser() AND sprint in openSprints()"));
-        assertTrue(FUTURE.jql("").contains("assignee = currentUser() AND sprint in futureSprints()"));
+        assertTrue(ACTIVE.jql("").contains("assignee = currentUser() AND sprint in openSprints() AND statusCategory != Done"));
+        assertTrue(FUTURE.jql("").contains("assignee = currentUser() AND sprint in futureSprints() AND statusCategory != Done"));
         assertTrue(WATCHED.jql("").startsWith("watcher = currentUser()"));
         assertEquals("key = \"MFSRAPLPODRIS-553\"", PROJECT.jql(" mfsraplpodris-553 "));
         assertTrue(PROJECT.jql("").startsWith("updated >= -30d"));

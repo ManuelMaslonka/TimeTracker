@@ -42,6 +42,7 @@ final class WorklogTable extends JBTable {
         getTableHeader().repaint();
     }
 
+    WorklogReport report() { return worklogs.report; }
     WorklogReport.Issue issueAt(int row) { return WorklogReportRows.issueAt(worklogs.report, row); }
     WorklogReport.Issue issueForKey(String key) { return WorklogReportRows.issueForKey(worklogs.report, key); }
     String summaryForIssue(String key) { return WorklogReportRows.summaryForIssue(worklogs.report, key); }

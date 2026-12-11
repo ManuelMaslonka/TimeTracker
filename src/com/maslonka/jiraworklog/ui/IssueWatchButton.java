@@ -1,0 +1,48 @@
+package com.maslonka.jiraworklog.ui;
+
+import com.intellij.openapi.project.Project;
+import javax.swing.JButton;
+import javax.swing.SwingWorker;
+import java.util.concurrent.ExecutionException;
+
+import static com.maslonka.jiraworklog.i18n.Texts.text;
+
+final class IssueWatchButton extends JButton {
+    private Boolean watching;
+
+    IssueWatchButton() { setOpaque(false); showState(null); }
+
+    void showState(Boolean state) {
+        watching = state;
+        setText(text(Boolean.TRUE.equals(state) ? "issue.watch.stop" : "issue.watch.start"));
+        setEnabled(state != null);
+    }
+
+    void toggle(Project project, IssueDetailSession session, Runnable refreshLists) {
+        var target = session.current;
+        if (!isEnabled() || watching == null || target == null || target.disconnected()) return;
+        boolean next = !watching;
+        setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() throws Exception {
+                JiraConnection.require(target.site()).issues().watch(target.issue().key(), next);
+                return null;
+            }
+
+            @Override protected void done() {
+                if (project.isDisposed() || target.disconnected()) return;
+                try {
+                    get();
+                    if (target == session.current) showState(next);
+                    refreshLists.run();
+                } catch (InterruptedException _) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException _) {
+                    if (target != session.current) return;
+                    setEnabled(true);
+                    session.view.footer.notice.setText(text("issue.watch.error"));
+                }
+            }
+        }.execute();
+    }
+}

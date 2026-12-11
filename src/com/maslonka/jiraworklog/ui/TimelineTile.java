@@ -25,12 +25,13 @@ final class TimelineTile {
         button.setBackground(colors.fill());
         button.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, colors.edge()),
                 JBUI.Borders.empty(4, 5)));
-        button.setToolTipText(issue.key() + " · " + time + " · " + entry.duration().exact() + " · " + issue.summary());
+        if (PendingWorklog.MARKER.equals(entry.id())) button.setBorder(new WorklogPendingBorder(button.getBorder()));
+        button.setToolTipText((PendingWorklog.MARKER.equals(entry.id()) ? com.maslonka.jiraworklog.i18n.Texts.text("saving.changes.to.jira") + " · " : "") + issue.key() + " · " + time + " · " + entry.duration().exact() + " · " + issue.summary());
         button.getAccessibleContext().setAccessibleName(issue.key() + ", " + time + ", " + issue.summary());
         var openLogs = new DayEntriesPanel.Selection(issue.key(), entry.day());
         button.add(WorklogIssueLink.create(issue.key(), () -> canvas.openIssue.accept(issue)));
         button.add(new javax.swing.JLabel(entry.duration().exact()));
-        if (day.equals(entry.day())) {
+        if (day.equals(entry.day()) && !PendingWorklog.MARKER.equals(entry.id())) {
             boolean canResize = !start.plusSeconds(entry.duration().seconds()).toInstant()
                     .isAfter(day.plusDays(1).atStartOfDay(WorklogPeriod.ZONE).toInstant());
             var drag = new TimelineTileDrag(button, slot, canResize, canvas);

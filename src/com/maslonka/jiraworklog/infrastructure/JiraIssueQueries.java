@@ -17,6 +17,10 @@ public final class JiraIssueQueries {
         return JiraIssueDetails.read(transport, issueResource(key));
     }
 
+    public void watch(String key, boolean watching) throws IOException, InterruptedException {
+        JiraWatchRequests.set(transport, key, watching);
+    }
+
     public byte[] imagePreview(JiraImageAttachment image, int width, int height) throws IOException, InterruptedException {
         return transport.thumbnail(image.id(), width, height);
     }

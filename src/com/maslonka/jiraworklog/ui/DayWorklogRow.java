@@ -26,10 +26,12 @@ final class DayWorklogRow {
         String time = entry.started().atZoneSameInstant(WorklogPeriod.ZONE).format(TIME);
         JBLabel description = new JBLabel(time + " · " + entry.duration().exact());
         description.setIcon(AllIcons.General.History);
-        description.setToolTipText("Worklog #" + entry.id());
+        boolean pending = PendingWorklog.MARKER.equals(entry.id());
+        description.setToolTipText(pending ? text("saving.changes.to.jira") : "Worklog #" + entry.id());
+        if (pending) row.setBorder(new WorklogPendingBorder(row.getBorder()));
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING, 4, 0));
-        actions.add(button(text("edit"), AllIcons.Actions.Edit, canChange, edit));
-        actions.add(button(text("delete"), AllIcons.General.Delete, canChange, delete));
+        actions.add(button(text("edit"), AllIcons.Actions.Edit, canChange && !pending, edit));
+        actions.add(button(text("delete"), AllIcons.General.Delete, canChange && !pending, delete));
         row.add(description, BorderLayout.CENTER);
         row.add(actions, BorderLayout.EAST);
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));

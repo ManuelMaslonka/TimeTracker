@@ -29,8 +29,8 @@ final class TimesheetEntryActions {
     }
 
     void forTask(String key) { if (controls.add.isEnabled()) log(new DayEntriesPanel.Selection(key, today()), null); }
-    void log(DayEntriesPanel.Selection day, WorklogEntry entry) { edits.logTime(day, entry, LocalTime.NOON, null, null); }
-    void delete(DayEntriesPanel.Selection day, WorklogEntry entry) { edits.deleteEntry(day, entry); }
+    void log(DayEntriesPanel.Selection day, WorklogEntry entry) { if (controls.add.isEnabled() && (entry == null || !PendingWorklog.MARKER.equals(entry.id()))) edits.logTime(day, entry, LocalTime.NOON, null, null); }
+    void delete(DayEntriesPanel.Selection day, WorklogEntry entry) { if (controls.add.isEnabled() && !PendingWorklog.MARKER.equals(entry.id())) edits.deleteEntry(day, entry); }
     void range(TimelineLayout.Range range) { if (controls.add.isEnabled()) TimesheetTimelineEdits.range(range, edits); }
     void edit(TimelineLayout.Edit edit) { if (controls.add.isEnabled()) TimesheetTimelineEdits.edit(edit, edits, view.status::setText); }
 }

@@ -32,4 +32,8 @@ final class TimesheetView {
         cards.add(welcome, CONNECTION);
         status.setBorder(JBUI.Borders.empty(6, 8));
     }
+    void updateDayEntries(boolean canChange) {
+        var day = details.selection();
+        if (day != null) details.display(day, table.entriesFor(day.key(), day.day()), canChange);
+    }
 }

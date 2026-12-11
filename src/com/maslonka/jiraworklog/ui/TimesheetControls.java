@@ -38,8 +38,10 @@ final class TimesheetControls {
         return WorklogToolbar.create(List.of(view, mode, previous, interval, next, chooseStart), List.of(reload, add, settings));
     }
 
-    void enable(boolean canEdit, boolean canConfigure) {
-        for (var control : List.of(previous, next, reload, add, chooseStart, mode, view)) control.setEnabled(canEdit);
+    void enable(boolean canEdit, boolean canConfigure, boolean canQueue) {
+        for (var control : List.of(previous, next, reload, chooseStart, mode)) control.setEnabled(canEdit);
+        add.setEnabled(canEdit || canQueue);
+        view.setEnabled(canEdit || !canConfigure);
         settings.setEnabled(canConfigure);
     }
 

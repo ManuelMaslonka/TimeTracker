@@ -10,6 +10,7 @@ final class IssueDetailFooter extends JPanel {
     final JButton copy = PluginButtons.button(text("issue.detail.copy"));
     final JButton copyCommit = PluginButtons.button(text("issue.detail.copy.commit"));
     final JButton browse = PluginButtons.button(text("dashboard.open"));
+    final IssueWatchButton watch = new IssueWatchButton();
     final JBLabel notice = new JBLabel();
 
     IssueDetailFooter() {
@@ -20,6 +21,7 @@ final class IssueDetailFooter extends JPanel {
         actions.add(copy);
         actions.add(copyCommit);
         actions.add(browse);
+        actions.add(watch);
         add(actions, BorderLayout.CENTER);
         notice.setBorder(JBUI.Borders.empty(0, 4, 2, 4));
         add(notice, BorderLayout.SOUTH);
@@ -29,6 +31,7 @@ final class IssueDetailFooter extends JPanel {
         notice.setText(text("issue.detail.loading"));
         copy.setEnabled(false);
         copyCommit.setEnabled(false);
+        watch.showState(null);
     }
 
     void ready() {

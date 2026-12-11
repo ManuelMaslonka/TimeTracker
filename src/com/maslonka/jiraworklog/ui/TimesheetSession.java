@@ -21,7 +21,7 @@ final class TimesheetSession {
         requests = new TimesheetRequests(project, display, period);
         var edits = new WorklogEdits(project, view.table, requests::run);
         entryActions = new TimesheetEntryActions(view, controls, edits);
-        selection = new WorklogDaySelection(view.table, view.details, controls.reload::isEnabled, entryActions::log);
+        selection = new WorklogDaySelection(view.table, view.details, controls.add::isEnabled, entryActions::log);
     }
 
     JPanel toolbar(Runnable progressSettings) {

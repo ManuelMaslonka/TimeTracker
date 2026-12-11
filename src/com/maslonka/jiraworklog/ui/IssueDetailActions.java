@@ -18,6 +18,7 @@ final class IssueDetailActions {
         this.project = project;
         this.session = session;
         this.refreshLists = refreshLists;
+        session.view.footer.watch.addActionListener(_ -> session.view.footer.watch.toggle(project, session, refreshLists));
         session.view.footer.copy.addActionListener(_ -> copy(IssueClipboardText::copyText, "issue.detail.copied"));
         session.view.footer.copyCommit.addActionListener(_ -> copy(IssueClipboardText::commitText, "issue.detail.commit.copied"));
     }

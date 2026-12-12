@@ -8,7 +8,7 @@ import javax.swing.JPanel;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueSprintControl extends JPanel {
-    final JButton change = PluginButtons.button(text("issue.sprint.change"));
+    final JButton change = PluginButtons.button(text("issue.sprint.change"), com.intellij.icons.AllIcons.Vcs.Branch);
     private final JLabel current = new JLabel();
 
     IssueSprintControl() {

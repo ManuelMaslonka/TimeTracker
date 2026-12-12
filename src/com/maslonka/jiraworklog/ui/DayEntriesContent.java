@@ -17,17 +17,24 @@ import static com.maslonka.jiraworklog.ui.DayWorklogRow.button;
 record DayEntriesContent(DayEntriesPanel.Selection day, boolean canChange, Runnable clear,
                          Consumer<WorklogEntry> logTime, Consumer<WorklogEntry> deleteEntry) {
     JPanel header(Runnable openIssue) {
-        var title = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEADING, JBUI.scale(5), 0));
-        title.setOpaque(false);
-        title.add(WorklogIssueLink.create(day.key(), openIssue));
-        title.add(new JBLabel("· " + day.day()));
+        var title = new JPanel(new BorderLayout(0, JBUI.scale(3)));
+        var link = WorklogIssueLink.create(day.key(), openIssue);
+        link.setHorizontalAlignment(SwingConstants.LEADING);
+        title.add(link, BorderLayout.NORTH);
+        var date = new JBLabel(day.day().format(java.time.format.DateTimeFormatter.ofLocalizedDate(
+                java.time.format.FormatStyle.MEDIUM).withLocale(com.maslonka.jiraworklog.i18n.Texts.locale())));
+        date.setForeground(com.intellij.ui.JBColor.namedColor("Label.infoForeground", com.intellij.ui.JBColor.GRAY));
+        title.add(date, BorderLayout.SOUTH);
         JButton close = button(null, AllIcons.Actions.Close, true, clear);
         close.setToolTipText(text("close.day.entries"));
         close.getAccessibleContext().setAccessibleName(text("close.day.entries"));
         JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setBorder(JBUI.Borders.empty(6, 8));
         header.add(title, BorderLayout.CENTER);
-        header.add(close, BorderLayout.EAST);
+        var actions = new JPanel(new java.awt.GridBagLayout());
+        actions.setOpaque(false);
+        actions.add(close);
+        header.add(actions, BorderLayout.EAST);
         return header;
     }
 

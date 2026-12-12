@@ -19,7 +19,6 @@ final class ProgressActions extends JPanel {
         this.model = model;
         add(refresh);
         add(ProgressFiles.action(table, model, "open.progress.file", path -> ProgressFiles.open(project, path)));
-        add(ProgressFiles.action(table, model, "open.progress.folder", path -> ProgressFolderDialog.open(project, path.getParent())));
         logTime.setToolTipText(text("log.time.in.jira.for.the.selected.issue"));
         add(logTime);
         refresh.addActionListener(_ -> reload.run());

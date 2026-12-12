@@ -7,22 +7,15 @@ import com.intellij.util.ui.JBUI;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailFooter extends JPanel {
-    final JButton copy = PluginButtons.button(text("issue.detail.copy"));
-    final JButton copyCommit = PluginButtons.button(text("issue.detail.copy.commit"));
-    final JButton browse = PluginButtons.button(text("dashboard.open"));
+    final JButton copy = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Copy, text("issue.detail.copy"));
+    final JButton copyCommit = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Commit, text("issue.detail.copy.commit"));
+    final JButton browse = PluginButtons.compact(com.intellij.icons.AllIcons.Ide.External_link_arrow, text("dashboard.open"));
     final IssueWatchButton watch = new IssueWatchButton();
     final JBLabel notice = new JBLabel();
 
     IssueDetailFooter() {
         super(new BorderLayout());
         setOpaque(false);
-        var actions = new JPanel(new CommandRow());
-        actions.setOpaque(false);
-        actions.add(copy);
-        actions.add(copyCommit);
-        actions.add(browse);
-        actions.add(watch);
-        add(actions, BorderLayout.CENTER);
         notice.setBorder(JBUI.Borders.empty(0, 4, 2, 4));
         add(notice, BorderLayout.SOUTH);
     }

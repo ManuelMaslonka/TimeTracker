@@ -22,9 +22,7 @@ final class JiraProjectControls extends JPanel {
         issueKey.setToolTipText(text(LABEL));
         issueKey.getEmptyText().setText(text(LABEL));
         issueKey.getAccessibleContext().setAccessibleName(text(LABEL));
-        var search = PluginButtons.button(AllIcons.Actions.Search);
-        search.setToolTipText(text("search"));
-        search.getAccessibleContext().setAccessibleName(text("search"));
+        var search = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Search, text("search"));
         search.addActionListener(_ -> refresh.run());
         issueKey.addActionListener(_ -> refresh.run());
         issueKey.getDocument().addDocumentListener(new DocumentListener() {

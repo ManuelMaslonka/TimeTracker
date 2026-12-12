@@ -18,6 +18,8 @@ final class TimesheetPendingPreview {
     }
 
     boolean saving() { return !queue.isEmpty(); }
+    List<Write> writes() { return List.copyOf(queue); }
+    final List<String> problems = new java.util.ArrayList<>();
     int size() { return queue.size(); }
     Write next() { return queue.peekFirst(); }
 

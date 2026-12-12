@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.BorderFactory;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Graphics;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -18,6 +19,7 @@ final class DayEntriesPanel extends JPanel {
     private final transient BiConsumer<Selection, WorklogEntry> logTime;
     private final transient BiConsumer<Selection, WorklogEntry> deleteEntry;
     private transient Selection selection;
+    private final transient ContentReveal reveal = new ContentReveal(this);
     private final transient Consumer<String> openIssue;
 
     DayEntriesPanel(BiConsumer<Selection, WorklogEntry> logTime,
@@ -34,6 +36,7 @@ final class DayEntriesPanel extends JPanel {
     Selection selection() { return selection; }
 
     void clear() {
+        reveal.stop();
         selection = null;
         removeAll();
         setVisible(false);
@@ -42,6 +45,7 @@ final class DayEntriesPanel extends JPanel {
     }
 
     void display(Selection day, List<WorklogEntry> entries, boolean canChange) {
+        boolean opening = selection == null;
         selection = day;
         removeAll();
         var content = new DayEntriesContent(day, canChange, this::clear, entry -> logTime.accept(day, entry),
@@ -50,9 +54,12 @@ final class DayEntriesPanel extends JPanel {
         add(content.entries(entries), BorderLayout.CENTER);
         add(content.footer(), BorderLayout.SOUTH);
         setVisible(true);
+        if (opening) reveal.play(this);
         revalidate();
         repaint();
     }
+
+    @Override protected void paintChildren(Graphics graphics) { reveal.paint(graphics, super::paintChildren); }
 
     record Selection(String key, LocalDate day) {}
 }

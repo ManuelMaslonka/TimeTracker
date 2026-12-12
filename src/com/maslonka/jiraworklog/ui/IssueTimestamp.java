@@ -13,9 +13,21 @@ final class IssueTimestamp {
 
     private IssueTimestamp() {}
 
+    static java.time.Instant instant(String timestamp) {
+        try {
+            return parse(timestamp).toInstant();
+        } catch (DateTimeParseException _) {
+            return null;
+        }
+    }
+
+    private static OffsetDateTime parse(String timestamp) {
+        return OffsetDateTime.parse(COMPACT_OFFSET.matcher(timestamp).replaceFirst("$1:$2"));
+    }
+
     static String format(String timestamp, Locale locale) {
         try {
-            var date = OffsetDateTime.parse(COMPACT_OFFSET.matcher(timestamp).replaceFirst("$1:$2"));
+            var date = parse(timestamp);
             return ("en".equals(locale.getLanguage()) ? US : EUROPE).format(date);
         } catch (DateTimeParseException _) {
             return timestamp;

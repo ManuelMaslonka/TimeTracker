@@ -7,8 +7,8 @@ import javax.swing.JPanel;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDescriptionActions extends JPanel {
-    private final JButton edit = PluginButtons.button(text("issue.description.edit"));
-    private final JButton image = PluginButtons.button(text("issue.image.add"));
+    private final JButton edit = PluginButtons.button(text("issue.description.edit"), com.intellij.icons.AllIcons.Actions.Edit);
+    private final JButton image = PluginButtons.button(text("issue.image.add"), com.intellij.icons.AllIcons.Actions.Upload);
 
     IssueDescriptionActions() {
         super(new CommandRow());

@@ -9,12 +9,13 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailHeader extends JPanel {
     final IssueDetailNavBar navigation = new IssueDetailNavBar();
-    final JButton status = PluginButtons.button(text("dashboard.change.status"));
+    final JButton status = PluginButtons.button(text("dashboard.change.status"), com.intellij.icons.AllIcons.Actions.ListChanges);
     final IssueSprintControl sprint = new IssueSprintControl();
-    final JButton assign = PluginButtons.button(text("issue.detail.assign"));
+    final JButton assign = PluginButtons.button(text("issue.detail.assign"), com.intellij.icons.AllIcons.General.User);
     private final JTextArea title = IssueDetailHeaderStyle.title();
     private final JBLabel assignee = new JBLabel();
     private final JBLabel statusLabel = new JBLabel();
+    private final JBLabel version = new JBLabel();
 
     IssueDetailHeader() {
         super(new BorderLayout());
@@ -22,7 +23,7 @@ final class IssueDetailHeader extends JPanel {
         IssueDetailHeaderStyle.labels(assignee, statusLabel);
         var meta = new JPanel(new CommandRow());
         meta.setOpaque(false);
-        for (var item : new JComponent[]{statusLabel, status, assignee, assign, sprint}) meta.add(item);
+        for (var item : new JComponent[]{statusLabel, status, assignee, assign, sprint, version}) meta.add(item);
         add(navigation, BorderLayout.NORTH);
         add(title, BorderLayout.CENTER);
         add(meta, BorderLayout.SOUTH);
@@ -34,6 +35,7 @@ final class IssueDetailHeader extends JPanel {
         sprint.setVisible(false);
         assignee.setText("");
         statusLabel.setText("");
+        version.setText("");
     }
 
     void show(IssueDetails issue) {
@@ -42,6 +44,8 @@ final class IssueDetailHeader extends JPanel {
         statusLabel.setText(issue.status());
         statusLabel.setForeground(IssueDetailHeaderStyle.statusColor(issue.statusCategory()));
         assignee.setText(issue.assignee().isBlank() ? text("issue.detail.unassigned") : issue.assignee());
+        version.setText(issue.fixVersions());
+        version.setToolTipText(text("issue.detail.fix.versions"));
         assign.setEnabled(true);
         status.setEnabled(true);
     }

@@ -5,6 +5,7 @@ import javax.swing.*;
 
 final class TimesheetSession {
     private final Project project;
+    private final TimesheetHolidays holidays = new TimesheetHolidays(this);
     final TimesheetControls controls = new TimesheetControls();
     final TimesheetView view;
     final TimesheetPeriod period;
@@ -25,15 +26,25 @@ final class TimesheetSession {
     }
 
     JPanel toolbar(Runnable progressSettings) {
-        WorklogSettingsMenu.bind(controls.settings, project, this::openConnection, progressSettings);
+        WorklogSettingsMenu.bind(controls.settings, project, this::openConnection, progressSettings,
+                this::editCapacity, () -> holidays.load(true));
         controls.bind(view, display, requests::reload, entryActions::add);
-        period.onChange(requests::reload);
+        period.onChange(() -> { holidays.load(false); requests.reload(); });
         return controls.toolbar();
     }
 
     void initialize() {
         period.show(period.current());
         requests.initialize();
+        if (project != null) holidays.load(false);
+    }
+
+    void editDayOff(java.time.LocalDate day) {
+        if (DayOffManager.edit(project, day)) holidays.repaint();
+    }
+
+    private void editCapacity() {
+        if (WorkCapacityDialog.edit(project)) holidays.load(false);
     }
 
     void openConnection() {

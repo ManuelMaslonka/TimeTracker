@@ -20,6 +20,7 @@ final class TimesheetDisplay {
     void connected() { connectionRequired = false; showSelected(); updateControls(); }
     void report(WorklogReport report, WorklogPeriod period) {
         connected();
+        controls.capacity.show(period, report, pending.saving());
         view.table.showReport(report);
         view.timeline.showReport(period, report);
         view.updateDayEntries(controls.add.isEnabled());
@@ -27,6 +28,7 @@ final class TimesheetDisplay {
 
     void connectionSetup(String message) {
         connectionRequired = true;
+        controls.capacity.clear();
         view.welcome.explain(message);
         view.status.setText(" ");
         view.details.clear();

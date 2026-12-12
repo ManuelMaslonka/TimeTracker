@@ -1,5 +1,6 @@
 package com.maslonka.jiraworklog.i18n;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -7,6 +8,12 @@ public final class Texts {
     private static volatile ResourceBundle messages = bundle(Locale.ENGLISH);
 
     private Texts() {}
+
+    public static List<String> languageCodes() {
+        return List.of("en", "bg", "ca", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu", "id",
+                "it", "ja", "ko", "lt", "lv", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv",
+                "th", "tr", "uk", "vi", "zh");
+    }
 
     public static void setLanguage(String language) {
         messages = bundle(Locale.forLanguageTag(language));

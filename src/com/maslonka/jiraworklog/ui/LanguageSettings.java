@@ -4,11 +4,11 @@ import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.maslonka.jiraworklog.i18n.Texts;
-
-import javax.swing.ButtonGroup;
-import javax.swing.JMenu;
-import javax.swing.JRadioButtonMenuItem;
-
+import javax.swing.JComboBox;
+import javax.swing.JMenuItem;
+import java.text.Collator;
+import java.util.Comparator;
+import java.util.Locale;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class LanguageSettings {
@@ -16,33 +16,35 @@ final class LanguageSettings {
 
     private LanguageSettings() {}
 
-    static void initialize() {
-        Texts.setLanguage(selectedLanguage());
+    static void initialize() { Texts.setLanguage(selectedLanguage()); }
+
+    private static String selectedLanguage() { return PropertiesComponent.getInstance().getValue(KEY, "en"); }
+
+    static JMenuItem menu(Project project) {
+        var item = new JMenuItem(text("language") + "…");
+        item.addActionListener(event -> choose(project));
+        return item;
     }
 
-    private static String selectedLanguage() {
-        return PropertiesComponent.getInstance().getValue(KEY, "en");
+    private static void choose(Project project) {
+        var collator = Collator.getInstance(Texts.locale());
+        var options = Texts.languageCodes().stream().map(Choice::new)
+                .sorted(Comparator.comparing(Choice::toString, collator)).toArray(Choice[]::new);
+        var selector = new JComboBox<>(options);
+        selector.setSelectedItem(new Choice(selectedLanguage()));
+        var dialog = new FormDialog(project, text("language"), text("apply"),
+                FormDialog.fields(text("language"), selector)) {};
+        if (!dialog.showAndGet() || !(selector.getSelectedItem() instanceof Choice choice)
+                || choice.code().equals(selectedLanguage())) return;
+        PropertiesComponent.getInstance().setValue(KEY, choice.code());
+        Messages.showMessageDialog(project, text("restart.the.ide.to.apply.the.selected.language"),
+                text("language"), Messages.getInformationIcon());
     }
 
-    static JMenu menu(Project project) {
-        var menu = new JMenu(text("language"));
-        var group = new ButtonGroup();
-        add(menu, group, project, "en", "English");
-        add(menu, group, project, "sk", "Slovenčina");
-        add(menu, group, project, "cs", "Čeština");
-        return menu;
-    }
-
-    private static void add(JMenu menu, ButtonGroup group, Project project, String code, String label) {
-        var item = new JRadioButtonMenuItem(label, code.equals(selectedLanguage()));
-        group.add(item);
-        menu.add(item);
-        item.addActionListener(event -> {
-            if (!code.equals(selectedLanguage())) {
-                PropertiesComponent.getInstance().setValue(KEY, code);
-                Messages.showMessageDialog(project, text("restart.the.ide.to.apply.the.selected.language"),
-                        text("language"), Messages.getInformationIcon());
-            }
-        });
+    private record Choice(String code) {
+        @Override public String toString() {
+            var locale = Locale.forLanguageTag(code);
+            return locale.getDisplayLanguage(locale);
+        }
     }
 }

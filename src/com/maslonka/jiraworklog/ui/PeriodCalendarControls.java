@@ -1,7 +1,6 @@
 package com.maslonka.jiraworklog.ui;
 
 import com.intellij.util.ui.JBUI;
-import com.maslonka.jiraworklog.domain.WorklogPeriod;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
@@ -21,8 +20,8 @@ final class PeriodCalendarControls {
         return header;
     }
 
-    static JPanel footer(JLabel date, WorklogPeriod.Mode mode, Runnable resetPeriod) {
-        var reset = PluginButtons.button(text(mode == WorklogPeriod.Mode.WEEK ? "this.week" : "this.month"));
+    static JPanel footer(JLabel date, String resetLabel, Runnable resetPeriod) {
+        var reset = PluginButtons.button(text(resetLabel));
         reset.addActionListener(_ -> resetPeriod.run());
         var footer = new JPanel(new FlowLayout(FlowLayout.LEADING, JBUI.scale(7), 0));
         footer.add(reset);

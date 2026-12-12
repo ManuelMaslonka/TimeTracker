@@ -22,15 +22,30 @@ final class TimelineDayHeader {
         JPanel panel = new JPanel(new GridLayout(2, 1));
         panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, GRID),
                 JBUI.Borders.empty(3, 10)));
-        panel.setBackground(headerBackground(day, background));
-        var date = new JBLabel(dateFormat.format(day));
+        var date = new JBLabel();
         date.setForeground(JBColor.namedColor("Label.infoForeground", JBColor.GRAY));
         panel.add(date);
-        var total = report.total(day);
-        JBLabel label = new JBLabel(total.seconds() == 0 ? "0h" : total.exact());
+        JBLabel label = new JBLabel();
         label.setFont(label.getFont().deriveFont(Font.BOLD));
         panel.add(label);
+        decorate(panel, day, report.total(day).seconds(), background);
         return panel;
+    }
+
+    void decorate(JPanel panel, LocalDate day, long logged, Color background) {
+        var date = (JBLabel) panel.getComponent(0);
+        var total = (JBLabel) panel.getComponent(1);
+        var balance = TimesheetTotals.forDay(day, logged);
+        total.setText(TimesheetTotals.duration(balance.accounted()));
+        String breakdown = TimesheetTotals.breakdown(balance);
+        total.setToolTipText(breakdown.isEmpty() ? null : breakdown);
+        var marker = WorklogDayMarker.at(day);
+        String annotation = marker.text();
+        panel.setBackground(marker.background(headerBackground(day, background)));
+        date.setIcon(marker.icon());
+        date.setText(dateFormat.format(day) + (annotation.isEmpty() ? "" : " · " + annotation));
+        date.setToolTipText(annotation.isEmpty() ? Texts.text("capacity.holidays") : annotation);
+        panel.setToolTipText(date.getToolTipText());
     }
 
     private Color headerBackground(LocalDate day, Color background) {

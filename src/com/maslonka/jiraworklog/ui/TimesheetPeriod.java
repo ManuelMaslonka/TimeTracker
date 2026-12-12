@@ -36,6 +36,7 @@ final class TimesheetPeriod {
 
     void show(WorklogPeriod selected) {
         period = selected;
+        controls.capacity.clear();
         view.details.clear();
         controls.interval.setText(period.start() + " – " + period.end().minusDays(1));
         view.table.showPeriod(period);

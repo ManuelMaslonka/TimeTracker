@@ -21,6 +21,8 @@ final class TimesheetView {
         table = new WorklogTable(TimesheetPeriod.initial(), (row, column) -> session.selection.openDay(row, column));
         timeline = new WorklogTimeline(day -> session.selection.openTimelineDay(day),
                 range -> session.entryActions.range(range), edit -> session.entryActions.edit(edit), issue -> session.selection.openIssue(issue));
+        WorklogDayHeaderInput.bindTable(table, session::editDayOff);
+        timeline.onOpenDayOff(session::editDayOff);
         details = new DayEntriesPanel((day, entry) -> session.entryActions.log(day, entry),
                 (day, entry) -> session.entryActions.delete(day, entry), key -> session.selection.openIssue(table.issueForKey(key)));
         welcome = new ConnectionWelcome(session::openConnection);

@@ -40,7 +40,8 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
         Color text = heading.today() ? ACCENT : table.getTableHeader().getForeground();
         format(title, heading.title(), table.getFont().deriveFont(Font.PLAIN), text, alignment);
         format(sum, heading.sum(), table.getFont().deriveFont(Font.BOLD), text, alignment);
-        setBackground(WorklogHeaderColors.background(heading, table.getTableHeader().getBackground()));
+        sum.setIcon(heading.marker().icon());
+        setBackground(heading.marker().background(WorklogHeaderColors.background(heading, table.getTableHeader().getBackground())));
         setToolTipText(heading.tooltip());
         return this;
     }
@@ -59,5 +60,5 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
         label.setHorizontalAlignment(alignment);
     }
 
-    record Heading(String title, String sum, String tooltip, boolean today, boolean weekend, boolean total) {}
+    record Heading(String title, String sum, String tooltip, boolean today, boolean weekend, boolean total, WorklogDayMarker marker) {}
 }

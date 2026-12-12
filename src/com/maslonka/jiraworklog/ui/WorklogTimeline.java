@@ -23,6 +23,10 @@ final class WorklogTimeline extends JBScrollPane {
         getAccessibleContext().setAccessibleName(text("timesheet.timeline"));
     }
 
+    void onOpenDayOff(Consumer<java.time.LocalDate> open) { canvas.openDayOff = open; }
+
+    void refreshHolidayHeaders() { canvas.refreshHolidayHeaders(); }
+
     void showReport(WorklogPeriod period, WorklogReport report) {
         Point previous = getViewport().getViewPosition();
         boolean newPeriod = !period.equals(displayedPeriod);

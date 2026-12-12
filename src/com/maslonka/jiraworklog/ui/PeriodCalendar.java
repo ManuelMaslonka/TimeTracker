@@ -24,6 +24,11 @@ final class PeriodCalendar extends JPanel {
     private YearMonth visibleMonth;
 
     PeriodCalendar(LocalDate initial, WorklogPeriod.Mode mode, Supplier<LocalDate> systemDate) {
+        this(initial, mode == WorklogPeriod.Mode.WEEK ? "this.week" : "this.month",
+                () -> WorklogPeriod.current(mode, systemDate.get()).start());
+    }
+
+    PeriodCalendar(LocalDate initial, String resetLabel, Supplier<LocalDate> resetDate) {
         super(new BorderLayout(0, JBUI.scale(8)));
         selected = initial;
         visibleMonth = YearMonth.from(initial);
@@ -33,8 +38,8 @@ final class PeriodCalendar extends JPanel {
             render();
         }), BorderLayout.NORTH);
         add(grid, BorderLayout.CENTER);
-        add(PeriodCalendarControls.footer(date, mode, () -> {
-            selected = WorklogPeriod.current(mode, systemDate.get()).start();
+        add(PeriodCalendarControls.footer(date, resetLabel, () -> {
+            selected = resetDate.get();
             visibleMonth = YearMonth.from(selected);
             render();
         }), BorderLayout.SOUTH);

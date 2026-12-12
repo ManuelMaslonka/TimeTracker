@@ -10,6 +10,7 @@ import java.util.List;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class TimesheetControls {
+    final WorkCapacitySummary capacity = new WorkCapacitySummary();
     final JBLabel interval = new JBLabel();
     final JButton previous = PluginButtons.button(AllIcons.Actions.Back);
     final JButton next = PluginButtons.button(AllIcons.Actions.Forward);
@@ -37,7 +38,7 @@ final class TimesheetControls {
     }
 
     JPanel toolbar() {
-        return WorklogToolbar.create(List.of(view, mode, previous, interval, next, chooseStart), List.of(reload, add, settings));
+        return WorklogToolbar.create(List.of(view, mode, previous, interval, next, chooseStart), List.of(reload, add, settings, capacity.label));
     }
 
     void enable(boolean canEdit, boolean canConfigure, boolean canQueue) {

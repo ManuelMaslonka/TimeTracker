@@ -16,7 +16,7 @@ final class IssueFilterMenu extends JButton {
 
     IssueFilterMenu(String label, Function<String, Icon> optionIcon, Runnable changed, Runnable refresh) {
         super(label + " ▾");
-        setOpaque(false);
+        PluginButtons.style(this);
         this.label = label;
         this.optionIcon = optionIcon;
         this.changed = changed;

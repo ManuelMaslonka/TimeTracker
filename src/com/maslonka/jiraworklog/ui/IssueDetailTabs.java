@@ -1,6 +1,7 @@
 package com.maslonka.jiraworklog.ui;
 
 import javax.swing.*;
+import java.awt.Graphics;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailTabs extends JTabbedPane {
@@ -9,15 +10,17 @@ final class IssueDetailTabs extends JTabbedPane {
     static final int WORKLOG = 2;
     final IssueDescriptionActions descriptionActions = new IssueDescriptionActions();
     final JTextPane document = new JTextPane();
-    final JButton log = PluginButtons.button(text("log.time.label"));
-    final JButton comment = PluginButtons.button("+ " + text("issue.comment.add"));
+    final JButton log = PluginButtons.button(text("log.time.label"), com.intellij.icons.AllIcons.General.History);
+    final JButton comment = PluginButtons.button(text("issue.comment.add"), com.intellij.icons.AllIcons.General.Add);
     private final IssueCommentsPane comments = new IssueCommentsPane();
+    private final transient ContentReveal reveal = new ContentReveal(this);
     int desiredTab;
     boolean scrollToComments;
 
     IssueDetailTabs() {
         document.getAccessibleContext().setAccessibleName(text("issue.detail.details"));
         addTab(text("issue.detail.description"), descriptionActions.panel(document));
+        addChangeListener(event -> { if (getTabCount() > 1) reveal.play(this); });
     }
 
     void reset() {
@@ -26,10 +29,13 @@ final class IssueDetailTabs extends JTabbedPane {
         desiredTab = DESCRIPTION;
         setSelectedIndex(DESCRIPTION);
         while (getTabCount() > 1) removeTabAt(1);
+        reveal.stop();
         comments.separators.clear();
         IssueImagePreviewLoader.cancel(document);
         document.setText("");
     }
+
+    @Override protected void paintChildren(Graphics graphics) { reveal.paint(graphics, super::paintChildren); }
 
     void show(IssueDetailLoader.LoadedIssue data, IssueDetailWorklogActions actions) {
         var issue = data.issue();
@@ -38,7 +44,7 @@ final class IssueDetailTabs extends JTabbedPane {
                 entry -> actions.change(entry, true)));
         addTab(text("issue.activity.summary"), IssueDailyWorklogTab.create(data.entries()));
         setSelectedIndex(desiredTab);
-        comments.setCaretPosition(scrollToComments ? comments.getDocument().getLength() : 0);
+        comments.setCaretPosition(scrollToComments && !CommentSort.newest() ? comments.getDocument().getLength() : 0);
         log.setEnabled(true);
         descriptionActions.ready(true);
     }

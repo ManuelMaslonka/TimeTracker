@@ -29,7 +29,7 @@ final class WorklogRefresh {
         try {
             WorklogGateway jira = com.maslonka.jiraworklog.ui.JiraConnection.connect(site);
             if (jira == null) {
-                return new Result(null, text("unable.to.load.the.saved.token.reconnect.to.jira"), true);
+                return new Result(null, text("unable.to.load.the.saved.token.reconnect.to.jira"), true, false);
             }
             if (change != null) {
                 change.apply(jira);
@@ -45,7 +45,7 @@ final class WorklogRefresh {
             connectionNeeded = ex instanceof JiraHttpFailure failure && failure.statusCode() == 401;
             message = com.maslonka.jiraworklog.ui.WorklogRefreshMessage.failure(ex, written, submitting, success);
         }
-        return new Result(report, message, connectionNeeded);
+        return new Result(report, message, connectionNeeded, written);
     }
-    record Result(WorklogReport report, String message, boolean needsConnection) {}
+    record Result(WorklogReport report, String message, boolean needsConnection, boolean written) {}
 }

@@ -9,13 +9,14 @@ final class IssueDetailView {
     final IssueDetailHeader header = new IssueDetailHeader();
     final IssueDetailFooter footer = new IssueDetailFooter();
     final IssueDetailTabs tabs = new IssueDetailTabs();
-    final JButton summaryLog = PluginButtons.button(text("log.time.label"));
-    final JButton editEstimates = PluginButtons.button(text("issue.estimate.edit"));
+    final JButton summaryLog = PluginButtons.button(text("log.time.label"), com.intellij.icons.AllIcons.General.History);
+    final JButton editEstimates = PluginButtons.button(text("issue.estimate.edit"), com.intellij.icons.AllIcons.Actions.Edit);
     final IssueTimeSummary timeSummary = new IssueTimeSummary(summaryLog, editEstimates);
 
     JPanel overview() {
         var overview = new JPanel(new BorderLayout());
         overview.setOpaque(false);
+        header.navigation.addIssueActions(footer.copyCommit, footer.watch, footer.copy, footer.browse);
         overview.add(header, BorderLayout.NORTH);
         overview.add(timeSummary, BorderLayout.CENTER);
         return overview;

@@ -25,7 +25,7 @@ final class ProgressPanel extends JPanel {
         loader = new ProgressLoader(project);
         actions = new ProgressActions(project, table, model, this::reload);
         add(actions, BorderLayout.NORTH);
-        add(new JBScrollPane(table), BorderLayout.CENTER);
+        add(new ProgressFilesPane(project, table, model), BorderLayout.CENTER);
         add(status, BorderLayout.SOUTH);
     }
 

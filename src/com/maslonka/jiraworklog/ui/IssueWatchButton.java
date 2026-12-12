@@ -10,11 +10,14 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 final class IssueWatchButton extends JButton {
     private Boolean watching;
 
-    IssueWatchButton() { setOpaque(false); showState(null); }
+    IssueWatchButton() { showState(null); }
 
     void showState(Boolean state) {
         watching = state;
-        setText(text(Boolean.TRUE.equals(state) ? "issue.watch.stop" : "issue.watch.start"));
+        String label = text(Boolean.TRUE.equals(state) ? "issue.watch.stop" : "issue.watch.start");
+        setIcon(Boolean.TRUE.equals(state) ? com.intellij.icons.AllIcons.Nodes.Favorite
+                : com.intellij.icons.AllIcons.Nodes.NotFavoriteOnHover);
+        PluginButtons.styleCompact(this, label);
         setEnabled(state != null);
     }
 

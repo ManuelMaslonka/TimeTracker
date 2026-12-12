@@ -15,12 +15,14 @@ final class TimesheetControls {
     final JButton next = PluginButtons.button(AllIcons.Actions.Forward);
     final JButton reload = PluginButtons.button(AllIcons.Actions.Refresh);
     final JButton add = PluginButtons.button(text("log.time"), AllIcons.General.Add);
-    final JButton settings = PluginButtons.button(AllIcons.General.GearPlain);
+    final JButton settings = PluginButtons.compact(AllIcons.General.GearPlain, text("settings"));
     final JButton chooseStart = PluginButtons.button(text("start.date"), AllIcons.General.History);
     final JComboBox<WorklogPeriod.Mode> mode = new JComboBox<>(WorklogPeriod.Mode.values());
     final JComboBox<TimesheetViewMode> view = new JComboBox<>(TimesheetViewMode.values());
 
     void bind(TimesheetView displayView, TimesheetDisplay display, Runnable refresh, Runnable create) {
+        ToolbarComboSizing.fit(mode);
+        ToolbarComboSizing.fit(view);
         label(previous, "previous.period");
         label(next, "next.period");
         label(reload, "refresh");

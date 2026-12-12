@@ -8,25 +8,29 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailNavBar extends JPanel {
     final JBLabel key = new JBLabel();
-    final JButton back = PluginButtons.button("‹ " + text("issue.connections.back"));
-    final JButton close = PluginButtons.button("×");
-    final JButton returnToTimesheet = PluginButtons.button(text("issue.detail.back.to.timesheet"));
+    final JButton back = PluginButtons.button(text("issue.connections.back"), com.intellij.icons.AllIcons.Actions.Back);
+    final JButton close = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Close, text("issue.detail.close"));
+    final JButton returnToTimesheet = PluginButtons.button(text("issue.detail.back.to.timesheet"), com.intellij.icons.AllIcons.Actions.Back);
+
+    private final JPanel navigation = new JPanel(new CommandRow());
 
     IssueDetailNavBar() {
         super(new BorderLayout());
         setOpaque(false);
         key.setForeground(JBColor.namedColor("Link.activeForeground", new JBColor(0x1750AB, 0x7AA7FA)));
-        close.setToolTipText(text("issue.detail.close"));
-        close.getAccessibleContext().setAccessibleName(text("issue.detail.close"));
         back.setVisible(false);
         returnToTimesheet.setVisible(false);
-        var navigation = new JPanel(new CommandRow());
         navigation.setOpaque(false);
         navigation.add(returnToTimesheet);
         navigation.add(back);
         navigation.add(key);
         add(navigation, BorderLayout.CENTER);
-        add(close, BorderLayout.EAST);
+
+    }
+
+    void addIssueActions(JButton... actions) {
+        for (var action : actions) navigation.add(action);
+        navigation.add(close);
     }
 
     void onReturnToTimesheet(Runnable action) {

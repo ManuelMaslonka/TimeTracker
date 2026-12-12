@@ -14,7 +14,7 @@ final class WorklogPanel extends JPanel {
         session = new TimesheetSession(project);
         add(session.toolbar(progressSettings), BorderLayout.NORTH);
         add(session.view.cards, BorderLayout.CENTER);
-        add(session.view.status, BorderLayout.SOUTH);
+        add(new WorklogQueuePane(session), BorderLayout.SOUTH);
         add(session.view.details, BorderLayout.EAST);
         session.initialize();
     }

@@ -12,9 +12,7 @@ final class JiraIssuesToolbar {
 
     static JPanel create(Project project, IssueSplitPane split, JiraIssueDetailPanel detail, Runnable refreshIssues) {
         var toolbar = new JPanel(new CommandRow());
-        var reload = PluginButtons.button(com.intellij.icons.AllIcons.Actions.Refresh);
-        reload.setToolTipText(text("refresh"));
-        reload.getAccessibleContext().setAccessibleName(text("refresh"));
+        var reload = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Refresh, text("refresh"));
         reload.addActionListener(_ -> refreshIssues.run());
         toolbar.add(reload);
         IssueDetailPlacementControl.addTo(toolbar, split);
@@ -23,7 +21,7 @@ final class JiraIssuesToolbar {
     }
 
     private static void addIssueSearch(JPanel toolbar, Project project, IssueSplitPane split, JiraIssueDetailPanel detail) {
-        var findIssue = PluginButtons.button(text(OPEN_ISSUE_LABEL));
+        var findIssue = PluginButtons.button(text(OPEN_ISSUE_LABEL), com.intellij.icons.AllIcons.Actions.Search);
         findIssue.addActionListener(_ -> {
             String site = JiraConnection.configuredSite();
             if (site == null) {

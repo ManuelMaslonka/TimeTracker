@@ -1,6 +1,11 @@
 package com.maslonka.jiraworklog.ui;
 
+import com.intellij.util.ui.JBUI;
+
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import java.awt.FlowLayout;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
@@ -8,8 +13,9 @@ final class IssueDetailPlacementControl {
     private IssueDetailPlacementControl() {}
 
     static void addTo(JPanel toolbar, IssueSplitPane split) {
-        var placement = new javax.swing.JComboBox<>(IssueDetailPlacement.values());
-        var placementLabel = new javax.swing.JLabel(text("issue.layout.label"));
+        var placement = new JComboBox<>(IssueDetailPlacement.values());
+        ToolbarComboSizing.fit(placement);
+        var placementLabel = new JLabel(text("issue.layout.label"));
         placementLabel.setLabelFor(placement);
         var preferences = com.intellij.ide.util.PropertiesComponent.getInstance();
         String placementKey = "jira.worklog.tracker.issue.layout";
@@ -24,8 +30,11 @@ final class IssueDetailPlacementControl {
             split.setPlacement(selected);
             preferences.setValue(placementKey, selected.name());
         });
-        toolbar.add(placementLabel);
-        toolbar.add(placement);
+        var group = new JPanel(new FlowLayout(FlowLayout.LEADING, JBUI.scale(6), 0));
+        group.setOpaque(false);
+        group.add(placementLabel);
+        group.add(placement);
+        toolbar.add(group);
     }
 
 }

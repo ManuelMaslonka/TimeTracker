@@ -16,17 +16,26 @@ final class IssueCommentsPane extends JTextPane {
     IssueCommentsPane() { getAccessibleContext().setAccessibleName(text("issue.detail.comments")); }
 
     JPanel panel(IssueDetails issue, JButton comment) {
-        IssueCommentsText.render(this, separators, issue);
+        var order = CommentSort.control(newest -> render(issue, newest));
         var panel = new JPanel(new BorderLayout());
         var commands = new JPanel(new CommandRow());
+        commands.add(order);
         commands.add(comment);
         panel.add(commands, BorderLayout.NORTH);
         panel.add(IssueTextScroll.create(this), BorderLayout.CENTER);
         return panel;
     }
 
+    void render(IssueDetails issue, boolean newest) {
+        IssueCommentsText.render(this, separators, CommentSort.order(issue.comments(), newest));
+        setCaretPosition(0);
+    }
+
     @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
+        paintSeparators(graphics);
+    }
+    private void paintSeparators(Graphics graphics) {
         graphics.setColor(JBColor.border());
         for (int offset : separators) {
             try {

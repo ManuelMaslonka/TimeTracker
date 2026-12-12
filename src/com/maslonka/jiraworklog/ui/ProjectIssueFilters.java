@@ -31,9 +31,7 @@ final class ProjectIssueFilters {
     private void apply() { apply.run(); }
 
     void addTo(JPanel commands) {
-        var reset = PluginButtons.button(AllIcons.Actions.Close);
-        reset.setToolTipText(text("dashboard.filter.reset"));
-        reset.getAccessibleContext().setAccessibleName(text("dashboard.filter.reset"));
+        var reset = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Close, text("dashboard.filter.reset"));
         var filters = List.of(project, type, status, assignee);
         reset.addActionListener(_ -> { clear(); if (mine.isSelected()) mine.doClick(0); });
         filters.forEach(commands::add);

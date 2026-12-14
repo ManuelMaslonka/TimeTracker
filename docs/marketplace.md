@@ -2,25 +2,49 @@
 
 ## Description
 
-Jira Worklog Tracker brings your Jira Cloud timesheet into IntelliJ IDEA. Review your own worklogs in a weekly or monthly table, or switch to a timeline to see when you worked on each issue.
+Track Jira Cloud worklogs from your JetBrains IDE. Review your hours in a weekly or monthly table or timeline, and see how logged time and personal leave add up against your work capacity.
 
-- Log, edit, or delete worklogs from the timesheet.
-- Drag on the timeline to select a time range. Move or resize existing entries in 15-minute increments and confirm the change before sending it to Jira.
-- Pick from your assigned issues or search by issue key or summary.
-- See daily and period totals. Use a standard calendar period or choose a custom start date.
-- Optionally show progress from a local task folder.
-
-The interface is available in English, Slovak, and Czech. Credentials use IntelliJ Password Safe.
+- Add, edit, and delete worklogs. Drag on the timeline to create, move, or resize entries in 15-minute increments.
+- Compare daily and period totals with your work capacity. Set working hours per day and a custom period start.
+- Select a country to load public holidays from Nager.Date. Saved calendars are available offline.
+- Click a date header to manage vacation, medical appointments, or custom holidays. Choose a full day, half day, or specific hours.
+- Browse Jira issues and open their details to read descriptions, comments, and worklogs.
+- Choose from 34 interface languages. Credentials use IntelliJ Password Safe.
 
 ## Getting Started
 
 1. Open **View → Tool Windows → Jira Worklog Tracker**.
-2. Select **Connect to Jira…** and enter your Jira Cloud site URL, your Atlassian account email, and an API token for Basic Auth. Use **Create API token** in the connection dialog to open Atlassian’s token settings.
-3. Choose **Table** or **Timeline**, then select **Week** or **Month**.
-4. Click **+ Log time**, select a day cell, or drag an empty time range on the timeline. Pick a Jira issue, review the date and time, and submit the entry.
-5. To change the connection, language, or optional Progress tab, open the gear menu in the tool window.
+2. Select **Connect to Jira…** and enter your Jira Cloud site URL, Atlassian account email, and API token. **Create API token** opens your Atlassian account settings.
+3. Choose **Table** or **Timeline**, then **Week** or **Month**.
+4. Use **Log time**, select a day cell in the table, or drag an empty time range on the timeline. Choose an issue and confirm the entry.
+5. Open **Settings → Work capacity…** to set your daily hours and country. Click any date header to manage personal time off for that date.
+
+## Custom page · User Guide
+
+### Worklogs and Jira issues
+
+Use the table to review hours by issue and day. Click a date cell in an issue row to manage its worklogs. In the timeline, drag to create or adjust an entry, and click its issue key to open the issue details. Worklog changes are sent to Jira in the background.
+
+Open **Jira Issues** to browse sprint, watched, or project issues. The issue detail shows the description, comments, and worklogs. Actions such as changing the status or assignee depend on your Jira permissions.
+
+### Work capacity and time off
+
+Open **Settings → Work capacity…** and set the hours in a standard working day. Choose a country to download its holiday calendar. The plugin saves the calendar for offline use. Use **Settings → Refresh holidays** to fetch updated dates for the visible period.
+
+Click a date in the table or timeline header to add, edit, or remove vacation, medical appointments, or a custom holiday. For an eight-hour workday, half a day of vacation counts as four hours. Public and custom holidays reduce the target. Hover over the totals to see the breakdown between Jira hours and credited time off.
+
+### Language and data
+
+Choose **Settings → Language…**, select your language, and restart the IDE. English is the default.
+
+Your Jira API token is stored in IntelliJ Password Safe. Personal time off is kept in local plugin settings. The holiday service receives the country and year needed to look up the calendar.
 
 ## Screenshots
 
-1. [Weekly timesheet](images/timesheet.png) — Review daily hours and period totals across Jira issues.
-2. [Weekly timeline](images/timeline.png) — See when you worked on each issue and how entries overlap.
+Captured in a separate IntelliJ IDEA instance using the built-in Islands themes and fictional Jira data.
+
+| View | Islands Dark | Islands Light |
+| --- | --- | --- |
+| Weekly timesheet | [PNG](images/timesheet.png) | [PNG](images/timesheet-light.png) |
+| Weekly timeline | [PNG](images/timeline.png) | [PNG](images/timeline-light.png) |
+| Personal time off | [PNG](images/time-off.png) | [PNG](images/time-off-light.png) |

@@ -20,17 +20,25 @@ Track your Jira Cloud worklogs in IntelliJ IDEA. Review weekly and monthly hours
 
 ![Weekly timeline showing worklog blocks by day and time](docs/images/timeline.png)
 
+## Work capacity and time off
+
+Open **Settings → Work capacity…** to set your daily working hours and choose a country. The plugin downloads the public holiday calendar from Nager.Date and saves it for offline use. Use **Settings → Refresh holidays** to refresh the visible period.
+
+Click a date header in either view to add, edit, or delete vacation, a medical appointment, or a custom holiday. Choose a full day, half day, or a specific duration. Vacation and medical leave count toward the working-hours target, and holidays reduce the target. Hover over a total to see the Jira and time-off breakdown.
+
+![Personal time-off entries with full-day and partial-day durations](docs/images/time-off.png)
+
 ## Jira Issues
 
 Open **Jira Issues** to see separate tables for active sprints, future sprints, watched issues, and your assigned issues in a project. Enter a Jira project key and press Enter to load the project section. Click an issue key or press Enter on a selected row to open the detail pane beside the lists in a wide tool window or below them in a narrow one. Use the **Issue detail** selector to choose a fixed position. Read the description and comments, copy the issue as text, search for an assignee, or change its status. Severity appears when Jira provides that field. The status dialog lists available transitions that do not require additional input.
 
 ## Settings and privacy
 
-Open the gear menu to change the Jira connection, select a language, or configure the optional **Progress** tab. English is the default. Slovak and Czech are available under **Language**. Restart the IDE to apply a language change.
+Open the gear menu to change the Jira connection, select a language, or configure the optional **Progress** tab. English is the default, with 33 additional interface languages under **Language**. Restart the IDE to apply a language change.
 
 The Progress tab reads local `<ISSUE-KEY>/state.json` files from a folder you choose. Windows, Linux, and macOS paths use the same folder picker.
 
-IntelliJ Password Safe stores the API token. To keep it across restarts, enable persistent password storage in the IDE. The plugin sends worklog requests to the configured Jira Cloud site and has no separate backend or analytics telemetry.
+IntelliJ Password Safe stores the API token. To keep it across restarts, enable persistent password storage in the IDE. Worklog requests go to the configured Jira Cloud site. Public holiday lookups go to Nager.Date using the selected country and year. Personal time off is kept in local settings.
 
 ## Build and release
 

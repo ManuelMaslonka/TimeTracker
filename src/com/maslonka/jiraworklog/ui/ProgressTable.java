@@ -2,6 +2,7 @@ package com.maslonka.jiraworklog.ui;
 
 import com.intellij.ui.JBColor;
 import com.intellij.ui.table.JBTable;
+import com.intellij.util.ui.JBUI;
 
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
@@ -13,8 +14,16 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 final class ProgressTable extends JBTable {
     ProgressTable(ProgressTableModel model) {
         super(model);
-        setRowHeight(Math.max(getRowHeight(), com.intellij.util.ui.JBUI.scale(24)));
-        setShowVerticalLines(false);
+        setRowHeight(JBUI.scale(28));
+        setShowGrid(false);
+        setIntercellSpacing(new java.awt.Dimension());
+        getTableHeader().setReorderingAllowed(false);
+        getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(136));
+        var heading = new DefaultTableCellRenderer();
+        heading.setBorder(JBUI.Borders.empty(5, 6));
+        heading.setBackground(new JBColor(0xEEF0F3, 0x25282C));
+        heading.setForeground(JBColor.foreground());
+        getTableHeader().setDefaultRenderer(heading);
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         getAccessibleContext().setAccessibleName(text("local.tasks"));
         setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {

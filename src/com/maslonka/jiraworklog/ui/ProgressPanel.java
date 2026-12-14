@@ -4,7 +4,7 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.ui.components.JBLabel;
-import com.intellij.ui.components.JBScrollPane;
+import com.intellij.util.ui.JBUI;
 import com.intellij.ui.table.JBTable;
 import com.maslonka.jiraworklog.infrastructure.LocalTaskFolder;
 
@@ -26,6 +26,7 @@ final class ProgressPanel extends JPanel {
         actions = new ProgressActions(project, table, model, this::reload);
         add(actions, BorderLayout.NORTH);
         add(new ProgressFilesPane(project, table, model), BorderLayout.CENTER);
+        status.setBorder(JBUI.Borders.empty(5, 8));
         add(status, BorderLayout.SOUTH);
     }
 

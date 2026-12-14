@@ -35,7 +35,7 @@ final class IssueSplitLayout {
         }
     }
 
-    static void installDivider(IssueSplitPane pane) {
+    static void installDivider(JSplitPane pane) {
         pane.setUI(new BasicSplitPaneUI() {
             @Override public BasicSplitPaneDivider createDefaultDivider() {
                 return new BasicSplitPaneDivider(this) {

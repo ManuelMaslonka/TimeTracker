@@ -13,7 +13,8 @@ final class ProgressFilesPane extends JSplitPane {
     ProgressFilesPane(Project project, ProgressTable table, ProgressTableModel model) {
         super(HORIZONTAL_SPLIT);
         setResizeWeight(0.55);
-        setLeftComponent(new JBScrollPane(table));
+        setDividerSize(JBUI.scale(8));
+        setLeftComponent(scroll(table));
         var empty = new JPanel(new java.awt.BorderLayout());
         empty.add(new JLabel(text("progress.folder.empty"), SwingConstants.CENTER));
         setRightComponent(empty);
@@ -31,14 +32,23 @@ final class ProgressFilesPane extends JSplitPane {
         });
     }
 
+    @Override public void updateUI() { IssueSplitLayout.installDivider(this); }
+
+    private static JBScrollPane scroll(JComponent content) {
+        var pane = new JBScrollPane(content);
+        pane.setBorder(JBUI.Borders.empty());
+        return pane;
+    }
+
     private static JBScrollPane tree(Project project, java.nio.file.Path folder) {
         var tree = new JTree(new DefaultTreeModel(new ProgressFolderNode(folder), true));
+        tree.setRowHeight(JBUI.scale(24));
         tree.getAccessibleContext().setAccessibleName(text("open.progress.folder"));
         Runnable open = () -> {
             if (tree.getLastSelectedPathComponent() instanceof ProgressFolderNode node && Files.isRegularFile(node.path()))
                 ProgressFiles.open(project, node.path());
         };
         ProgressTreeInput.bind(tree, open);
-        return new JBScrollPane(tree);
+        return scroll(tree);
     }
 }

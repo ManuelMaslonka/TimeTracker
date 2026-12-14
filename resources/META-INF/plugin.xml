@@ -1,19 +1,19 @@
 <idea-plugin>
     <id>com.maslonka.jira-worklog-tracker</id>
     <name>Jira Worklog Tracker</name>
-    <version>2.6.1</version>
+    <version>2.7.0</version>
     <vendor>Maslonka</vendor>
     <description><![CDATA[
-        <p>Track Jira Cloud worklogs in IntelliJ IDEA. Review your own entries in weekly and monthly
-        timesheets, or switch to a timeline to see when you worked on each issue.</p>
+        <p>Track Jira Cloud worklogs from your JetBrains IDE. Review your hours in a weekly or monthly
+        table or timeline, and see how logged time and personal leave add up against your work capacity.</p>
         <ul>
-            <li>Add, edit, and delete worklogs from the tool window.</li>
-            <li>Drag on the timeline to create, move, or resize worklogs in 15-minute increments.</li>
-            <li>Choose an assigned issue or search Jira by key or summary.</li>
-            <li>See daily and period totals and choose a custom start date.</li>
-            <li>Optionally show progress from a local task folder.</li>
+            <li>Add, edit, and delete worklogs. Drag on the timeline to create, move, or resize entries in 15-minute increments.</li>
+            <li>Compare daily and period totals with your work capacity. Set working hours per day and a custom period start.</li>
+            <li>Select a country to load public holidays from Nager.Date. Saved calendars are available offline.</li>
+            <li>Click a date header to manage vacation, medical appointments, or custom holidays. Choose a full day, half day, or specific hours.</li>
+            <li>Browse Jira issues and open their details to read descriptions, comments, and worklogs.</li>
+            <li>Choose from 34 interface languages. Credentials use IntelliJ Password Safe.</li>
         </ul>
-        <p>Available in English, Slovak, and Czech. Credentials use IntelliJ Password Safe.</p>
     ]]></description>
     <idea-version since-build="263" until-build="263.*"/>
     <depends>com.intellij.modules.platform</depends>

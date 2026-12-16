@@ -21,6 +21,7 @@ final class WorklogTimeline extends JBScrollPane {
         getVerticalScrollBar().setUnitIncrement(canvas.hourHeight / 2);
         getHorizontalScrollBar().setUnitIncrement(canvas.dayWidth / 2);
         getAccessibleContext().setAccessibleName(text("timesheet.timeline"));
+        TimelineClock.install(this, canvas);
     }
 
     void onOpenDayOff(Consumer<java.time.LocalDate> open) { canvas.openDayOff = open; }

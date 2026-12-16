@@ -36,6 +36,7 @@ final class TimelineDayColumn extends JPanel {
         var preview = canvas.editPreview;
         var highlight = preview != null && day.equals(preview.range().day()) ? preview.range() : drag.range();
         if (highlight != null) TimelineColumnPaint.range(this, graphics, canvas.hourHeight, highlight);
+        canvas.paintNow(this, graphics, day);
     }
 
     @Override public void doLayout() { TimelineTileBounds.layout(this, blocks, canvas.hourHeight); }

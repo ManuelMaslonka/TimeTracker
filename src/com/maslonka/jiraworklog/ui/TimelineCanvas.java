@@ -19,6 +19,7 @@ final class TimelineCanvas {
     final Consumer<TimelineLayout.Edit> editRange;
     final Consumer<WorklogReport.Issue> openIssue;
     Consumer<LocalDate> openDayOff = day -> {};
+    java.time.ZonedDateTime now;
     TimelineLayout.Edit editPreview;
     WorklogPeriod displayedPeriod;
     private WorklogReport displayedReport;
@@ -30,6 +31,14 @@ final class TimelineCanvas {
         this.logRange = logRange;
         this.editRange = editRange;
         this.openIssue = openIssue;
+    }
+
+    void paintNow(JPanel column, java.awt.Graphics graphics, LocalDate day) {
+        if (now == null || displayedPeriod == null) return;
+        LocalDate today = now.toLocalDate();
+        if (!today.isBefore(displayedPeriod.start()) && today.isBefore(displayedPeriod.end())) {
+            TimelineColumnPaint.now(column, graphics, hourHeight, day, now);
+        }
     }
 
     void refreshHolidayHeaders() {

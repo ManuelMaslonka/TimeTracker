@@ -6,6 +6,8 @@ import java.awt.Color;
 final class TimelineColors {
     private TimelineColors() {}
 
+    static final Color NOW_DASH = new JBColor(0xB96570, 0xA65F69);
+    static final Color NOW = new JBColor(0xB32739, 0xFF7884);
     static final Color GRID = new JBColor(0xDBDFE5, 0x3A4048);
     static final Color WEEKEND = new JBColor(0xF5F6F8, 0x26292D);
     static final Color TODAY = new JBColor(0xE7F1FF, 0x253447);

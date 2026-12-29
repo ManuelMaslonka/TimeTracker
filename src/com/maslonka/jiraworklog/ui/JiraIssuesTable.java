@@ -10,19 +10,39 @@ import java.awt.Dimension;
 
 final class JiraIssuesTable extends JBTable {
     private final JiraIssuesTableModel model;
+    private java.util.function.Predicate<DashboardIssue> search = _ -> true;
+    private final Runnable refilter;
+
+    private java.util.function.Predicate<DashboardIssue> projectFilter = _ -> true;
+
+    void projectFilter(java.util.function.Predicate<DashboardIssue> matches) {
+        projectFilter = matches;
+        refilter.run();
+    }
+
+    void search(java.util.function.Predicate<DashboardIssue> matches) {
+        search = matches;
+        refilter.run();
+    }
+
+
+    java.util.stream.Stream<String> statuses() {
+        return java.util.stream.IntStream.range(0, model.getRowCount()).mapToObj(i -> model.issueAt(i).status());
+    }
 
     JiraIssuesTable(JiraIssuesTableModel model, JiraIssuesFilter filter) {
         super(model);
         this.model = model;
-        setRowHeight(Math.max(JBUI.scale(26), getFontMetrics(getFont()).getHeight() + JBUI.scale(6)));
+        refilter = IssuePageFilter.bind(this, model, model::issueAt, issue -> search.test(issue) && projectFilter.test(issue));
+        setRowHeight(Math.max(JBUI.scale(46), 2 * getFontMetrics(getFont()).getHeight() + JBUI.scale(9)));
         setIntercellSpacing(new Dimension());
         setShowGrid(false);
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         getAccessibleContext().setAccessibleName(filter.toString());
-        getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(110));
-        getColumnModel().getColumn(0).setMinWidth(JBUI.scale(84));
-        getColumnModel().getColumn(1).setPreferredWidth(JBUI.scale(320));
-        getColumnModel().getColumn(2).setPreferredWidth(JBUI.scale(116));
+        setTableHeader(null);
+        removeColumn(getColumnModel().getColumn(2));
+        removeColumn(getColumnModel().getColumn(1));
+        setBackground(TimelineColors.SURFACE);
         setDefaultRenderer(Object.class, new JiraIssuesCellRenderer(model));
     }
 

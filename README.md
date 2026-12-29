@@ -2,23 +2,23 @@
 
 Track your Jira Cloud worklogs in IntelliJ IDEA. Review weekly and monthly hours in a table or timeline, and add, edit, or delete entries from the tool window.
 
-![Weekly timesheet showing Jira issue summaries, daily hours, and totals](docs/images/timesheet.png)
+![Weekly timesheet showing Jira issue summaries, daily hours, and totals](docs/images/new-look/table.png)
 
 ## Getting started
 
 1. Install **Jira Worklog Tracker** from **Settings → Plugins**, or install a build ZIP using **Install Plugin from Disk**.
 2. Open **View → Tool Windows → Jira Worklog Tracker** and select **Connect to Jira…**.
 3. Enter your Jira Cloud URL (for example, `https://your-team.atlassian.net`), Atlassian account email, and an API token for Basic Auth. **Create API token** opens your Atlassian account’s token settings.
-4. Choose **Table** or **Timeline** and select **Week** or **Month**. **Start date…** opens the calendar. **This week** resets to Monday, and **This month** resets to the first of the current month.
+4. Choose **Week**, **Month**, or **Timeline**. In the month, **Table** switches to hours by issue. **Start date…** opens the calendar. **Today** returns to the current week or month.
 
 ## Logging time
 
-- **Table:** Select a populated day cell to see its worklogs. Add an entry from an empty cell or use **+ Log time**. Open an existing entry to edit or delete it.
+- **Table:** Select a populated day cell to see its worklogs. Add an entry from an empty cell or use **+ Log work**. Open an existing entry to edit or delete it.
 - **Timeline:** Drag over an empty time slot to create an entry. Drag an existing block to move it, or drag its bottom edge to change the end time. Times snap to 15-minute intervals. Review and confirm the change before submitting it.
 - **Issue picker:** Choose from issues assigned to you or search accessible Jira issues by key or summary.
-- **Duration:** Enter a range or a duration such as `1h 30m`, `1H30M`, or `45m`. The table shows decimal hours, and cell tooltips show exact durations. The report uses the Europe/Bratislava time zone.
+- **Duration:** Enter a range or a duration such as `1h 30m`, `1H30M`, or `45m`. The table shows exact durations such as `1h 30m`. The report uses the Europe/Bratislava time zone.
 
-![Weekly timeline showing worklog blocks by day and time](docs/images/timeline.png)
+![Weekly timeline showing worklog blocks by day and time](docs/images/new-look/timeline.png)
 
 ## Work capacity and time off
 

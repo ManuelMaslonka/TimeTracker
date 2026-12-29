@@ -25,23 +25,13 @@ final class WorklogSwingTestSupport {
                 endX, endY, 1, false, MouseEvent.BUTTON1));
     }
 
-    static String headerSum(WorklogTable table, int column) {
-        var header = (JPanel) table.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(
-                table, table.getColumnName(column), false, false, -1, column);
-        header.setBounds(0, 0, table.getColumnModel().getColumn(column).getWidth(),
-                header.getPreferredSize().height);
-        var total = (JLabel) header.getComponent(1);
-        assertTrue(total.getHeight() > 0);
-        return total.getText();
-    }
-
     static JLabel renderedCell(WorklogTable table, int row, int column) {
         return (JLabel) table.prepareRenderer(table.getCellRenderer(row, column), row, column);
     }
 
     static List<JButton> buttons(Component component, String text) {
         List<JButton> result = new ArrayList<>();
-        if (component instanceof JButton button && (text.equals(button.getText()) || text.isEmpty() && button.getText() == null)) {
+        if (component instanceof JButton button && (text.equals(button.getText()) || text.equals(button.getAccessibleContext().getAccessibleName()) || text.isEmpty() && button.getText() == null)) {
             result.add(button);
         }
         if (component instanceof Container container) {

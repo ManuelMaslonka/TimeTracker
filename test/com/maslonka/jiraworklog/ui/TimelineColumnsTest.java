@@ -34,6 +34,27 @@ public class TimelineColumnsTest {
     }
 
     @Test
+    public void wideWeekFillsGridAndMatchesHeaderAndDragTargets() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var grid = new TimelineColumns(155);
+            var header = new TimelineColumns(155, grid);
+            for (int i = 0; i < 7; i++) {
+                grid.add(new JPanel());
+                header.add(new JPanel());
+            }
+            grid.setSize(1500, 1584);
+            header.setSize(1515, 64);
+            grid.doLayout();
+            header.doLayout();
+            for (int x = 0; x < grid.getWidth(); x++) {
+                int index = x * 7 / grid.getWidth();
+                assertEquals(grid.getComponent(index), grid.getComponentAt(x, 1));
+                assertEquals(header.getComponent(index), header.getComponentAt(x, 1));
+            }
+        });
+    }
+
+    @Test
     public void monthHeaderFollowsTheGridWhenScrolled() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var timeline = new WorklogTimeline(_ -> {}, _ -> {}, _ -> {}, _ -> {});

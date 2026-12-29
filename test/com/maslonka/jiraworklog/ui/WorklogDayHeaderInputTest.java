@@ -21,7 +21,7 @@ public class WorklogDayHeaderInputTest {
             var table = new WorklogTable(period, (row, column) -> {});
             WorklogDayHeaderInput.bindTable(table, opened::add);
             var header = table.getTableHeader();
-            var dateColumn = header.getHeaderRect(2);
+            var dateColumn = header.getHeaderRect(1);
             click(header, dateColumn.x + dateColumn.width / 2);
             click(header, header.getHeaderRect(0).x + 5);
             var timeline = new WorklogTimeline(day -> {}, range -> {}, edit -> {}, issue -> {});

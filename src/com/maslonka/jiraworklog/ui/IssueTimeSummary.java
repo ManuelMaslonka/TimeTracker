@@ -11,26 +11,39 @@ import java.util.List;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
-final class IssueTimeSummary extends JPanel {
+final class IssueTimeSummary extends Look.Box {
     private static final String LOGGED_LABEL = "issue.activity.logged";
     private final JBLabel logged = new JBLabel();
     private final JBLabel original = new JBLabel();
     private final JBLabel remaining = new JBLabel();
     private final EstimateComparison progress = new EstimateComparison();
 
-    IssueTimeSummary(JButton log, JButton editEstimates) {
-        super(new BorderLayout());
-        setOpaque(false);
+    IssueTimeSummary(JButton editEstimates) {
+        super(new BorderLayout(), TimelineColors.PANEL);
+        setBorder(com.intellij.util.ui.JBUI.Borders.empty(8, 6));
         var metrics = new JPanel(new CommandRow());
         metrics.setOpaque(false);
-        metrics.add(logged);
-        metrics.add(original);
-        metrics.add(remaining);
-        metrics.add(log);
-        metrics.add(editEstimates);
+        metrics.add(metric(LOGGED_LABEL, logged));
+        metrics.add(metric("issue.worklog.original", original));
+        metrics.add(metric("dashboard.estimate", remaining));
+        metrics.add(CommandRow.atEnd(editEstimates));
         add(metrics, BorderLayout.NORTH);
         add(progress, BorderLayout.CENTER);
         clear();
+    }
+
+    private static JPanel metric(String caption, JLabel value) {
+        var metric = new JPanel(new BorderLayout(0, 3));
+        metric.setOpaque(false);
+        metric.setBorder(com.intellij.util.ui.JBUI.Borders.emptyRight(12));
+        var label = new JBLabel(text(caption));
+        label.setForeground(Look.MUTED);
+        label.setFont(label.getFont().deriveFont(label.getFont().getSize2D() * .85f));
+        value.setFont(value.getFont().deriveFont(java.awt.Font.BOLD, value.getFont().getSize2D() * 1.3f));
+        value.getAccessibleContext().setAccessibleName(label.getText());
+        metric.add(label, BorderLayout.NORTH);
+        metric.add(value, BorderLayout.CENTER);
+        return metric;
     }
 
     void clear() {
@@ -41,9 +54,9 @@ final class IssueTimeSummary extends JPanel {
         Long actual = issue.loggedSeconds();
         if (actual == null && worklogs != null) actual = worklogs.stream().mapToLong(IssueWorklog::seconds).sum();
         Long plan = issue.originalSeconds();
-        logged.setText(text(LOGGED_LABEL) + ": " + duration(actual));
-        original.setText(text("issue.worklog.original") + ": " + duration(plan));
-        remaining.setText(text("dashboard.estimate") + ": " + duration(issue.remainingSeconds()));
+        logged.setText(duration(actual));
+        original.setText(duration(plan));
+        remaining.setText(duration(issue.remainingSeconds()));
         progress.show(actual, plan);
         setVisible(true);
     }

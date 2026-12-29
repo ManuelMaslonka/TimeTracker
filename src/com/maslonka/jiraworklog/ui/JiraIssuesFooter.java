@@ -1,6 +1,5 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.ui.JBUI;
 
@@ -17,16 +16,16 @@ final class JiraIssuesFooter extends JPanel {
     JiraIssuesFooter(Runnable loadNext) {
         super(new BorderLayout());
         setOpaque(false);
-        setBorder(JBUI.Borders.empty(4, 0, 0, 0));
-        status.setForeground(JBColor.namedColor("Label.infoForeground", JBColor.GRAY));
+        setBorder(JBUI.Borders.empty(6, 10));
+        status.setForeground(Look.MUTED);
         add(status, BorderLayout.CENTER);
         add(next, BorderLayout.EAST);
         next.setVisible(false);
         next.addActionListener(_ -> loadNext.run());
     }
 
-    void clear() { next.setVisible(false); status.setVisible(true); }
-    void message(String message) { status.setText(message); }
+    void clear() { setVisible(true); next.setVisible(false); status.setVisible(true); }
+    void message(String message) { setVisible(true); status.setText(message); }
     void loading() {
         next.setEnabled(false);
         status.setVisible(true);
@@ -41,6 +40,7 @@ final class JiraIssuesFooter extends JPanel {
 
     void next(boolean available) {
         next.setVisible(available);
+        setVisible(available || status.isVisible());
         next.setEnabled(available);
     }
 }

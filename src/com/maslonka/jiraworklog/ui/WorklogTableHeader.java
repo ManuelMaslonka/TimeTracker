@@ -8,40 +8,44 @@ import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.TableCellRenderer;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.util.function.IntFunction;
 
-import static com.maslonka.jiraworklog.ui.WorklogHeaderColors.*;
-
+/** A day on two centered lines, its name above the date. */
 final class WorklogTableHeader extends JPanel implements TableCellRenderer {
-    private final JLabel title = new JLabel();
-    private final JLabel sum = new JLabel();
+    private final JLabel name = new JLabel();
+    private final JLabel date = new JLabel();
     private final transient IntFunction<Heading> headings;
 
     WorklogTableHeader(IntFunction<Heading> headings) {
-        super(new GridLayout(2, 1));
+        super(new GridBagLayout());
         this.headings = headings;
-        setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, BORDER),
-                JBUI.Borders.empty(5, 8)));
-        setPreferredSize(new Dimension(0, JBUI.scale(46)));
-        add(title);
-        add(sum);
+        setPreferredSize(new Dimension(0, JBUI.scale(43)));
+        var line = new GridBagConstraints();
+        line.gridx = 0;
+        line.weightx = 1;
+        line.fill = GridBagConstraints.HORIZONTAL;
+        add(name, line);
+        add(date, line);
     }
 
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
                                                    boolean focus, int row, int column) {
         Heading heading = headings.apply(column);
-        int alignment = column >= 2 ? SwingConstants.TRAILING : SwingConstants.LEADING;
-        Color text = heading.today() ? ACCENT : table.getTableHeader().getForeground();
-        format(title, heading.title(), table.getFont().deriveFont(Font.PLAIN), text, alignment);
-        format(sum, heading.sum(), table.getFont().deriveFont(Font.BOLD), text, alignment);
-        sum.setIcon(heading.marker().icon());
-        setBackground(heading.marker().background(WorklogHeaderColors.background(heading, table.getTableHeader().getBackground())));
+        int space = heading.title().indexOf(' ');
+        boolean day = column > 0 && column < table.getColumnCount() - 1 && space > 0;
+        name.setText(day ? heading.title().substring(0, space) : heading.title());
+        date.setText(day ? heading.title().substring(space + 1) : "");
+        date.setVisible(day);
+        for (var label : new JLabel[]{name, date}) {
+            label.setFont(Look.small(table.getFont()));
+            label.setForeground(heading.today() ? Look.KEY : Look.MUTED);
+            label.setHorizontalAlignment(column == 0 ? SwingConstants.LEADING : SwingConstants.CENTER);
+        }
+        setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TimelineColors.GRID),
+                JBUI.Borders.empty(0, column == 0 ? 11 : 2)));
+        setBackground(heading.marker().background(heading.weekend() ? TimelineColors.WEEKEND : TimelineColors.PANEL));
         setToolTipText(heading.tooltip());
         return this;
     }
@@ -53,12 +57,5 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
         doLayout();
     }
 
-    private static void format(JLabel label, String value, Font font, Color foreground, int alignment) {
-        label.setText(value);
-        label.setFont(font);
-        label.setForeground(foreground);
-        label.setHorizontalAlignment(alignment);
-    }
-
-    record Heading(String title, String sum, String tooltip, boolean today, boolean weekend, boolean total, WorklogDayMarker marker) {}
+    record Heading(String title, String tooltip, boolean today, boolean weekend, WorklogDayMarker marker) {}
 }

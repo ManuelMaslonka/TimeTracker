@@ -15,6 +15,8 @@ final class EstimateComparison extends JPanel {
     EstimateComparison() {
         super(new BorderLayout(0, JBUI.scale(3)));
         setOpaque(false);
+        comparison.setFont(Look.small(comparison.getFont()));
+        comparison.setForeground(Look.MUTED);
         setBorder(JBUI.Borders.empty(2, 6, 6, 6));
         add(bar, BorderLayout.CENTER);
         add(comparison, BorderLayout.SOUTH);

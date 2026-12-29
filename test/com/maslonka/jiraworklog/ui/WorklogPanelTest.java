@@ -6,7 +6,7 @@ import com.maslonka.jiraworklog.domain.WorklogPeriod;
 import com.maslonka.jiraworklog.domain.WorklogReport;
 import org.junit.Test;
 
-import javax.swing.JComboBox;
+import javax.swing.JToggleButton;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
@@ -23,12 +23,16 @@ public class WorklogPanelTest {
         SwingUtilities.invokeAndWait(() -> {
             var panel = new WorklogPanel(null, () -> {});
             var layout = (BorderLayout) panel.getLayout();
-            var views = (JPanel) layout.getLayoutComponent(BorderLayout.CENTER);
-            var scrollPane = (JScrollPane) views.getComponent(0);
+            var main = (JPanel) layout.getLayoutComponent(BorderLayout.CENTER);
+            var views = (JPanel) ((BorderLayout) main.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+            var tableCard = (NotedView) views.getComponent(0);
+            var timelineCard = (NotedView) views.getComponent(1);
+            var scrollPane = (JScrollPane) tableCard.view();
             var table = (WorklogTable) scrollPane.getViewport().getView();
-            var timeline = (WorklogTimeline) views.getComponent(1);
+            var timeline = (WorklogTimeline) timelineCard.view();
             var toolbar = (JPanel) layout.getLayoutComponent(BorderLayout.NORTH);
-            var view = (JComboBox<?>) toolbar.getComponent(0);
+            var commands = (JPanel) toolbar.getComponent(0);
+            var viewsToggle = (JPanel) commands.getComponent(0);
             var details = (DayEntriesPanel) layout.getLayoutComponent(BorderLayout.EAST);
             LocalDate monday = WorklogPeriod.current(WorklogPeriod.Mode.WEEK,
                     LocalDate.now(WorklogPeriod.ZONE)).start();
@@ -40,18 +44,16 @@ public class WorklogPanelTest {
             WorklogTableChecks.verifyDisplayedTotals(table);
             WorklogTableChecks.verifyTableDayDetails(panel, table, details);
 
-            assertTrue(!timeline.isVisible() && scrollPane.isVisible());
-            view.setSelectedIndex(1);
-            assertTrue(timeline.isVisible() && !scrollPane.isVisible());
+            assertTrue(!timelineCard.isVisible() && tableCard.isVisible());
+            ((JToggleButton) viewsToggle.getComponent(2)).doClick(0);
+            assertTrue(timelineCard.isVisible() && !tableCard.isVisible());
             assertEquals(7, ((JPanel) timeline.getColumnHeader().getView()).getComponentCount());
-            view.setSelectedIndex(0);
-            assertTrue(scrollPane.isVisible() && !timeline.isVisible());
-            assertEquals("1.5h", table.getValueAt(0, 2));
+            ((JToggleButton) viewsToggle.getComponent(0)).doClick(0);
+            assertTrue(tableCard.isVisible() && !timelineCard.isVisible());
+            assertEquals("1h 30m", table.getValueAt(0, 1));
 
             panel.showReport(new WorklogReport(List.of()));
             assertEquals(0, table.getRowCount());
-            assertTrue(WorklogSwingTestSupport.headerSum(table, 2).isEmpty());
-            assertTrue(WorklogSwingTestSupport.headerSum(table, table.getColumnCount() - 1).isEmpty());
         });
     }
 }

@@ -18,9 +18,10 @@ public class WorklogConnectionPromptTest {
         SwingUtilities.invokeAndWait(() -> {
             var panel = new WorklogPanel(null, () -> {});
             var layout = (BorderLayout) panel.getLayout();
-            var views = (JPanel) layout.getLayoutComponent(BorderLayout.CENTER);
+            var main = (JPanel) layout.getLayoutComponent(BorderLayout.CENTER);
+            var views = (JPanel) ((BorderLayout) main.getLayout()).getLayoutComponent(BorderLayout.CENTER);
             var prompt = (ConnectionWelcome) views.getComponent(2);
-            var table = (JScrollPane) views.getComponent(0);
+            var table = views.getComponent(0);
 
             panel.showConnectionSetup();
             assertTrue(prompt.isVisible());

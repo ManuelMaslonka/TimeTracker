@@ -9,7 +9,7 @@ import java.util.List;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class ProgressTableModel extends AbstractTableModel {
-    private final String[] columns = {text("issue"), text("phase"), text("steps"), text("current.step")};
+    private final String[] columns = {text("issue"), text("phase"), text("steps"), text("total")};
     private transient List<LocalTaskFolder.Row> rows = List.of();
 
     LocalTaskFolder.Row rowAt(int row) { return rows.get(row); }
@@ -29,8 +29,7 @@ final class ProgressTableModel extends AbstractTableModel {
         return switch (column) {
             case 0 -> state.key();
             case 1 -> state.phase();
-            case 2 -> state.progress();
-            case 3 -> state.currentStep();
+            case 2, 3 -> state.progress();
             default -> throw new IllegalArgumentException("Unknown column " + column);
         };
     }

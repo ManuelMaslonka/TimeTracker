@@ -1,7 +1,6 @@
 package com.maslonka.jiraworklog.ui;
 
 import com.intellij.util.ui.JBUI;
-import javax.swing.AbstractButton;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JToggleButton;
@@ -13,40 +12,50 @@ final class PluginButtons {
     static JButton button(Icon icon) { return button(null, icon); }
 
     static JButton button(String label, Icon icon) {
-        var button = new JButton(label, icon);
-        style(button);
-        if (label == null && icon != null) button.setPreferredSize(JBUI.size(28, 28));
+        if (label != null) return new FlatButton(label, icon);
+        var button = new FlatButton(null, icon, FlatButtonUI.Kind.PLAIN);
+        button.setPreferredSize(JBUI.size(28, 28));
         return button;
     }
 
     static JButton compact(Icon icon, String label) {
-        var button = button(icon);
+        var button = new FlatButton(null, icon);
         styleCompact(button, label);
         return button;
     }
 
-    static void styleCompact(JButton button, String label) {
-        style(button);
+    static void styleCompact(FlatButton button, String label) {
+        button.kind(FlatButtonUI.Kind.PLAIN);
         button.setPreferredSize(JBUI.size(28, 28));
         button.setToolTipText(label);
         button.getAccessibleContext().setAccessibleName(label);
     }
 
-    static JToggleButton toggle(String label, Icon icon) {
-        var button = new JToggleButton(label, icon);
-        style(button);
+    static JButton primary(String label) {
+        return new FlatButton(label, WHITE_PLUS, FlatButtonUI.Kind.PRIMARY);
+    }
+
+    static JButton danger(String label, Icon icon) {
+        return new FlatButton(label, icon, FlatButtonUI.Kind.PLAIN).tone(Look.RED);
+    }
+
+    static JToggleButton toggle(String label, Icon icon) { return new FlatToggle(label, icon, FlatButtonUI.Kind.CHOICE); }
+
+    static JToggleButton toggle(String label, boolean selected) {
+        var button = toggle(label, null);
+        button.setSelected(selected);
         return button;
     }
 
-    static JToggleButton toggle(String label, boolean selected) {
-        var button = new JToggleButton(label, selected);
-        style(button);
-        return button;
-    }
-    static void style(AbstractButton button) {
-        button.setOpaque(false);
-        button.setMargin(JBUI.insets(4, 10));
-        button.setIconTextGap(JBUI.scale(6));
-        button.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
-    }
+    private static final Icon WHITE_PLUS = new Icon() {
+        @Override public void paintIcon(java.awt.Component component, java.awt.Graphics g, int x, int y) {
+            g.setColor(java.awt.Color.WHITE);
+            int size = getIconWidth();
+            int line = Math.max(1, JBUI.scale(3) / 2);
+            g.fillRect(x, y + (size - line) / 2, size, line);
+            g.fillRect(x + (size - line) / 2, y, line, size);
+        }
+        @Override public int getIconWidth() { return JBUI.scale(11); }
+        @Override public int getIconHeight() { return JBUI.scale(11); }
+    };
 }

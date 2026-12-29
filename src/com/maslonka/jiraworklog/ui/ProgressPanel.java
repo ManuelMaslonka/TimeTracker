@@ -18,6 +18,7 @@ final class ProgressPanel extends JPanel {
     private final transient ProgressLoader loader;
     private final ProgressActions actions;
     private final JBLabel status = new JBLabel();
+    private transient Consumer<String> openIssue = _ -> {};
 
     ProgressPanel(Project project) {
         super(new BorderLayout());
@@ -25,11 +26,16 @@ final class ProgressPanel extends JPanel {
         loader = new ProgressLoader(project);
         actions = new ProgressActions(project, table, model, this::reload);
         add(actions, BorderLayout.NORTH);
-        add(new ProgressFilesPane(project, table, model), BorderLayout.CENTER);
-        status.setBorder(JBUI.Borders.empty(5, 8));
-        add(status, BorderLayout.SOUTH);
+        add(new ProgressFilesPane(project, table, model, key -> openIssue.accept(key)), BorderLayout.CENTER);
+        status.setFont(Look.small(status.getFont()));
+        status.setForeground(Look.MUTED);
+        actions.add(CommandRow.atEnd(status));
+        actions.setBackground(TimelineColors.SURFACE);
+        actions.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, TimelineColors.GRID), JBUI.Borders.empty(5, 8)));
     }
 
+    void onOpenIssue(Consumer<String> openIssue) { this.openIssue = openIssue; }
     JBTable focusTable() { return table; }
 
     void onLogTime(Consumer<String> openWorklog) { actions.onLogTime(openWorklog); }

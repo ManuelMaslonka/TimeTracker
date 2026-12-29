@@ -8,12 +8,17 @@ import javax.swing.JPanel;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueSprintControl extends JPanel {
-    final JButton change = PluginButtons.button(text("issue.sprint.change"), com.intellij.icons.AllIcons.Vcs.Branch);
+    final JButton change = PluginButtons.button(text("issue.sprint.change").replace("…", "") + " ▾");
     private final JLabel current = new JLabel();
 
     IssueSprintControl() {
         super(new CommandRow());
         setOpaque(false);
+        var label = new JLabel(text("issue.sprint.label"));
+        label.setForeground(Look.MUTED);
+        add(label);
+        current.putClientProperty("html.disable", true);
+        current.setFont(current.getFont().deriveFont(java.awt.Font.BOLD));
         add(current);
         add(change);
         setVisible(false);
@@ -28,6 +33,6 @@ final class IssueSprintControl extends JPanel {
         this.assignment = assignment;
         var value = assignment == null ? text("issue.sprint.unavailable")
                 : assignment.id() == null ? text("issue.sprint.backlog") : assignment.name();
-        current.setText(text("issue.sprint.label") + " · " + value);
+        current.setText(value);
     }
 }

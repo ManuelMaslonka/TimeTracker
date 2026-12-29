@@ -1,5 +1,6 @@
 package com.maslonka.jiraworklog.ui;
 
+import com.maslonka.jiraworklog.domain.WorklogPeriod;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
@@ -11,8 +12,10 @@ final class TimesheetView {
     final CardLayout layout = new CardLayout();
     final JPanel cards = new JPanel(layout);
     final JBLabel status = new JBLabel(" ");
+    final JBLabel count = new JBLabel(WorklogPeriod.ZONE.getId());
     final WorklogTable table;
     final WorklogTimeline timeline;
+    final MonthCalendar month;
     final DayEntriesPanel details;
     final ConnectionWelcome welcome;
 
@@ -25,20 +28,28 @@ final class TimesheetView {
         timeline.onOpenDayOff(session::editDayOff);
         details = new DayEntriesPanel((day, entry) -> session.entryActions.log(day, entry),
                 (day, entry) -> session.entryActions.delete(day, entry), key -> session.selection.openIssue(table.issueForKey(key)));
+        details.issue = table::issueForKey;
+        month = new MonthCalendar(date -> session.display.selectDate(date));
         timeline.bindSelection(details);
         welcome = new ConnectionWelcome(session::openConnection);
         var scroll = new JBScrollPane(table);
         scroll.getViewport().addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override public void componentResized(java.awt.event.ComponentEvent event) {
-                WorklogTableSetup.sizeSummary(table);
+                WorklogTableSetup.sizeColumns(table);
             }
         });
         scroll.getVerticalScrollBar().addAdjustmentListener(_ -> table.clearHover());
         scroll.getHorizontalScrollBar().addAdjustmentListener(_ -> table.clearHover());
-        cards.add(scroll, TimesheetViewMode.TABLE.name());
-        cards.add(timeline, TimesheetViewMode.TIMELINE.name());
+        cards.setBackground(TimelineColors.SURFACE);
+        cards.setBorder(JBUI.Borders.empty(0, 14));
+        scroll.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, TimelineColors.GRID));
+        scroll.getViewport().setBackground(TimelineColors.SURFACE);
+        var days = new JBScrollPane(month);
+        days.setBorder(BorderFactory.createLineBorder(TimelineColors.GRID));
+        cards.add(new NotedView(scroll, "table.hint"), TimesheetViewMode.TABLE.name());
+        cards.add(new NotedView(timeline, "timeline.hint"), TimesheetViewMode.TIMELINE.name());
         cards.add(welcome, CONNECTION);
-        status.setBorder(JBUI.Borders.empty(6, 8));
+        cards.add(new NotedView(days, "month.hint"), "MONTH");
     }
     void updateDayEntries(boolean canChange) {
         var day = details.selection();

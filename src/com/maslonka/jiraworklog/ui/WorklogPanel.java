@@ -8,17 +8,43 @@ import java.util.function.Consumer;
 
 final class WorklogPanel extends JPanel {
     private final transient TimesheetSession session;
+    /** Belongs below all views, changes are sent to Jira from each of them. */
+    final WorklogQueuePane footer;
 
     WorklogPanel(Project project, Runnable progressSettings) {
         super(new BorderLayout());
         session = new TimesheetSession(project);
         add(session.toolbar(progressSettings), BorderLayout.NORTH);
-        add(session.view.cards, BorderLayout.CENTER);
-        add(new WorklogQueuePane(session), BorderLayout.SOUTH);
+        var main = new JPanel(new BorderLayout());
+        main.add(WorklogToolbar.heading(session.controls), BorderLayout.NORTH);
+        main.add(session.view.cards, BorderLayout.CENTER);
+        add(main, BorderLayout.CENTER);
+        Look.surface(this);
+        footer = new WorklogQueuePane(session);
         add(session.view.details, BorderLayout.EAST);
+        var toggle = session.controls.capacity.details;
+        toggle.addActionListener(_ -> {
+            if (toggle.isSelected()) session.display.showOverview();
+            else session.view.details.clear();
+        });
+        session.view.details.addPropertyChangeListener("selection", event -> toggle.setSelected(event.getNewValue() != null));
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            private boolean wide;
+            @Override public void componentResized(java.awt.event.ComponentEvent event) {
+                boolean next = getWidth() >= com.intellij.util.ui.JBUI.scale(1080);
+                if (wide == next) return;
+                wide = next;
+                if (session.view.details.selection() != null) return;
+                toggle.setSelected(wide);
+                if (wide) session.display.showOverview();
+                else session.view.details.clear();
+            }
+        });
         session.initialize();
     }
 
+    javax.swing.JButton settings() { return session.controls.settings; }
+    void onStatus(Runnable changed) { session.view.status.addPropertyChangeListener("text", _ -> changed.run()); }
     void onOpenIssue(Consumer<WorklogReport.Issue> openIssue) { session.selection.onOpenIssue(openIssue); }
     Runnable returnToIssue(String key) { return WorklogRowRestore.capture(session.view.table, session.period::current, key); }
     void openDay(int row, int column) { session.selection.openDay(row, column); }

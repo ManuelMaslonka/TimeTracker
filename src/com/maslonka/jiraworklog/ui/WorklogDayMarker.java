@@ -7,8 +7,9 @@ import java.time.LocalDate;
 import javax.swing.Icon;
 
 record WorklogDayMarker(String holiday, String personal) {
-    private static final Color TIME_OFF = new JBColor(0xE9DEF8, 0x3D3055);
+    private static final Color TIME_OFF = new JBColor(0xEAE6F6, 0x353243);
     private static final Color HOLIDAY = new JBColor(0xD9EEE8, 0x244640);
+    static final Color TEXT = new JBColor(0x6F4DB8, 0xB4A0E9);
     static final WorklogDayMarker NONE = new WorklogDayMarker(null, "");
 
     static WorklogDayMarker at(LocalDate date) {

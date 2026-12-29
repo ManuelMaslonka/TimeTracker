@@ -18,12 +18,17 @@ final class TimelineDayColumn extends JPanel {
         this.day = day;
         this.blocks = blocks;
         this.canvas = canvas;
-        if (day.getDayOfWeek().getValue() >= DayOfWeek.SATURDAY.getValue()) setBackground(WEEKEND);
+        shade();
         for (var block : blocks) add(TimelineTile.create(day, block.slot(), canvas));
         setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
         drag = new TimelineRangeDrag(this, day, canvas);
         addMouseListener(drag);
         addMouseMotionListener(drag);
+    }
+
+    void shade() {
+        boolean weekend = day.getDayOfWeek().getValue() >= DayOfWeek.SATURDAY.getValue();
+        setBackground(!WorklogDayMarker.at(day).personal().isEmpty() ? DAY_OFF : weekend ? WEEKEND : SURFACE);
     }
 
     @Override protected void paintComponent(Graphics graphics) {

@@ -1,35 +1,30 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.ui.content.Content;
-import com.intellij.ui.content.ContentManager;
-import com.intellij.ui.content.ContentManagerEvent;
-import com.intellij.ui.content.ContentManagerListener;
+import javax.swing.JComponent;
 
 final class JiraIssuesNavigation {
     private JiraIssuesNavigation() {}
 
-    static void bind(ContentManager manager, Content issuesTab, Content worklogTab, WorklogPanel worklog,
-                     IssueSplitPane split, JiraIssueDetailPanel detail, Runnable refreshIssues) {
+    static void bind(Workbench bench, JComponent issues, WorklogPanel worklog, ProgressPanel progress, IssueSplitPane split, JiraIssueDetailPanel detail) {
         worklog.onOpenIssue(issue -> {
             String site = JiraConnection.configuredSite();
             if (site == null) return;
             var returnToRow = worklog.returnToIssue(issue.key());
-            manager.setSelectedContent(issuesTab);
+            bench.select(issues);
             split.showDetail();
             detail.open(site, new com.maslonka.jiraworklog.infrastructure.JiraIssueData.DashboardIssue(
                     issue.key(), issue.summary(), issue.type(), "", "", null));
             detail.onReturnToTimesheet(() -> {
-                manager.setSelectedContent(worklogTab);
+                bench.select(worklog);
                 javax.swing.SwingUtilities.invokeLater(returnToRow);
             });
         });
-        manager.addContentManagerListener(new ContentManagerListener() {
-            @Override
-            public void selectionChanged(@org.jetbrains.annotations.NotNull ContentManagerEvent event) {
-                if (manager.getSelectedContent() == issuesTab) {
-                    refreshIssues.run();
-                }
-            }
+        progress.onOpenIssue(key -> {
+            String site = JiraConnection.configuredSite();
+            if (site == null) return;
+            bench.select(issues);
+            split.showDetail();
+            detail.open(site, new com.maslonka.jiraworklog.infrastructure.JiraIssueData.DashboardIssue(key, "", "", "", "", null));
         });
     }
 }

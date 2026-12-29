@@ -5,25 +5,28 @@ import com.intellij.ui.components.JBLabel;
 import com.maslonka.jiraworklog.domain.WorklogPeriod;
 import javax.swing.*;
 import java.awt.Font;
-import java.util.List;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class TimesheetControls {
+    final JToggleButton monthlyTable = PluginButtons.toggle(TimesheetViewMode.TABLE.toString(), false);
+    final TimesheetFilters filters = new TimesheetFilters();
     final WorkCapacitySummary capacity = new WorkCapacitySummary();
     final JBLabel interval = new JBLabel();
-    final JButton previous = PluginButtons.button(AllIcons.Actions.Back);
-    final JButton next = PluginButtons.button(AllIcons.Actions.Forward);
-    final JButton reload = PluginButtons.button(AllIcons.Actions.Refresh);
-    final JButton add = PluginButtons.button(text("log.time"), AllIcons.General.Add);
-    final JButton settings = PluginButtons.compact(AllIcons.General.GearPlain, text("settings"));
-    final JButton chooseStart = PluginButtons.button(text("start.date"), AllIcons.General.History);
+    final JButton previous = PluginButtons.button(Look.icon("left"));
+    final JButton next = PluginButtons.button(Look.icon("right"));
+    final JButton reload = PluginButtons.button(Look.icon("refresh"));
+    final JButton add = PluginButtons.primary(text("log.time"));
+    final JButton settings = PluginButtons.compact(AllIcons.Actions.MoreHorizontal, text("settings"));
+    final JButton today = PluginButtons.button(text("capacity.day.today"));
+    final JButton chooseStart = PluginButtons.button(text("start.date"));
     final JComboBox<WorklogPeriod.Mode> mode = new JComboBox<>(WorklogPeriod.Mode.values());
     final JComboBox<TimesheetViewMode> view = new JComboBox<>(TimesheetViewMode.values());
 
     void bind(TimesheetView displayView, TimesheetDisplay display, Runnable refresh, Runnable create) {
-        ToolbarComboSizing.fit(mode);
-        ToolbarComboSizing.fit(view);
+        filters.bind(display::filter);
+        monthlyTable.addActionListener(_ -> display.showSelected());
+        mode.addActionListener(_ -> display.showSelected());
         label(previous, "previous.period");
         label(next, "next.period");
         label(reload, "refresh");
@@ -38,11 +41,11 @@ final class TimesheetControls {
     }
 
     JPanel toolbar() {
-        return WorklogToolbar.create(List.of(view, mode, previous, interval, next, chooseStart), List.of(reload, add, settings, capacity.label));
+        return WorklogToolbar.create(this);
     }
 
     void enable(boolean canEdit, boolean canConfigure, boolean canQueue) {
-        for (var control : List.of(previous, next, reload, chooseStart, mode)) control.setEnabled(canEdit);
+        for (var control : java.util.List.of(previous, next, reload, today, chooseStart, mode)) control.setEnabled(canEdit);
         add.setEnabled(canEdit || canQueue);
         view.setEnabled(canEdit || !canConfigure);
         settings.setEnabled(canConfigure);

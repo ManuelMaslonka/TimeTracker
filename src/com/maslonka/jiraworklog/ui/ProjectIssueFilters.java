@@ -4,9 +4,7 @@ import com.intellij.icons.AllIcons;
 import com.maslonka.jiraworklog.infrastructure.JiraIssueData.DashboardIssue;
 
 import javax.swing.*;
-import javax.swing.table.TableModel;
 import java.util.List;
-import java.util.function.IntFunction;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
@@ -16,15 +14,15 @@ final class ProjectIssueFilters {
     private final IssueFilterMenu status;
     private final IssueFilterMenu assignee;
     private final Runnable apply;
-    private final JToggleButton mine = PluginButtons.toggle(text("dashboard.filter.mine"), AllIcons.General.User);
+    private final JToggleButton mine = PluginButtons.toggle(text("dashboard.filter.mine"), null);
 
-    ProjectIssueFilters(JTable table, TableModel model, IntFunction<DashboardIssue> issueAt, Runnable browse, Runnable refresh) {
+    ProjectIssueFilters(JiraIssuesTable table, Runnable browse, Runnable refresh) {
         project = new IssueFilterMenu(text("dashboard.filter.project.label"), _ -> AllIcons.Nodes.Project, this::apply, refresh);
         type = new IssueFilterMenu(text("dashboard.type"), JiraIssueIcons::type, this::apply, refresh);
         status = new IssueFilterMenu(text("status"), _ -> JiraIssueIcons.STATUS, this::apply, refresh);
         assignee = new IssueFilterMenu(text("issue.detail.assignee"), _ -> AllIcons.General.User, this::apply, refresh);
         mine.addActionListener(_ -> { assignee.clear(); browse.run(); });
-        apply = IssuePageFilter.bind(table, model, issueAt, issue -> project.matches(issue.projectKey())
+        apply = () -> table.projectFilter(issue -> project.matches(issue.projectKey())
                 && type.matches(issue.type()) && status.matches(issue.status()) && assignee.matches(assignee(issue)));
     }
 

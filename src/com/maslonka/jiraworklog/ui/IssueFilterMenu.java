@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 
-final class IssueFilterMenu extends JButton {
+final class IssueFilterMenu extends FlatButton {
     private final String label;
     private final Set<String> selected = new TreeSet<>();
     private List<String> options = List.of();
@@ -15,8 +15,7 @@ final class IssueFilterMenu extends JButton {
     private final transient Runnable refresh;
 
     IssueFilterMenu(String label, Function<String, Icon> optionIcon, Runnable changed, Runnable refresh) {
-        super(label + " ▾");
-        PluginButtons.style(this);
+        super(label + " ▾", null);
         this.label = label;
         this.optionIcon = optionIcon;
         this.changed = changed;

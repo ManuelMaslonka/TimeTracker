@@ -1,16 +1,18 @@
 package com.maslonka.jiraworklog.ui;
 
 import com.intellij.openapi.project.Project;
-import javax.swing.JButton;
 import javax.swing.SwingWorker;
 import java.util.concurrent.ExecutionException;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
-final class IssueWatchButton extends JButton {
+final class IssueWatchButton extends FlatButton {
     private Boolean watching;
 
-    IssueWatchButton() { showState(null); }
+    IssueWatchButton() {
+        super(null, null, FlatButtonUI.Kind.PLAIN);
+        showState(null);
+    }
 
     void showState(Boolean state) {
         watching = state;

@@ -16,14 +16,16 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 final class WorklogTableModel extends AbstractTableModel {
     transient WorklogReport report = new WorklogReport(List.of());
 
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d.M.");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM", Texts.locale());
     transient WorklogPeriod period;
 
-    boolean isDay(int column) { return column >= 2 && column < getColumnCount() - 1; }
-    LocalDate day(int column) { return period.start().plusDays(column - 2L); }
+    boolean isDay(int column) { return column >= 1 && column < getColumnCount() - 1; }
+    LocalDate day(int column) { return period.start().plusDays(column - 1L); }
 
-    @Override public int getRowCount() { return report.issues().size(); }
-    @Override public int getColumnCount() { return period.days() + 3; }
+    @Override public int getRowCount() { return report.issues().isEmpty() ? 0 : report.issues().size() + 1; }
+    /** The last row adds up the days. */
+    boolean isTotals(int row) { return row == report.issues().size(); }
+    @Override public int getColumnCount() { return period.days() + 2; }
 
     @Override
     public String getColumnName(int column) {
@@ -31,24 +33,18 @@ final class WorklogTableModel extends AbstractTableModel {
             LocalDate date = day(column);
             return date.getDayOfWeek().getDisplayName(TextStyle.SHORT, Texts.locale()) + " " + date.format(DATE);
         }
-        return switch (column) {
-            case 0 -> text("issue");
-            case 1 -> text("summary");
-            default -> text("total");
-        };
+        return text(column == 0 ? "issue" : "total");
     }
 
     @Override
     public String getValueAt(int index, int column) {
-        if (column >= 2) {
-            return durationAt(index, column).decimalHours();
-        }
-        var row = report.issues().get(index);
-        return column == 0 ? row.key() : row.summary();
+        if (column == 0) return isTotals(index) ? text("daily.total") : report.issues().get(index).key();
+        var duration = durationAt(index, column);
+        return duration.seconds() == 0 ? "" : duration.exact();
     }
 
     WorklogDuration durationAt(int index, int column) {
         LocalDate date = isDay(column) ? day(column) : null;
-        return report.issues().get(index).total(date);
+        return isTotals(index) ? report.total(date) : report.issues().get(index).total(date);
     }
 }

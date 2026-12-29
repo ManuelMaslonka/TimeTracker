@@ -9,7 +9,7 @@ import java.awt.Font;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class TimesheetControls {
-    final JToggleButton monthlyTable = PluginButtons.toggle(TimesheetViewMode.TABLE.toString(), false);
+    final JToggleButton monthlyTable = PluginButtons.toggle(text("table"), false);
     final TimesheetFilters filters = new TimesheetFilters();
     final WorkCapacitySummary capacity = new WorkCapacitySummary();
     final JBLabel interval = new JBLabel();

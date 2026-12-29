@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.maslonka.jira-worklog-tracker</id>
     <name>Jira Worklog Tracker</name>
-    <version>2.9.0</version>
+    <version>2.9.1</version>
     <vendor>Maslonka</vendor>
     <description><![CDATA[
         <p>Track Jira Cloud worklogs from your JetBrains IDE. Review your hours in a weekly or monthly
@@ -17,6 +17,7 @@
     ]]></description>
     <change-notes><![CDATA[
         <ul>
+            <li>Choose Days or Timeline separately from Week or Month, so each view works for both periods.</li>
             <li>New design of Timesheet, Jira Issues, and Progress for light and dark themes, wide and docked windows.</li>
             <li>New: a monthly calendar with the hours of each day. The monthly table is still there, under Table.</li>
             <li>New: filter the timesheet by issue or project, and see the entries of a selected day in a side panel.</li>

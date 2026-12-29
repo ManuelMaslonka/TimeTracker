@@ -45,7 +45,7 @@ public class WorklogPanelTest {
             WorklogTableChecks.verifyTableDayDetails(panel, table, details);
 
             assertTrue(!timelineCard.isVisible() && tableCard.isVisible());
-            ((JToggleButton) viewsToggle.getComponent(2)).doClick(0);
+            ((JToggleButton) viewsToggle.getComponent(1)).doClick(0);
             assertTrue(timelineCard.isVisible() && !tableCard.isVisible());
             assertEquals(7, ((JPanel) timeline.getColumnHeader().getView()).getComponentCount());
             ((JToggleButton) viewsToggle.getComponent(0)).doClick(0);

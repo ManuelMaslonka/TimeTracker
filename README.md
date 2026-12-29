@@ -9,7 +9,7 @@ Track your Jira Cloud worklogs in IntelliJ IDEA. Review weekly and monthly hours
 1. Install **Jira Worklog Tracker** from **Settings → Plugins**, or install a build ZIP using **Install Plugin from Disk**.
 2. Open **View → Tool Windows → Jira Worklog Tracker** and select **Connect to Jira…**.
 3. Enter your Jira Cloud URL (for example, `https://your-team.atlassian.net`), Atlassian account email, and an API token for Basic Auth. **Create API token** opens your Atlassian account’s token settings.
-4. Choose **Week**, **Month**, or **Timeline**. In the month, **Table** switches to hours by issue. **Start date…** opens the calendar. **Today** returns to the current week or month.
+4. Choose **Days** for the hours of each day or **Timeline** for the time of day, and **Week** or **Month** for the period. In the days of a month, **Table** switches to hours by issue. **Start date…** opens the calendar. **Today** returns to the current week or month.
 
 ## Logging time
 

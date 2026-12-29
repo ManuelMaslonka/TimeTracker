@@ -19,7 +19,9 @@ final class WorklogToolbar {
         row.setBorder(JBUI.Borders.empty(5, 8));
         controls.interval.setHorizontalAlignment(SwingConstants.CENTER);
         controls.interval.setBorder(JBUI.Borders.empty(0, 12));
-        row.add(views(controls));
+        // What a day shows and how many days there are do not depend on each other.
+        row.add(choice(controls.view, "week", "timeline"));
+        row.add(choice(controls.mode));
         var period = Box.createHorizontalBox();
         for (var part : new JComponent[]{controls.previous, controls.interval, controls.next}) period.add(part);
         row.add(period);
@@ -73,43 +75,31 @@ final class WorklogToolbar {
         return heading;
     }
 
-    /** Week and Month open the overview of the period, Timeline shows the hours of the same period. */
-    private static JPanel views(TimesheetControls controls) {
+    /** One of a few values, all of them in sight. */
+    private static <T> JPanel choice(JComboBox<T> values, String... icons) {
         var panel = new Look.Box(new GridLayout(1, 0, JBUI.scale(1), 0), TimelineColors.PANEL);
         panel.setBorder(JBUI.Borders.empty(3));
-        var week = segment(WorklogPeriod.Mode.WEEK.toString(), "week");
-        var month = segment(WorklogPeriod.Mode.MONTH.toString(), "calendar");
-        var timeline = segment(TimesheetViewMode.TIMELINE.toString(), "timeline");
-        week.addActionListener(_ -> overview(controls, WorklogPeriod.Mode.WEEK));
-        month.addActionListener(_ -> overview(controls, WorklogPeriod.Mode.MONTH));
-        timeline.addActionListener(_ -> controls.view.setSelectedItem(TimesheetViewMode.TIMELINE));
+        var segments = new java.util.ArrayList<JToggleButton>();
         Runnable update = () -> {
-            boolean hours = controls.view.getSelectedItem() == TimesheetViewMode.TIMELINE;
-            boolean monthly = controls.mode.getSelectedItem() == WorklogPeriod.Mode.MONTH;
-            timeline.setSelected(hours);
-            month.setSelected(!hours && monthly);
-            week.setSelected(!hours && !monthly);
-            week.setEnabled(controls.mode.isEnabled());
-            month.setEnabled(controls.mode.isEnabled());
-            timeline.setEnabled(controls.view.isEnabled());
+            for (int i = 0; i < segments.size(); i++) {
+                segments.get(i).setSelected(i == values.getSelectedIndex());
+                segments.get(i).setEnabled(values.isEnabled());
+            }
         };
-        for (var choice : java.util.List.of(controls.mode, controls.view)) {
-            choice.addActionListener(_ -> update.run());
-            choice.addPropertyChangeListener("enabled", _ -> update.run());
+        for (int i = 0; i < values.getItemCount(); i++) {
+            int index = i;
+            var segment = new FlatToggle(values.getItemAt(i).toString(), icons.length == 0 ? null : Look.icon(icons[i]), FlatButtonUI.Kind.SEGMENT);
+            segment.addActionListener(_ -> {
+                // Choosing a mode goes back to the current period, so the same one is not chosen again.
+                if (values.getSelectedIndex() != index) values.setSelectedIndex(index);
+                else update.run();
+            });
+            segments.add(segment);
+            panel.add(segment);
         }
+        values.addActionListener(_ -> update.run());
+        values.addPropertyChangeListener("enabled", _ -> update.run());
         update.run();
-        for (var segment : java.util.List.of(week, month, timeline)) panel.add(segment);
         return panel;
-    }
-
-    private static void overview(TimesheetControls controls, WorklogPeriod.Mode mode) {
-        controls.view.setSelectedItem(TimesheetViewMode.TABLE);
-        // Choosing a mode goes back to the current period, so the same one is not chosen again.
-        if (controls.mode.getSelectedItem() != mode) controls.mode.setSelectedItem(mode);
-        else controls.mode.repaint();
-    }
-
-    private static JToggleButton segment(String label, String icon) {
-        return new FlatToggle(label, Look.icon(icon), FlatButtonUI.Kind.SEGMENT);
     }
 }

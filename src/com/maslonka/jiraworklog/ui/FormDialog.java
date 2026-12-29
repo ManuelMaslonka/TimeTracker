@@ -25,7 +25,7 @@ abstract class FormDialog extends DialogWrapper {
         return fields;
     }
     static JPanel fields(Object... entries) {
-        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+        JPanel panel = new JPanel(new GridLayout(0, 2, com.intellij.util.ui.JBUI.scale(8), com.intellij.util.ui.JBUI.scale(6)));
         for (int i = 0; i < entries.length; i += 2) {
             var label = new JBLabel((String) entries[i]);
             var field = (JComponent) entries[i + 1];

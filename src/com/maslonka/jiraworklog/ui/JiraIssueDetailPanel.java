@@ -12,8 +12,9 @@ final class JiraIssueDetailPanel extends IssueSurface {
     JiraIssueDetailPanel(Project project, Runnable refreshLists, Runnable refreshTimesheet) {
         super(new BorderLayout());
         session = new IssueDetailSession(project, refreshLists, refreshTimesheet);
-        setBorder(JBUI.Borders.empty(12, 16));
+        setBorder(JBUI.Borders.empty(5, 8));
         add(session.view.overview(), BorderLayout.NORTH);
+        session.view.tabs.setPreferredSize(new java.awt.Dimension(0, JBUI.scale(190)));
         add(session.view.tabs, BorderLayout.CENTER);
         add(session.view.footer, BorderLayout.SOUTH);
     }

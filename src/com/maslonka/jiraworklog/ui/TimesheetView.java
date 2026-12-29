@@ -25,8 +25,14 @@ final class TimesheetView {
         timeline.onOpenDayOff(session::editDayOff);
         details = new DayEntriesPanel((day, entry) -> session.entryActions.log(day, entry),
                 (day, entry) -> session.entryActions.delete(day, entry), key -> session.selection.openIssue(table.issueForKey(key)));
+        timeline.bindSelection(details);
         welcome = new ConnectionWelcome(session::openConnection);
         var scroll = new JBScrollPane(table);
+        scroll.getViewport().addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override public void componentResized(java.awt.event.ComponentEvent event) {
+                WorklogTableSetup.sizeSummary(table);
+            }
+        });
         scroll.getVerticalScrollBar().addAdjustmentListener(_ -> table.clearHover());
         scroll.getHorizontalScrollBar().addAdjustmentListener(_ -> table.clearHover());
         cards.add(scroll, TimesheetViewMode.TABLE.name());

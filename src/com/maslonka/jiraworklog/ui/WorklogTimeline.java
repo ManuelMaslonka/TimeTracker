@@ -24,6 +24,11 @@ final class WorklogTimeline extends JBScrollPane {
         TimelineClock.install(this, canvas);
     }
 
+    void bindSelection(DayEntriesPanel details) {
+        canvas.selectedDay = details::selection;
+        details.addPropertyChangeListener("selection", _ -> canvas.days.repaint());
+    }
+
     void onOpenDayOff(Consumer<java.time.LocalDate> open) { canvas.openDayOff = open; }
 
     void refreshHolidayHeaders() { canvas.refreshHolidayHeaders(); }

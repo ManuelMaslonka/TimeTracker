@@ -14,7 +14,8 @@ final class JiraIssuesTable extends JBTable {
     JiraIssuesTable(JiraIssuesTableModel model, JiraIssuesFilter filter) {
         super(model);
         this.model = model;
-        setRowHeight(JBUI.scale(30));
+        setRowHeight(Math.max(JBUI.scale(26), getFontMetrics(getFont()).getHeight() + JBUI.scale(6)));
+        setIntercellSpacing(new Dimension());
         setShowGrid(false);
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         getAccessibleContext().setAccessibleName(filter.toString());

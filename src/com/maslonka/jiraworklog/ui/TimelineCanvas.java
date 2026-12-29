@@ -18,6 +18,7 @@ final class TimelineCanvas {
     final Consumer<TimelineLayout.Range> logRange;
     final Consumer<TimelineLayout.Edit> editRange;
     final Consumer<WorklogReport.Issue> openIssue;
+    java.util.function.Supplier<DayEntriesPanel.Selection> selectedDay = () -> null;
     Consumer<LocalDate> openDayOff = day -> {};
     java.time.ZonedDateTime now;
     TimelineLayout.Edit editPreview;

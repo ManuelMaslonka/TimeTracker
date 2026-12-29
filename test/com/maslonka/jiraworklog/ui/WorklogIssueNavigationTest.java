@@ -24,8 +24,9 @@ public class WorklogIssueNavigationTest {
             var returnToIssue = panel.returnToIssue(target.key());
             panel.showReport(new WorklogReport(List.of(target, first)));
             returnToIssue.run();
-            var cards = (JPanel) ((BorderLayout) panel.getLayout()).getLayoutComponent(BorderLayout.CENTER);
-            var scroll = (JScrollPane) cards.getComponent(0);
+            var main = (JPanel) ((BorderLayout) panel.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+            var cards = (JPanel) ((BorderLayout) main.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+            var scroll = (JScrollPane) ((NotedView) cards.getComponent(0)).view();
             var table = (WorklogTable) scroll.getViewport().getView();
             assertEquals(0, table.getSelectedRow());
             assertEquals(0, table.getSelectedColumn());
@@ -41,7 +42,7 @@ public class WorklogIssueNavigationTest {
             panel.showReport(new WorklogReport(List.of(issue)));
             var opened = new java.util.ArrayList<WorklogReport.Issue>();
             panel.onOpenIssue(opened::add);
-            panel.openDay(0, 1);
+            panel.openDay(0, 8);
             panel.openDay(-1, 0);
             assertTrue(opened.isEmpty());
             panel.openDay(0, 0);

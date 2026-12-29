@@ -40,10 +40,9 @@ final class IssueSplitLayout {
             @Override public BasicSplitPaneDivider createDefaultDivider() {
                 return new BasicSplitPaneDivider(this) {
                     @Override public void paint(Graphics graphics) {
-                        var detail = (JComponent) pane.getClientProperty("jira.issue.detail");
-                        graphics.setColor(detail != null ? detail.getBackground() : pane.getBackground());
+                        graphics.setColor(TimelineColors.SURFACE);
                         graphics.fillRect(0, 0, getWidth(), getHeight());
-                        graphics.setColor(com.intellij.ui.JBColor.border());
+                        graphics.setColor(TimelineColors.GRID);
                         if (pane.getOrientation() == JSplitPane.HORIZONTAL_SPLIT) {
                             graphics.drawLine(getWidth() / 2, 0, getWidth() / 2, getHeight());
                         } else {

@@ -15,8 +15,8 @@ Track Jira Cloud worklogs from your JetBrains IDE. Review your hours in a weekly
 
 1. Open **View → Tool Windows → Jira Worklog Tracker**.
 2. Select **Connect to Jira…** and enter your Jira Cloud site URL, Atlassian account email, and API token. **Create API token** opens your Atlassian account settings.
-3. Choose **Table** or **Timeline**, then **Week** or **Month**.
-4. Use **Log time**, select a day cell in the table, or drag an empty time range on the timeline. Choose an issue and confirm the entry.
+3. Choose **Week**, **Month**, or **Timeline**.
+4. Use **Log work**, select a day cell in the table, or drag an empty time range on the timeline. Choose an issue and confirm the entry.
 5. Open **Settings → Work capacity…** to set your daily hours and country. Click any date header to manage personal time off for that date.
 
 ## Custom page · User Guide
@@ -45,6 +45,6 @@ Captured in a separate IntelliJ IDEA instance using the built-in Islands themes 
 
 | View | Islands Dark | Islands Light |
 | --- | --- | --- |
-| Weekly timesheet | [PNG](images/timesheet.png) | [PNG](images/timesheet-light.png) |
-| Weekly timeline | [PNG](images/timeline.png) | [PNG](images/timeline-light.png) |
+| Weekly timesheet | [PNG](images/new-look/table.png) | [PNG](images/new-look/table-light.png) |
+| Weekly timeline | [PNG](images/new-look/timeline.png) | [PNG](images/new-look/timeline-light.png) |
 | Personal time off | [PNG](images/time-off.png) | [PNG](images/time-off-light.png) |

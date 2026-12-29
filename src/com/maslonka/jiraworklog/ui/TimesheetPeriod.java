@@ -25,6 +25,7 @@ final class TimesheetPeriod {
     void onChange(Runnable changed) {
         controls.previous.addActionListener(_ -> { show(period.move(-1)); changed.run(); });
         controls.next.addActionListener(_ -> { show(period.move(1)); changed.run(); });
+        controls.today.addActionListener(_ -> { show(WorklogPeriod.current(mode(), today())); changed.run(); });
         controls.mode.addActionListener(_ -> { show(WorklogPeriod.current(mode(), today())); changed.run(); });
         controls.chooseStart.addActionListener(_ -> {
             LocalDate start = WorklogDialogs.chooseStart(project, period.start(), mode());
@@ -38,8 +39,16 @@ final class TimesheetPeriod {
         period = selected;
         controls.capacity.clear();
         view.details.clear();
-        controls.interval.setText(period.start() + " – " + period.end().minusDays(1));
+        var locale = com.maslonka.jiraworklog.i18n.Texts.locale();
+        var end = period.end().minusDays(1);
+        String pattern = period.start().getYear() == end.getYear() ? "d MMM" : "d MMM yyyy";
+        controls.interval.setText(period.start().format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale))
+                + " – " + end.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", locale)));
+        if (period.mode() == WorklogPeriod.Mode.MONTH && period.start().getDayOfMonth() == 1) {
+            controls.interval.setText(period.start().format(java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale)));
+        }
         view.table.showPeriod(period);
+        if (period.mode() == WorklogPeriod.Mode.MONTH) view.month.showReport(period, new WorklogReport(List.of()));
         view.timeline.showReport(period, new WorklogReport(List.of()));
     }
 

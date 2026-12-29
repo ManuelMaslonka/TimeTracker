@@ -11,35 +11,31 @@ public final class WorklogToolWindowFactory implements ToolWindowFactory, DumbAw
     @Override
     public void createToolWindowContent(@org.jetbrains.annotations.NotNull Project project,
                                         @org.jetbrains.annotations.NotNull ToolWindow window) {
-        var manager = window.getContentManager();
         LanguageSettings.initialize();
+        var bench = new Workbench();
         var progress = new ProgressPanel(project);
-        var progressTab = manager.getFactory().createContent(progress, text("progress.label"), false);
-        progressTab.setPreferredFocusableComponent(progress.focusTable());
-        Runnable syncProgress = () -> syncProgress(manager, progress, progressTab);
+        Runnable syncProgress = () -> syncProgress(bench, progress);
         var worklog = new WorklogPanel(project, () -> {
             if (ProgressSettings.edit(project)) syncProgress.run();
         });
-        var worklogTab = manager.getFactory().createContent(worklog, text("timesheet"), false);
-        manager.addContent(worklogTab);
+        bench.menu(worklog.settings());
+        bench.add(worklog.footer, java.awt.BorderLayout.SOUTH);
+        worklog.onStatus(bench::connection);
+        bench.addView(text("timesheet"), worklog, () -> {});
         progress.onLogTime(key -> {
-            manager.setSelectedContent(worklogTab);
+            bench.select(worklog);
             worklog.logForTask(key);
         });
-        JiraIssuesContent.addTo(manager, project, worklog, worklogTab);
+        JiraIssuesContent.addTo(bench, project, worklog, progress);
         syncProgress.run();
+        var manager = window.getContentManager();
+        manager.addContent(manager.getFactory().createContent(bench, null, false));
     }
 
-    private static void syncProgress(com.intellij.ui.content.ContentManager manager, ProgressPanel progress,
-                                     com.intellij.ui.content.Content progressTab) {
+    private static void syncProgress(Workbench bench, ProgressPanel progress) {
         if (ProgressSettings.visible()) {
-            if (progressTab.getManager() == null) {
-                manager.addContent(progressTab);
-            }
+            bench.addView(text("progress.label"), progress, () -> progress.focusTable().requestFocusInWindow());
             progress.reload();
-        } else if (progressTab.getManager() != null) {
-            manager.removeContent(progressTab, false);
-        }
+        } else bench.removeView(progress);
     }
-
 }

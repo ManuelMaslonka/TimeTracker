@@ -15,6 +15,16 @@ final class WorklogTimeline extends JBScrollPane {
     WorklogTimeline(Consumer<DayEntriesPanel.Selection> openDay, Consumer<TimelineLayout.Range> logRange,
                     Consumer<TimelineLayout.Edit> editRange, Consumer<WorklogReport.Issue> openIssue) {
         canvas = new TimelineCanvas(openDay, logRange, editRange, openIssue);
+        setBorder(Look.roundLine());
+        var zone = new javax.swing.JLabel(java.time.format.DateTimeFormatter.ofPattern("O")
+                .format(java.time.ZonedDateTime.now(WorklogPeriod.ZONE)), javax.swing.SwingConstants.CENTER);
+        zone.setFont(Look.small(zone.getFont()));
+        zone.setForeground(Look.MUTED);
+        zone.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 1, TimelineColors.GRID));
+        zone.setToolTipText(WorklogPeriod.ZONE.getId());
+        zone.setBackground(TimelineColors.PANEL);
+        zone.setOpaque(true);
+        setCorner(UPPER_LEFT_CORNER, zone);
         setViewportView(canvas.days);
         setColumnHeaderView(canvas.header);
         setRowHeaderView(canvas.hours);

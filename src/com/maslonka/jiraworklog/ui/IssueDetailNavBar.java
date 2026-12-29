@@ -2,15 +2,14 @@ package com.maslonka.jiraworklog.ui;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
-import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class IssueDetailNavBar extends JPanel {
     final JBLabel key = new JBLabel();
-    final JButton back = PluginButtons.button(text("issue.connections.back"), com.intellij.icons.AllIcons.Actions.Back);
+    final JButton back = PluginButtons.button(text("issue.connections.back"), Look.icon("left"));
     final JButton close = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Close, text("issue.detail.close"));
-    final JButton returnToTimesheet = PluginButtons.button(text("issue.detail.back.to.timesheet"), com.intellij.icons.AllIcons.Actions.Back);
+    final JButton returnToTimesheet = PluginButtons.button(text("issue.detail.back.to.timesheet"), Look.icon("left"));
 
     private final JPanel navigation = new JPanel(new CommandRow());
 
@@ -18,7 +17,7 @@ final class IssueDetailNavBar extends JPanel {
         super(new BorderLayout());
         setOpaque(false);
         key.setFont(key.getFont().deriveFont(java.awt.Font.BOLD));
-        key.setForeground(JBColor.namedColor("Link.activeForeground", new JBColor(0x1750AB, 0x7AA7FA)));
+        key.setForeground(Look.KEY);
         back.setVisible(false);
         returnToTimesheet.setVisible(false);
         navigation.setOpaque(false);

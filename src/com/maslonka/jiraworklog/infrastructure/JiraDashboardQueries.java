@@ -27,7 +27,7 @@ public final class JiraDashboardQueries {
             issues.add(new DashboardIssue(key, fields.get(SUMMARY_FIELD).getAsString(),
                     fieldName(fields, "issuetype"), fieldName(fields, "priority"), fieldName(fields, "status"),
                     estimate == null || estimate.isJsonNull() ? null : estimate.getAsLong(),
-                    assigneeName(fields)));
+                    assigneeName(fields), JiraIssueDetails.statusCategory(fields)));
         }
         var next = nextPageToken(page);
         return new IssuePage(List.copyOf(issues), next == null || next.isBlank() || next.equals(token) ? null : next);

@@ -1,6 +1,5 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.icons.AllIcons;
 import com.intellij.ui.components.JBTextField;
 import com.maslonka.jiraworklog.infrastructure.JiraIssueData.DashboardIssue;
 
@@ -13,16 +12,16 @@ import static com.maslonka.jiraworklog.i18n.Texts.text;
 
 final class JiraProjectControls extends JPanel {
     private static final String LABEL = "dashboard.issue.key";
-    private final JBTextField issueKey = new JBTextField(23);
+    private final JBTextField issueKey = new JBTextField(16);
     private final transient ProjectIssueFilters filters;
 
-    JiraProjectControls(JiraIssuesTable table, JiraIssuesTableModel model, Runnable refresh, Runnable clear) {
+    JiraProjectControls(JiraIssuesTable table, Runnable refresh, Runnable clear) {
         super(new CommandRow());
         setOpaque(false);
         issueKey.setToolTipText(text(LABEL));
         issueKey.getEmptyText().setText(text(LABEL));
         issueKey.getAccessibleContext().setAccessibleName(text(LABEL));
-        var search = PluginButtons.compact(com.intellij.icons.AllIcons.Actions.Search, text("search"));
+        var search = PluginButtons.compact(Look.icon("search"), text("search"));
         search.addActionListener(_ -> refresh.run());
         issueKey.addActionListener(_ -> refresh.run());
         issueKey.getDocument().addDocumentListener(new DocumentListener() {
@@ -32,7 +31,7 @@ final class JiraProjectControls extends JPanel {
         });
         add(issueKey);
         add(search);
-        filters = new ProjectIssueFilters(table, model, model::issueAt, () -> { issueKey.setText(""); refresh.run(); }, refresh);
+        filters = new ProjectIssueFilters(table, () -> { issueKey.setText(""); refresh.run(); }, refresh);
         filters.addTo(this);
     }
 

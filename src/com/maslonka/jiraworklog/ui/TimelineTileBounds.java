@@ -16,7 +16,8 @@ final class TimelineTileBounds {
             int y = block.slot().from() * hourHeight / 60;
             int bottom = block.slot().until() * hourHeight / 60;
             var button = (JButton) column.getComponent(i);
-            button.setBounds(left + 2, y + 1, Math.max(1, right - left - 4), Math.max(1, bottom - y - 2));
+            int gap = JBUI.scale(3);
+            button.setBounds(left + gap, y, Math.max(1, right - left - 2 * gap), Math.max(1, bottom - y));
             layoutLabel(button, block.slot().issue().key());
         }
     }
@@ -28,19 +29,20 @@ final class TimelineTileBounds {
         var font = link.getFontMetrics(link.getFont());
         int available = button.getWidth() - inset.left - inset.right;
         String label = available >= font.stringWidth(key) ? key : "↗";
-        int width = font.stringWidth(label);
+        int width = font.stringWidth(label) + JBUI.scale(2);
         int height = font.getHeight();
-        boolean fits = available >= width && button.getHeight() >= inset.top + height + JBUI.scale(2);
+        boolean fits = available >= width && button.getHeight() >= height;
+        int top = Math.min(inset.top, (button.getHeight() - height) / 2);
         link.setText(label);
         link.setVisible(fits);
-        link.setBounds(inset.left, inset.top, width, height);
-        int gap = JBUI.scale(6);
+        link.setBounds(inset.left, top, width, height);
+        int gap = JBUI.scale(4);
         int durationWidth = duration.getPreferredSize().width;
         boolean inline = fits && available >= width + gap + durationWidth;
         int next = inset.top + height;
         if (inline) {
             duration.setVisible(true);
-            duration.setBounds(inset.left + width + gap, inset.top, durationWidth, height);
+            duration.setBounds(button.getWidth() - inset.right - durationWidth, top, durationWidth, height);
         } else if (fits) {
             next = line(button, duration, next, available);
         } else {
@@ -55,6 +57,10 @@ final class TimelineTileBounds {
 
     private static int line(JButton button, JLabel label, int top, int width) {
         int height = label.getPreferredSize().height;
+        if (label instanceof WrappedLabel wrapped && width > 0) {
+            int room = (button.getHeight() - button.getInsets().bottom - top) / Math.max(1, height);
+            height *= Math.clamp(room, 1, wrapped.lines(width).size());
+        }
         label.setVisible(width > 0 && top + height <= button.getHeight() - button.getInsets().bottom);
         label.setBounds(button.getInsets().left, top, Math.max(0, width), height);
         return top + height;

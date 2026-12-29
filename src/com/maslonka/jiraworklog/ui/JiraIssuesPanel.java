@@ -24,12 +24,19 @@ final class JiraIssuesPanel extends JPanel {
         table = new JiraIssuesTable(model, filter);
         pages = new JiraIssuesPages(table, model);
         loader = new JiraIssuePageLoader(project, filter);
-        controls = filter == JiraIssuesFilter.PROJECT ? new JiraProjectControls(table, model, this::refresh, this::clearProject) : null;
+        controls = filter == JiraIssuesFilter.PROJECT ? new JiraProjectControls(table, this::refresh, this::clearProject) : null;
         setOpaque(false);
-        setBorder(JBUI.Borders.empty(1, 0));
+        setBorder(JBUI.Borders.empty(6, 14));
         add(JiraIssuesSurface.create(table, filter, controls, footer), BorderLayout.CENTER);
         table.onOpen(() -> pages.open(showIssue));
         pages.clear(controls, footer);
+    }
+
+    void onRowsChanged(Runnable changed) { table.getModel().addTableModelListener(_ -> changed.run()); }
+    java.util.stream.Stream<String> statuses() { return table.statuses(); }
+
+    void search(java.util.function.Predicate<DashboardIssue> matches) {
+        table.search(matches);
     }
 
     ListSelectionModel selectionModel() { return table.getSelectionModel(); }

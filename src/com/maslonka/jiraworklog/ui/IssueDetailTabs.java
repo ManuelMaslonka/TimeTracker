@@ -10,7 +10,7 @@ final class IssueDetailTabs extends JTabbedPane {
     static final int WORKLOG = 2;
     final IssueDescriptionActions descriptionActions = new IssueDescriptionActions();
     final JTextPane document = new JTextPane();
-    final JButton log = PluginButtons.button(text("log.time.label"), com.intellij.icons.AllIcons.General.History);
+    final JButton log = PluginButtons.button(text("log.time.label"), Look.icon("clock"));
     final JButton comment = PluginButtons.button(text("issue.comment.add"), com.intellij.icons.AllIcons.General.Add);
     private final IssueCommentsPane comments = new IssueCommentsPane();
     private final transient ContentReveal reveal = new ContentReveal(this);
@@ -35,6 +35,7 @@ final class IssueDetailTabs extends JTabbedPane {
         document.setText("");
     }
 
+    @Override public void updateUI() { setUI(new FlatTabsUI()); }
     @Override protected void paintChildren(Graphics graphics) { reveal.paint(graphics, super::paintChildren); }
 
     void show(IssueDetailLoader.LoadedIssue data, IssueDetailWorklogActions actions) {
@@ -43,6 +44,7 @@ final class IssueDetailTabs extends JTabbedPane {
         addTab(text("issue.activity.worklogs"), IssueWorklogTab.create(data.entries(), log, entry -> actions.change(entry, false),
                 entry -> actions.change(entry, true)));
         addTab(text("issue.activity.summary"), IssueDailyWorklogTab.create(data.entries()));
+        Look.surface(this);
         setSelectedIndex(desiredTab);
         comments.setCaretPosition(scrollToComments && !CommentSort.newest() ? comments.getDocument().getLength() : 0);
         log.setEnabled(true);

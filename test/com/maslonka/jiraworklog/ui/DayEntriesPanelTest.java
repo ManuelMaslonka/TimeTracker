@@ -29,7 +29,7 @@ public class DayEntriesPanelTest {
             dayPanel.display(selection, List.of(first, second), true);
             WorklogSwingTestSupport.buttons(dayPanel, "Edit").getLast().doClick(0);
             WorklogSwingTestSupport.buttons(dayPanel, "Delete").getFirst().doClick(0);
-            WorklogSwingTestSupport.buttons(dayPanel, "New entry").getFirst().doClick(0);
+            WorklogSwingTestSupport.buttons(dayPanel, "Log work").getFirst().doClick(0);
             WorklogSwingTestSupport.buttons(dayPanel, "DEMO-1").getFirst().doClick(0);
             assertEquals(List.of("edit:200", "delete:100", "new:DEMO-1", "open:DEMO-1"), actions);
             dayPanel.display(selection, List.of(second), false);

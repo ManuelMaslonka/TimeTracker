@@ -1,6 +1,5 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.ui.JBColor;
 import com.intellij.util.ui.JBUI;
 
 import javax.swing.JPanel;
@@ -30,12 +29,12 @@ final class EstimateBar extends JPanel {
         var paint = (Graphics2D) graphics.create();
         try {
             paint.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int height = Math.min(getHeight(), JBUI.scale(8));
+            int height = Math.min(getHeight(), JBUI.scale(5));
             int y = (getHeight() - height) / 2;
-            paint.setColor(JBColor.border());
+            paint.setColor(Look.TRACK);
             var track = new java.awt.geom.RoundRectangle2D.Double(0, y, getWidth(), height, height, height);
             paint.fill(track);
-            paint.setColor(ratio > 1 ? new JBColor(0x9E510F, 0xDE9A61) : new JBColor(0x287359, 0x67B59A));
+            paint.setColor(ratio > 1 ? Look.AMBER : Look.GREEN);
             track.setFrame(0, y, (double) Math.round(getWidth() * Math.min(1, ratio)), height);
             paint.fill(track);
         } finally {

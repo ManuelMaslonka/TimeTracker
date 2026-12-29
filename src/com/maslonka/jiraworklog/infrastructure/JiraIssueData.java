@@ -36,9 +36,13 @@ public final class JiraIssueData {
     }
 
     public record DashboardIssue(String key, String summary, String type, String priority, String status,
-                                 Long remainingSeconds, String assignee) {
+                                 Long remainingSeconds, String assignee, String statusCategory) {
         public DashboardIssue(String key, String summary, String type, String priority, String status, Long remainingSeconds) {
             this(key, summary, type, priority, status, remainingSeconds, "");
+        }
+
+        public DashboardIssue(String key, String summary, String type, String priority, String status, Long remainingSeconds, String assignee) {
+            this(key, summary, type, priority, status, remainingSeconds, assignee, "");
         }
 
         public String projectKey() { return key.substring(0, key.lastIndexOf('-')); }

@@ -25,7 +25,7 @@ final class JiraIssueDetails {
         return value == null || value.isJsonNull() ? null : value.getAsLong();
     }
 
-    private static String statusCategory(JsonObject fields) {
+    static String statusCategory(JsonObject fields) {
         if (fields.get("status") instanceof JsonObject status
                 && status.get("statusCategory") instanceof JsonObject category) {
             return value(category, "key");

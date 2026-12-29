@@ -1,11 +1,8 @@
 package com.maslonka.jiraworklog.ui;
 
-import com.intellij.icons.AllIcons;
 import com.intellij.util.ui.JBUI;
-import com.maslonka.jiraworklog.domain.WorklogReport;
 
 import java.awt.Dimension;
-import java.awt.Font;
 
 import static com.maslonka.jiraworklog.i18n.Texts.text;
 
@@ -14,7 +11,8 @@ final class WorklogTableSetup {
 
     static void configure(WorklogTable table, WorklogTableModel worklogs, WorklogCellHover hover) {
         table.setCellSelectionEnabled(true);
-        table.setRowHeight(Math.max(JBUI.scale(26), table.getFontMetrics(table.getFont()).getHeight() + JBUI.scale(6)));
+        table.setRowHeight(Math.max(JBUI.scale(48), 2 * table.getFontMetrics(table.getFont()).getHeight() + JBUI.scale(12)));
+        table.setBackground(TimelineColors.SURFACE);
         table.setIntercellSpacing(new Dimension(0, 0));
         table.setShowGrid(false);
         table.setFillsViewportHeight(true);
@@ -25,29 +23,20 @@ final class WorklogTableSetup {
         table.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
     }
 
+    /** The days share the width, the issue takes what is left up to a comfortable size. */
     static void sizeColumns(WorklogTable table) {
-        table.getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(135));
-        sizeSummary(table);
-        for (int i = 2; i < table.getColumnCount(); i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(JBUI.scale(i == table.getColumnCount() - 1 ? 96 : 78));
-        }
-    }
-
-    static void sizeSummary(WorklogTable table) {
         int width = table.getParent() instanceof javax.swing.JViewport viewport ? viewport.getWidth() : 0;
         var columns = table.getColumnModel();
-        int available = width - columns.getColumn(0).getPreferredWidth() - JBUI.scale(82);
-        var summary = columns.getColumn(1);
-        int preferred = width == 0 ? JBUI.scale(320) : Math.clamp(available, JBUI.scale(76), JBUI.scale(320));
-        if (summary.getPreferredWidth() != preferred) summary.setPreferredWidth(preferred);
-    }
-
-    static void sizeIssueKey(WorklogTable table, WorklogReport report) {
-        var metric = table.getFontMetrics(table.getFont().deriveFont(Font.BOLD));
-        int longest = report.issues().stream().mapToInt(issue -> metric.stringWidth(issue.key())).max().orElse(0);
-        var keyColumn = table.getColumnModel().getColumn(0);
-        int preferred = Math.min(JBUI.scale(225), longest + JBUI.scale(24) + AllIcons.FileTypes.Text.getIconWidth());
-        keyColumn.setPreferredWidth(Math.max(keyColumn.getPreferredWidth(), preferred));
-        sizeSummary(table);
+        int days = columns.getColumnCount() - 2;
+        int total = JBUI.scale(80);
+        int smallest = JBUI.scale(width < JBUI.scale(520) ? 150 : 220);
+        int issue = width == 0 ? JBUI.scale(280) : Math.clamp(width - total - (long) days * JBUI.scale(77), smallest, JBUI.scale(280));
+        columns.getColumn(0).setPreferredWidth(issue);
+        columns.getColumn(days + 1).setPreferredWidth(total);
+        int space = width - issue - total;
+        for (int i = 0; i < days; i++) {
+            int share = space / days + (i < space % days ? 1 : 0);
+            columns.getColumn(i + 1).setPreferredWidth(Math.max(JBUI.scale(66), share));
+        }
     }
 }

@@ -26,14 +26,14 @@ public class WorklogTableHoverTest {
         WorklogTable[] holder = new WorklogTable[1];
         var check = new FutureTask<Void>(() -> {
             var table = holder[0];
-            assertSame(com.intellij.icons.AllIcons.General.InlineAdd, WorklogSwingTestSupport.renderedCell(table, 0, 3).getIcon());
-            assertNull(WorklogSwingTestSupport.renderedCell(table, 0, 4).getIcon());
-            assertNull(WorklogSwingTestSupport.renderedCell(table, 1, 3).getIcon());
-            table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_EXITED, 1, 0, -1, -1, 0, false));
+            assertSame(com.intellij.icons.AllIcons.General.InlineAdd, WorklogSwingTestSupport.renderedCell(table, 0, 2).getIcon());
             assertNull(WorklogSwingTestSupport.renderedCell(table, 0, 3).getIcon());
-            table.changeSelection(0, 3, false, false);
+            assertNull(WorklogSwingTestSupport.renderedCell(table, 1, 2).getIcon());
+            table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_EXITED, 1, 0, -1, -1, 0, false));
+            assertNull(WorklogSwingTestSupport.renderedCell(table, 0, 2).getIcon());
+            table.changeSelection(0, 2, false, false);
             table.getActionMap().get("ris.tasks.openDay").actionPerformed(null);
-            assertEquals(List.of("0:3"), callbacks);
+            assertEquals(List.of("0:2"), callbacks);
             return null;
         });
         SwingUtilities.invokeAndWait(() -> {
@@ -46,10 +46,10 @@ public class WorklogTableHoverTest {
             table.showReport(new WorklogReport(List.of(
                     new WorklogReport.Issue("DEMO-1", "Demo", List.of(entry)),
                     new WorklogReport.Issue("DEMO-2", "Druhý ticket", List.of(entry)))));
-            var cell = table.getCellRect(0, 3, false);
+            var cell = table.getCellRect(0, 2, false);
             table.dispatchEvent(new MouseEvent(table, MouseEvent.MOUSE_MOVED, 1, 0,
                     cell.x + 2, cell.y + 2, 0, false));
-            assertNull(WorklogSwingTestSupport.renderedCell(table, 0, 3).getIcon());
+            assertNull(WorklogSwingTestSupport.renderedCell(table, 0, 2).getIcon());
             Timer verify = new Timer(700, _ -> check.run());
             verify.setRepeats(false);
             verify.start();

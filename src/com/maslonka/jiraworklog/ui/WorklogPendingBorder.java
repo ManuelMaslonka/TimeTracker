@@ -10,7 +10,7 @@ import java.awt.Insets;
 
 record WorklogPendingBorder(Border base) implements Border {
     static void decorateCell(javax.swing.JTable table, WorklogTableModel model, javax.swing.JLabel cell, int row, int column) {
-        if (table.getClientProperty(PendingWorklog.class) instanceof java.util.List<?> queue && model.isDay(column)
+        if (table.getClientProperty(PendingWorklog.class) instanceof java.util.List<?> queue && model.isDay(column) && !model.isTotals(row)
                 && queue.stream().anyMatch(item -> item instanceof TimesheetPendingPreview.Write write
                 && write.change().affects(model.report.issues().get(row).key(), model.day(column)))) {
             cell.setBorder(new WorklogPendingBorder(cell.getBorder()));

@@ -49,6 +49,17 @@ public class WorkCapacityTest {
         assertEquals(8 * 3600L, capacity.day(monday.plusDays(1), 0, leave).accounted());
     }
 
+    @Test
+    public void capsCreditAfterPartialHolidayWithoutCappingLoggedHours() {
+        var day = LocalDate.parse("2026-12-07");
+        var leave = List.of(new DayOff(day, DayOff.Kind.VACATION, DayOff.Length.FULL, 0),
+                new DayOff(day, DayOff.Kind.HOLIDAY, DayOff.Length.HALF, 0));
+        var balance = new WorkCapacity(480, Set.of()).day(day, 6 * 3600, leave);
+        assertEquals(4 * 3600, balance.target());
+        assertEquals(4 * 3600, balance.credited());
+        assertEquals(10 * 3600, balance.accounted());
+    }
+
     private static WorklogEntry entry(String started, int hours) {
         return new WorklogEntry(started, OffsetDateTime.parse(started), new WorklogDuration(hours * 3600L));
     }

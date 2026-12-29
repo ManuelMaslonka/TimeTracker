@@ -26,7 +26,7 @@ final class JiraIssuesPanel extends JPanel {
         loader = new JiraIssuePageLoader(project, filter);
         controls = filter == JiraIssuesFilter.PROJECT ? new JiraProjectControls(table, model, this::refresh, this::clearProject) : null;
         setOpaque(false);
-        setBorder(JBUI.Borders.empty(5, 6));
+        setBorder(JBUI.Borders.empty(1, 0));
         add(JiraIssuesSurface.create(table, filter, controls, footer), BorderLayout.CENTER);
         table.onOpen(() -> pages.open(showIssue));
         pages.clear(controls, footer);

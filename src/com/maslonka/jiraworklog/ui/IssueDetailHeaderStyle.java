@@ -17,7 +17,7 @@ final class IssueDetailHeaderStyle {
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
         area.setOpaque(false);
-        area.setFont(JBFont.h1().asBold());
+        area.setFont(JBFont.h3().asBold());
         area.setBorder(JBUI.Borders.empty(4, 0));
         return area;
     }
@@ -26,6 +26,7 @@ final class IssueDetailHeaderStyle {
         assignee.putClientProperty("html.disable", true);
         assignee.setForeground(JBColor.namedColor("Label.infoForeground", JBColor.GRAY));
         status.putClientProperty("html.disable", true);
+        status.setBorder(JBUI.Borders.empty(2, 5));
         status.setFont(status.getFont().deriveFont(Font.BOLD));
     }
 

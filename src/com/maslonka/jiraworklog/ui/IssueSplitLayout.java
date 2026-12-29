@@ -43,6 +43,12 @@ final class IssueSplitLayout {
                         var detail = (JComponent) pane.getClientProperty("jira.issue.detail");
                         graphics.setColor(detail != null ? detail.getBackground() : pane.getBackground());
                         graphics.fillRect(0, 0, getWidth(), getHeight());
+                        graphics.setColor(com.intellij.ui.JBColor.border());
+                        if (pane.getOrientation() == JSplitPane.HORIZONTAL_SPLIT) {
+                            graphics.drawLine(getWidth() / 2, 0, getWidth() / 2, getHeight());
+                        } else {
+                            graphics.drawLine(0, getHeight() / 2, getWidth(), getHeight() / 2);
+                        }
                     }
                 };
             }

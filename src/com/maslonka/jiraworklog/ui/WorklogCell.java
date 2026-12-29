@@ -30,7 +30,7 @@ final class WorklogCell extends DefaultTableCellRenderer {
         JLabel cell = (JLabel) super.getTableCellRendererComponent(table, value, selected, focus, row, column);
         boolean emphasized = column == 0 || WorklogColumn.isTotal(worklogs, column) || WorklogColumn.isToday(worklogs, column) && !"".equals(value);
         cell.setFont(table.getFont().deriveFont(emphasized ? Font.BOLD : Font.PLAIN));
-        cell.setHorizontalAlignment(column >= 2 ? CENTER : LEADING);
+        cell.setHorizontalAlignment(column >= 2 ? TRAILING : LEADING);
         cell.setBorder(focus ? BorderFactory.createCompoundBorder(cell.getBorder(), padding) : padding);
         if (!selected) {
             cell.setForeground(table.getForeground());

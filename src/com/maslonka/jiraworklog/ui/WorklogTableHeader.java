@@ -36,7 +36,7 @@ final class WorklogTableHeader extends JPanel implements TableCellRenderer {
     public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
                                                    boolean focus, int row, int column) {
         Heading heading = headings.apply(column);
-        int alignment = column >= 2 ? SwingConstants.CENTER : SwingConstants.LEADING;
+        int alignment = column >= 2 ? SwingConstants.TRAILING : SwingConstants.LEADING;
         Color text = heading.today() ? ACCENT : table.getTableHeader().getForeground();
         format(title, heading.title(), table.getFont().deriveFont(Font.PLAIN), text, alignment);
         format(sum, heading.sum(), table.getFont().deriveFont(Font.BOLD), text, alignment);

@@ -17,6 +17,7 @@ final class IssueDetailNavBar extends JPanel {
     IssueDetailNavBar() {
         super(new BorderLayout());
         setOpaque(false);
+        key.setFont(key.getFont().deriveFont(java.awt.Font.BOLD));
         key.setForeground(JBColor.namedColor("Link.activeForeground", new JBColor(0x1750AB, 0x7AA7FA)));
         back.setVisible(false);
         returnToTimesheet.setVisible(false);

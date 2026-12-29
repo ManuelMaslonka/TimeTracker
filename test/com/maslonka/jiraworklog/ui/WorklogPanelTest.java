@@ -28,8 +28,7 @@ public class WorklogPanelTest {
             var table = (WorklogTable) scrollPane.getViewport().getView();
             var timeline = (WorklogTimeline) views.getComponent(1);
             var toolbar = (JPanel) layout.getLayoutComponent(BorderLayout.NORTH);
-            var ranges = (JPanel) toolbar.getComponent(0);
-            var view = (JComboBox<?>) ranges.getComponent(0);
+            var view = (JComboBox<?>) toolbar.getComponent(0);
             var details = (DayEntriesPanel) layout.getLayoutComponent(BorderLayout.EAST);
             LocalDate monday = WorklogPeriod.current(WorklogPeriod.Mode.WEEK,
                     LocalDate.now(WorklogPeriod.ZONE)).start();

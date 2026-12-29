@@ -35,9 +35,15 @@ final class DayEntriesPanel extends JPanel {
 
     Selection selection() { return selection; }
 
+    private void setSelection(Selection next) {
+        var previous = selection;
+        selection = next;
+        firePropertyChange("selection", previous, next);
+    }
+
     void clear() {
         reveal.stop();
-        selection = null;
+        setSelection(null);
         removeAll();
         setVisible(false);
         revalidate();
@@ -46,7 +52,7 @@ final class DayEntriesPanel extends JPanel {
 
     void display(Selection day, List<WorklogEntry> entries, boolean canChange) {
         boolean opening = selection == null;
-        selection = day;
+        setSelection(day);
         removeAll();
         var content = new DayEntriesContent(day, canChange, this::clear, entry -> logTime.accept(day, entry),
                 entry -> deleteEntry.accept(day, entry));

@@ -14,7 +14,7 @@ final class WorklogTableSetup {
 
     static void configure(WorklogTable table, WorklogTableModel worklogs, WorklogCellHover hover) {
         table.setCellSelectionEnabled(true);
-        table.setRowHeight(JBUI.scale(30));
+        table.setRowHeight(Math.max(JBUI.scale(26), table.getFontMetrics(table.getFont()).getHeight() + JBUI.scale(6)));
         table.setIntercellSpacing(new Dimension(0, 0));
         table.setShowGrid(false);
         table.setFillsViewportHeight(true);
@@ -27,10 +27,19 @@ final class WorklogTableSetup {
 
     static void sizeColumns(WorklogTable table) {
         table.getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(135));
-        table.getColumnModel().getColumn(1).setPreferredWidth(JBUI.scale(320));
+        sizeSummary(table);
         for (int i = 2; i < table.getColumnCount(); i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(JBUI.scale(i == table.getColumnCount() - 1 ? 96 : 78));
         }
+    }
+
+    static void sizeSummary(WorklogTable table) {
+        int width = table.getParent() instanceof javax.swing.JViewport viewport ? viewport.getWidth() : 0;
+        var columns = table.getColumnModel();
+        int available = width - columns.getColumn(0).getPreferredWidth() - JBUI.scale(82);
+        var summary = columns.getColumn(1);
+        int preferred = width == 0 ? JBUI.scale(320) : Math.clamp(available, JBUI.scale(76), JBUI.scale(320));
+        if (summary.getPreferredWidth() != preferred) summary.setPreferredWidth(preferred);
     }
 
     static void sizeIssueKey(WorklogTable table, WorklogReport report) {
@@ -39,5 +48,6 @@ final class WorklogTableSetup {
         var keyColumn = table.getColumnModel().getColumn(0);
         int preferred = Math.min(JBUI.scale(225), longest + JBUI.scale(24) + AllIcons.FileTypes.Text.getIconWidth());
         keyColumn.setPreferredWidth(Math.max(keyColumn.getPreferredWidth(), preferred));
+        sizeSummary(table);
     }
 }

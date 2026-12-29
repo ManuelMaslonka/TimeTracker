@@ -5,6 +5,7 @@ import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
 
+import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JComponent;
 import java.awt.BorderLayout;
@@ -13,8 +14,10 @@ final class JiraIssuesSurface {
     private JiraIssuesSurface() {}
 
     static JPanel create(JiraIssuesTable table, JiraIssuesFilter filter, JComponent controls, JComponent footer) {
-        var surface = new IssueSurface(new BorderLayout(0, JBUI.scale(5)));
-        surface.setBorder(JBUI.Borders.empty(10));
+        var surface = new JPanel(new BorderLayout(0, JBUI.scale(3)));
+        surface.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, com.intellij.ui.JBColor.border()),
+                JBUI.Borders.empty(5, 8, 2, 8)));
         var heading = heading(filter);
         if (controls != null) heading.add(controls, BorderLayout.CENTER);
         surface.add(heading, BorderLayout.NORTH);

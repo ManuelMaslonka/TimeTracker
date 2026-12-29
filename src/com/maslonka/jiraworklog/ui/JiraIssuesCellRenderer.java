@@ -31,7 +31,7 @@ final class JiraIssuesCellRenderer extends DefaultTableCellRenderer {
         setFont(source.getFont().deriveFont(kind == 0 ? java.awt.Font.BOLD : java.awt.Font.PLAIN));
         var foreground = kind == 0
                 ? JBColor.namedColor("Link.activeForeground", new JBColor(0x1750AB, 0x7AA7FA))
-                : source.getForeground();
+                : kind == 2 ? JBColor.namedColor("Label.infoForeground", JBColor.GRAY) : source.getForeground();
         setForeground(selected ? source.getSelectionForeground() : foreground);
         String estimate = issue.remainingSeconds() == null ? "" : " · " + text("dashboard.estimate") + ": "
                 + new WorklogDuration(issue.remainingSeconds()).exact();

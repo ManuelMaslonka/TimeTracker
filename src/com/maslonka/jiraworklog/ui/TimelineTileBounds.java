@@ -35,7 +35,28 @@ final class TimelineTileBounds {
         link.setVisible(fits);
         link.setBounds(inset.left, inset.top, width, height);
         int gap = JBUI.scale(6);
-        duration.setVisible(fits && available >= width + gap + duration.getPreferredSize().width);
-        duration.setBounds(inset.left + width + gap, inset.top, duration.getPreferredSize().width, height);
+        int durationWidth = duration.getPreferredSize().width;
+        boolean inline = fits && available >= width + gap + durationWidth;
+        int next = inset.top + height;
+        if (inline) {
+            duration.setVisible(true);
+            duration.setBounds(inset.left + width + gap, inset.top, durationWidth, height);
+        } else if (fits) {
+            next = line(button, duration, next, available);
+        } else {
+            duration.setVisible(available > 0);
+            duration.setBounds(inset.left, (button.getHeight() - height) / 2, Math.max(0, available), height);
+        }
+        next = line(button, (JLabel) button.getComponent(2), next, available);
+        var interval = (JLabel) button.getComponent(3);
+        line(button, interval, next, available);
+        if (interval.getPreferredSize().width > available) interval.setVisible(false);
+    }
+
+    private static int line(JButton button, JLabel label, int top, int width) {
+        int height = label.getPreferredSize().height;
+        label.setVisible(width > 0 && top + height <= button.getHeight() - button.getInsets().bottom);
+        label.setBounds(button.getInsets().left, top, Math.max(0, width), height);
+        return top + height;
     }
 }
